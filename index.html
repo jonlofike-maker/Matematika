@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Математика с нуля</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFB627">
+<meta name="description" content="Математика с нуля: уроки по порядку, три уровня сложности, решения после каждого ответа.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Математика">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EAF1F8;--line:#D3E0EE;--ink:#1B2B4B;--soft:#5B6B88;--card:#fff;--gold:#FFB627;--ok:#1F7A52;--bad:#C93B16;--okbg:#DDF3E8;--badbg:#FCE3DB;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#141C2E;--line:#1E2940;--ink:#EAF0FB;--soft:#9AA9C6;--card:#1E2940;--ok:#5FD49B;--bad:#FF8A66;--okbg:#17382B;--badbg:#42231B;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#141C2E;--line:#1E2940;--ink:#EAF0FB;--soft:#9AA9C6;--card:#1E2940;--ok:#5FD49B;--bad:#FF8A66;--okbg:#17382B;--badbg:#42231B;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Fredoka',system-ui,sans-serif;background-color:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:32px;margin:8px 0 4px;font-weight:600}
+h2{font-size:26px;margin:4px 0 12px;font-weight:600}
+.sub{color:var(--soft);margin:0 0 16px;font-size:17px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 20px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.node{display:flex;align-items:center;gap:14px;width:88%;background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:12px 14px;margin:0 0 16px;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.node:nth-child(even){margin-left:auto}
+.node[disabled]{opacity:.55;cursor:default;box-shadow:none}
+.node.lv{width:100%;margin-left:0}
+.ic{width:46px;height:46px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:24px;flex:none}
+.node b{display:block;font-size:18px;font-weight:600}
+.st{color:var(--gold);letter-spacing:2px;font-size:16px}
+.node small{color:var(--soft);font-size:14px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:18px;margin:14px 0}
+.th p{font-size:18px;line-height:1.5;margin:0 0 10px}
+.q{font-size:28px;font-weight:600;margin:4px 0 16px;line-height:1.25}
+input{width:100%;font:inherit;font-size:26px;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink)}
+.btn{font:inherit;font-size:18px;font-weight:600;background:var(--gold);color:#1B2B4B;border:2px solid var(--ink);border-radius:14px;padding:13px 20px;width:100%;margin-top:12px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;font-size:18px}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.no{background:var(--badbg);color:var(--bad)}
+.fb small{display:block;margin-top:8px;font-size:16px;color:var(--ink)}
+.sol{display:block;font:inherit;font-size:16px;background:none;border:0;color:var(--ok);text-decoration:underline;padding:8px 0 0;cursor:pointer}
+.back{background:none;border:0;font:inherit;color:var(--soft);font-size:16px;padding:6px 0;cursor:pointer}
+.big{font-size:56px;text-align:center;letter-spacing:6px;color:var(--gold);margin:6px 0}
+.mid{text-align:center;font-size:20px;margin:0 0 6px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const L=[
+{t:'Числа и счёт',e:'🔢',th:'<p>Числа идут по порядку: 1, 2, 3 и так далее. Число после данного на 1 больше, число перед ним на 1 меньше.</p><p>В числе 47 есть <b>4 десятка</b> и <b>7 единиц</b>.</p>',
+ g(){const k=rnd(0,2),n=rnd(11,98);if(k==0)return['Какое число идёт сразу после '+n+'?',n+1,'Число после '+n+' на 1 больше: '+n+' + 1 = '+(n+1)+'.'];if(k==1)return['Какое число стоит сразу перед '+n+'?',n-1,'Число перед '+n+' на 1 меньше: '+n+' − 1 = '+(n-1)+'.'];const m=rnd(1,9)*10+rnd(0,9);return['Сколько десятков в числе '+m+'?',Math.floor(m/10),'Десятки — это первая цифра числа '+m+'. Их '+Math.floor(m/10)+'.']}},
+{t:'Сложение',e:'➕',th:'<p>Сложить значит объединить. Как считать 7 + 5: до 10 не хватает 3, берём их от пятёрки. 7 + 3 = 10, и ещё 2 — получается <b>12</b>.</p>',
+ g(){const a=rnd(6,49),b=rnd(3,38),t=b-b%10,o=b%10;return[a+' + '+b+' = ?',a+b,t&&o?'Сложим по частям: '+a+' + '+t+' = '+(a+t)+', затем '+(a+t)+' + '+o+' = '+(a+b)+'.':'Считаем по шагам: '+a+' + '+b+' = '+(a+b)+'.']}},
+{t:'Вычитание',e:'➖',th:'<p>Вычесть значит убрать. Как считать 12 − 5: сначала до десяти, 12 − 2 = 10, потом ещё 3: 10 − 3 = <b>7</b>.</p><p>Проверка: 7 + 5 = 12. Вычитание и сложение проверяют друг друга.</p>',
+ g(){const a=rnd(20,95),b=rnd(3,a-5),t=b-b%10,o=b%10;return[a+' − '+b+' = ?',a-b,t&&o?'Вычтем по частям: '+a+' − '+t+' = '+(a-t)+', затем '+(a-t)+' − '+o+' = '+(a-b)+'.':'Проверка сложением: '+(a-b)+' + '+b+' = '+a+', значит ответ '+(a-b)+'.']}},
+{t:'Умножение',e:'✖️',th:'<p>4 × 3 — это 4 + 4 + 4 = <b>12</b>. Умножение — быстрое сложение одинаковых чисел.</p><p>От перестановки результат не меняется: 4 × 3 = 3 × 4.</p>',
+ g(){const a=rnd(2,9),b=rnd(2,9);return[a+' × '+b+' = ?',a*b,Array(b).fill(a).join(' + ')+' = '+a*b+'. Умножение — это число '+a+', повторённое '+b+' раз.']}},
+{t:'Деление',e:'➗',th:'<p>12 ÷ 3 — сколько раз по 3 помещается в 12? Ровно <b>4</b>, потому что 3 × 4 = 12.</p><p>Деление — это умножение наоборот. Если знаешь таблицу умножения, делить легко.</p>',
+ g(){const a=rnd(2,9),b=rnd(2,9);return[a*b+' ÷ '+a+' = ?',b,'Ищем, на что умножить '+a+', чтобы получить '+a*b+': '+a+' × '+b+' = '+a*b+'. Значит, ответ '+b+'.']}},
+{t:'Порядок действий',e:'🧩',th:'<p>Сначала умножение и деление, потом сложение и вычитание. 2 + 3 × 4 = 2 + 12 = <b>14</b>, а не 20.</p><p>Скобки выполняются первыми: (2 + 3) × 4 = 20.</p>',
+ g(){const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9);return rnd(0,1)?[a+' + '+b+' × '+c+' = ?',a+b*c,'Сначала умножение: '+b+' × '+c+' = '+b*c+'. Потом сложение: '+a+' + '+b*c+' = '+(a+b*c)+'.']:['('+a+' + '+b+') × '+c+' = ?',(a+b)*c,'Сначала скобки: '+a+' + '+b+' = '+(a+b)+'. Потом умножение: '+(a+b)+' × '+c+' = '+(a+b)*c+'.']}},
+{t:'Дроби',e:'🍕',th:'<p>Дробь 1/4 — одна из четырёх равных частей, как кусок пиццы, разрезанной на четыре.</p><p>Чтобы найти 1/4 от 20, делим 20 на 4. Получается <b>5</b>.</p>',
+ g(){const n=pick([2,3,4,5,10]),k=rnd(2,9);return['Чему равна 1/'+n+' от '+n*k+'?',k,'Одна '+n+'-я часть — это деление на '+n+': '+n*k+' ÷ '+n+' = '+k+'.']}},
+{t:'Проценты',e:'💯',th:'<p><b>Процент</b> — это одна сотая часть числа. Слово пришло от латинского «на сотню». Запись 1% значит 1/100.</p><p>Запомни самые частые:<br>• <b>50%</b> = 1/2, делим на 2<br>• <b>25%</b> = 1/4, делим на 4<br>• <b>20%</b> = 1/5, делим на 5<br>• <b>10%</b> = 1/10, делим на 10<br>• <b>1%</b> = 1/100, делим на 100</p><p>Остальные собираем из этих. <b>5%</b> — половина от 10%, <b>75%</b> — три раза по 25%, <b>30%</b> — три раза по 10%.</p><p>Пример: 30% от 80. Находим 10%: 80 ÷ 10 = 8. Тогда 30% — это 8 × 3 = <b>24</b>.</p>',
+ g(){const p=pick([1,5,10,20,25,30,50,75]),m={1:100,5:20,10:10,20:5,25:4,30:10,50:2,75:4}[p],n=m*rnd(2,12),r=n*p/100;let s;if(p==1)s='1% — это одна сотая: '+n+' ÷ 100 = '+r+'.';else if(p==5)s='Найдём 10%: '+n+' ÷ 10 = '+n/10+'. 5% — половина от этого: '+n/10+' ÷ 2 = '+r+'.';else if(p==30)s='Найдём 10%: '+n+' ÷ 10 = '+n/10+'. 30% — это три раза по 10%: '+n/10+' × 3 = '+r+'.';else if(p==75)s='75% — это три четверти. Одна четверть: '+n+' ÷ 4 = '+n/4+'. Три четверти: '+n/4+' × 3 = '+r+'.';else{const d=100/p;s=p+'% — это 1/'+d+' часть числа: '+n+' ÷ '+d+' = '+r+'.'}return['Сколько будет '+p+'% от '+n+'?',r,s]}},
+{t:'Задачи на проценты',e:'🏷️',th:'<p>Проценты встречаются в магазине, в банке, в новостях. Разберём четыре типа задач.</p><p><b>1. Скидка.</b> Товар за 200 рублей, скидка 10%. Скидка: 200 ÷ 10 = 20. Цена: 200 − 20 = <b>180</b>.</p><p><b>2. Рост.</b> Было 50, стало больше на 20%. Прибавка: 50 ÷ 5 = 10. Стало: 50 + 10 = <b>60</b>.</p><p><b>3. Сколько процентов.</b> Сколько процентов составляет 5 от 20? Делим часть на целое и умножаем на 100: 5 ÷ 20 × 100 = <b>25%</b>.</p><p><b>4. Найти целое.</b> 10% числа равны 7. Значит, всё число в 10 раз больше: 7 × 10 = <b>70</b>.</p>',
+ g(){const k=rnd(0,3),p=pick([10,20,25,50]),d=100/p;if(k==0){const b=pick([20,40,100,200]),a=b*p/100;return['Сколько процентов составляет '+a+' от '+b+'?',p,'Делим часть на целое и умножаем на 100: '+a+' ÷ '+b+' × 100 = '+p+'.']}const n=d*rnd(2,20),s=n/d;if(k==1)return['Товар стоил '+n+' рублей. Скидка '+p+'%. Сколько он стоит со скидкой?',n-s,'Скидка: '+n+' ÷ '+d+' = '+s+'. Цена: '+n+' − '+s+' = '+(n-s)+'.'];if(k==2)return['Было '+n+', стало больше на '+p+'%. Сколько стало?',n+s,'Прибавка: '+n+' ÷ '+d+' = '+s+'. Стало: '+n+' + '+s+' = '+(n+s)+'.'];return[p+'% числа равны '+s+'. Найди это число.',n,p+'% — это 1/'+d+' часть числа, значит, всё число в '+d+' раз больше: '+s+' × '+d+' = '+n+'.']}},
+{t:'Уравнения',e:'🔍',th:'<p>Уравнение — загадка с неизвестным x. Чтобы решить x + 5 = 12, делаем обратное действие: x = 12 − 5 = <b>7</b>.</p><p>Для 3 × x = 12 делим: x = 12 ÷ 3 = <b>4</b>.</p>',
+ g(){const k=rnd(0,2),x=rnd(2,20),a=rnd(2,9);if(k==0)return['x + '+a+' = '+(x+a)+'. Чему равен x?',x,'Делаем обратное действие: x = '+(x+a)+' − '+a+' = '+x+'.'];if(k==1)return['x − '+a+' = '+(x-a)+'. Чему равен x?',x,'Делаем обратное действие: x = '+(x-a)+' + '+a+' = '+x+'.'];return[a+' × x = '+a*x+'. Чему равен x?',x,'Делаем обратное действие: x = '+a*x+' ÷ '+a+' = '+x+'.']}}
+];
+const H=[
+[()=>{const n=rnd(101,998),k=rnd(0,2),h=Math.floor(n/100);return k==0?['Какое число идёт сразу после '+n+'?',n+1,n+' + 1 = '+(n+1)+'.']:k==1?['Какое число стоит сразу перед '+n+'?',n-1,n+' − 1 = '+(n-1)+'.']:['Сколько сотен в числе '+n+'?',h,'Сотни — первая цифра числа '+n+': '+h+'.']},
+ ()=>{const n=rnd(1001,9998),k=rnd(0,1),th=Math.floor(n/1000);return k?['Сколько тысяч в числе '+n+'?',th,'Тысячи — первая цифра числа '+n+': '+th+'.']:['Сколько всего десятков в числе '+n+'?',Math.floor(n/10),'Отбрасываем последнюю цифру: '+n+' → '+Math.floor(n/10)+'.']}],
+[()=>{const a=rnd(100,499),b=rnd(101,499),t=b-b%100;return[a+' + '+b+' = ?',a+b,'По частям: '+a+' + '+t+' = '+(a+t)+', затем + '+(b-t)+' = '+(a+b)+'.']},
+ ()=>{const a=rnd(1000,8999),b=rnd(1001,8999),t=b-b%1000;return[a+' + '+b+' = ?',a+b,'По частям: '+a+' + '+t+' = '+(a+t)+', затем + '+(b-t)+' = '+(a+b)+'.']}],
+[()=>{const a=rnd(300,900),b=rnd(101,a-100),t=b-b%100;return[a+' − '+b+' = ?',a-b,'По частям: '+a+' − '+t+' = '+(a-t)+', затем − '+(b-t)+' = '+(a-b)+'.']},
+ ()=>{const a=rnd(2000,9000),b=rnd(1001,a-500),t=b-b%1000;return[a+' − '+b+' = ?',a-b,'По частям: '+a+' − '+t+' = '+(a-t)+', затем − '+(b-t)+' = '+(a-b)+'.']}],
+[()=>{const a=rnd(11,29),b=rnd(2,9),t=a-a%10;return[a+' × '+b+' = ?',a*b,'Разбей '+a+' на '+t+' и '+(a-t)+': '+t+' × '+b+' = '+t*b+', '+(a-t)+' × '+b+' = '+(a-t)*b+', вместе '+a*b+'.']},
+ ()=>{const a=rnd(12,49),b=rnd(11,19);return[a+' × '+b+' = ?',a*b,'Разбей '+b+' на 10 и '+(b-10)+': '+a+' × 10 = '+a*10+', '+a+' × '+(b-10)+' = '+a*(b-10)+', вместе '+a*b+'.']}],
+[()=>{const a=rnd(11,25),b=rnd(2,9);return[a*b+' ÷ '+b+' = ?',a,'Подбираем: '+b+' × '+a+' = '+a*b+', значит ответ '+a+'.']},
+ ()=>{const a=rnd(12,60),b=rnd(11,19);return[a*b+' ÷ '+b+' = ?',a,'Проверка умножением: '+b+' × '+a+' = '+a*b+', значит ответ '+a+'.']}],
+[()=>{const a=rnd(2,20),b=rnd(2,9),c=rnd(2,9),d=rnd(1,5);return rnd(0,1)?[a+' + '+b+' × '+c+' − '+d+' = ?',a+b*c-d,'Сначала умножение: '+b+' × '+c+' = '+b*c+'. Дальше слева направо: '+a+' + '+b*c+' = '+(a+b*c)+', затем − '+d+' = '+(a+b*c-d)+'.']:['('+a+' + '+b+') × '+c+' − '+d+' = ?',(a+b)*c-d,'Сначала скобки: '+a+' + '+b+' = '+(a+b)+'. Потом умножение: '+(a+b)+' × '+c+' = '+(a+b)*c+'. Затем − '+d+' = '+((a+b)*c-d)+'.']},
+ ()=>{const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9),d=rnd(2,5);return rnd(0,1)?[a+' × '+b+' + '+c+' × '+d+' = ?',a*b+c*d,'Сначала оба умножения: '+a+' × '+b+' = '+a*b+' и '+c+' × '+d+' = '+c*d+'. Потом сложение: '+(a*b+c*d)+'.']:[a+' × ('+b+' + '+c+') − '+d+' = ?',a*(b+c)-d,'Сначала скобки: '+b+' + '+c+' = '+(b+c)+'. Потом '+a+' × '+(b+c)+' = '+a*(b+c)+'. Затем − '+d+' = '+(a*(b+c)-d)+'.']}],
+[()=>{const n=pick([3,4,5,6,8]),k=rnd(2,9),m=rnd(2,n-1);return[m+'/'+n+' от '+n*k+' = ?',m*k,'1/'+n+' от '+n*k+' = '+k+'. Берём '+m+' таких частей: '+k+' × '+m+' = '+m*k+'.']},
+ ()=>{const n=pick([3,4,5,6,8]),k=rnd(2,9),m=rnd(2,n-1);return[m+'/'+n+' числа равны '+m*k+'. Найди число.',n*k,'Одна часть: '+m*k+' ÷ '+m+' = '+k+'. Всего частей '+n+': '+k+' × '+n+' = '+n*k+'.']}],
+[()=>{const p=pick([15,35,40,60,70,90]),n=pick([20,40,60,80,100,200]),t=n/10,r=n*p/100;return['Сколько будет '+p+'% от '+n+'?',r,p%10?'10% = '+t+', 5% = '+t/2+'. '+p+'% = '+(p-5)/10+' × '+t+' + '+t/2+' = '+r+'.':'10% = '+t+'. '+p+'% — это '+p/10+' раз по 10%: '+t+' × '+p/10+' = '+r+'.']},
+ ()=>{const p=pick([12,15,18,35,45,65,85]),n=pick([100,200,300,400,500]),u=n/100;return['Сколько будет '+p+'% от '+n+'?',u*p,'1% = '+n+' ÷ 100 = '+u+'. '+p+'% = '+u+' × '+p+' = '+u*p+'.']}],
+[()=>{const k=rnd(0,3);if(k==0){const p=pick([10,20,40,60]),b=pick([50,80,200,250]),a=b*p/100;return['Сколько процентов составляет '+a+' от '+b+'?',p,a+' ÷ '+b+' × 100 = '+p+'.']}if(k==3){const p=pick([20,30,40,60]),n=pick([50,100,150,200,250,300]),s=n*p/100,t=n/10;return[p+'% числа равны '+s+'. Найди это число.',n,'10% = '+s+' ÷ '+p/10+' = '+t+'. Всё число — 10 таких частей: '+t+' × 10 = '+n+'.']}const p=pick([15,30,40,60]),n=pick([100,200,300,400,500]),s=n*p/100;return k==1?['Товар стоил '+n+' рублей. Скидка '+p+'%. Сколько он стоит со скидкой?',n-s,'Скидка: '+n+' × '+p+' ÷ 100 = '+s+'. Цена: '+n+' − '+s+' = '+(n-s)+'.']:['Было '+n+', стало больше на '+p+'%. Сколько стало?',n+s,'Прибавка: '+n+' × '+p+' ÷ 100 = '+s+'. Стало: '+n+' + '+s+' = '+(n+s)+'.']},
+ ()=>{const k=rnd(0,3),p=pick([20,25,50]),d=100/p,u=rnd(2,20),n=u*d;if(k==0)return['После скидки '+p+'% товар стоит '+u*(d-1)+' рублей. Сколько он стоил?',n,'Осталось '+(d-1)+'/'+d+' цены. Одна часть: '+u*(d-1)+' ÷ '+(d-1)+' = '+u+'. Вся цена: '+u+' × '+d+' = '+n+'.'];if(k==1)return['Цена выросла на '+p+'% и стала '+u*(d+1)+' рублей. Какой она была?',n,'Стало '+(d+1)+'/'+d+' от прежней. Одна часть: '+u*(d+1)+' ÷ '+(d+1)+' = '+u+'. Было: '+u+' × '+d+' = '+n+'.'];if(k==2){const c=pick([20,40,60,80,100]),q=pick([20,25,40,60]),g=c*q/100;return['В классе '+c+' учеников, '+q+'% — девочки. Сколько мальчиков?',c-g,'Девочек: '+c+' × '+q+' ÷ 100 = '+g+'. Мальчиков: '+c+' − '+g+' = '+(c-g)+'.']}const b=pick([40,80,120,160,200]),r=pick([5,15,35,45]),a=b*r/100;return['Сколько процентов составляет '+a+' от '+b+'?',r,a+' ÷ '+b+' × 100 = '+r+'.']}],
+[()=>{const x=rnd(2,20),a=rnd(2,9),b=rnd(2,9);return rnd(0,1)?[a+' × x + '+b+' = '+(a*x+b)+'. Чему равен x?',x,'Сначала убираем +'+b+': '+a+' × x = '+a*x+'. Потом делим: x = '+a*x+' ÷ '+a+' = '+x+'.']:[a+' × x − '+b+' = '+(a*x-b)+'. Чему равен x?',x,'Сначала добавляем '+b+': '+a+' × x = '+a*x+'. Потом делим: x = '+a*x+' ÷ '+a+' = '+x+'.']},
+ ()=>{const x=rnd(2,15),a=rnd(2,9),b=rnd(2,9);return rnd(0,1)?[a+' × (x + '+b+') = '+a*(x+b)+'. Чему равен x?',x,'Делим на '+a+': x + '+b+' = '+(x+b)+'. Вычитаем '+b+': x = '+x+'.']:['x ÷ '+a+' + '+b+' = '+(x+b)+'. Чему равен x?',a*x,'Убираем +'+b+': x ÷ '+a+' = '+x+'. Умножаем: x = '+x+' × '+a+' = '+a*x+'.']}]
+];
+let prog=[];
+try{prog=JSON.parse(localStorage.getItem('mp')||'[]')}catch(e){}
+if(!Array.isArray(prog))prog=[];
+prog=prog.map(v=>Array.isArray(v)?v:[v||0,0,0]);
+const pg=i=>prog[i]||[0,0,0],LV=['Лёгкий','Средний','Сложный'],lopen=(i,j)=>!j||pg(i)[j-1]>=2;let cd=0;
+const gcd=(a,b)=>b?gcd(b,a%b):a,f=x=>String(+x.toFixed(2)).replace('.',','),pn=(p,lo,hi)=>{const u=100/gcd(p,100),a=Math.ceil(lo/u);return u*rnd(a,Math.max(a,Math.floor(hi/u)))};
+const pcQ=(p,n)=>{const r=n*p/100;return['Сколько будет '+p+'% от '+n+'?',r,p%10?'1% = '+n+' ÷ 100 = '+f(n/100)+'. '+p+'% = '+f(n/100)+' × '+p+' = '+r+'.':'10% = '+f(n/10)+'. '+p+'% — это '+p/10+' раз по 10%: '+f(n/10)+' × '+p/10+' = '+r+'.']};
+const pt=(lo,hi,easy)=>{const k=rnd(0,3),p=easy?rnd(5,50):rnd(5,90),n=pn(p,lo,hi),s=n*p/100;
+ if(k==0){const q=rnd(1,99),b=pn(q,lo/5,hi/5),a=b*q/100;return['Сколько процентов составляет '+a+' от '+b+'?',q,a+' ÷ '+b+' × 100 = '+q+'.']}
+ if(k==1)return['Товар стоил '+n+' рублей. Скидка '+p+'%. Сколько он стоит со скидкой?',n-s,'Скидка: '+n+' × '+p+' ÷ 100 = '+s+'. Цена: '+n+' − '+s+' = '+(n-s)+'.'];
+ if(k==2)return['Было '+n+', стало больше на '+p+'%. Сколько стало?',n+s,'Прибавка: '+n+' × '+p+' ÷ 100 = '+s+'. Стало: '+n+' + '+s+' = '+(n+s)+'.'];
+ return[p+'% числа равны '+s+'. Найди это число.',n,'1% = '+s+' ÷ '+p+' = '+f(n/100)+'. Всё число — 100%: '+f(n/100)+' × 100 = '+n+'.']};
+const ph=()=>{const k=rnd(0,3),p=rnd(5,60),n=pn(p,100,600),s=n*p/100;
+ if(k==0)return['После скидки '+p+'% товар стоит '+(n-s)+' рублей. Сколько он стоил?',n,'Осталось '+(100-p)+'% цены. 1% = '+(n-s)+' ÷ '+(100-p)+' = '+f(n/100)+'. Вся цена: '+f(n/100)+' × 100 = '+n+'.'];
+ if(k==1)return['Цена выросла на '+p+'% и стала '+(n+s)+' рублей. Какой она была?',n,'Стало '+(100+p)+'% от прежней. 1% = '+(n+s)+' ÷ '+(100+p)+' = '+f(n/100)+'. Было: '+f(n/100)+' × 100 = '+n+'.'];
+ if(k==2){const c=pn(p,20,200),g=c*p/100;return['В классе '+c+' учеников, '+p+'% — девочки. Сколько мальчиков?',c-g,'Девочек: '+c+' × '+p+' ÷ 100 = '+g+'. Мальчиков: '+c+' − '+g+' = '+(c-g)+'.']}
+ const q=rnd(1,99),b=pn(q,40,200),a=b*q/100;return['Сколько процентов составляет '+a+' от '+b+'?',q,a+' ÷ '+b+' × 100 = '+q+'.']};
+L[7].th+='<p>Для <b>любого</b> процента работает универсальный способ: найди 1% (раздели число на 100) и умножь на число процентов. 13% от 200: 1% = 2, значит 13% = 2 × 13 = <b>26</b>.</p>';
+L[7].g=()=>{const p=rnd(0,2)?rnd(1,99):pick([10,20,25,50,75]);return pcQ(p,pn(p,20,200))};
+H[7]=[()=>{const p=rnd(1,99);return pcQ(p,pn(p,100,500))},()=>{const p=rnd(1,99);return pcQ(p,pn(p,300,1000))}];
+L[8].g=()=>pt(50,300,1);
+H[8]=[()=>pt(100,600,0),ph];
+const save=()=>{try{localStorage.setItem('mp',JSON.stringify(prog))}catch(e){}};
+const $=document.getElementById('app');
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const open=()=>true;
+
+function home(){
+ const done=L.reduce((s,_,i)=>s+pg(i).filter(v=>v>=2).length,0);
+ $.innerHTML='<h1>Математика с нуля</h1><p class="sub">Идёшь с нуля — проходи по порядку. Уже знаешь тему — начни с любого урока. В каждом три уровня сложности.</p><div class="bar"><i style="width:'+done/(L.length*3)*100+'%"></i></div>'+
+ L.map((l,i)=>'<button class="node" data-i="'+i+'"'+(open(i)?'':' disabled')+'><span class="ic">'+(open(i)?l.e:'🔒')+'</span><span><b>'+(i+1)+'. '+l.t+'</b>'+'<small>'+LV.map((n,j)=>n+(pg(i)[j]>=2?' '+'★'.repeat(pg(i)[j]):lopen(i,j)?'':' 🔒')).join(' · ')+'</small>'+'</span></button>').join('');
+ $.querySelectorAll('.node').forEach(b=>b.onclick=()=>theory(+b.dataset.i));
+}
+function theory(i){
+ $.innerHTML='<button class="back" id="b">← Назад</button><h2>'+(i+1)+'. '+L[i].t+'</h2><div class="card th">'+L[i].th+'</div><button class="btn" id="go">К задачам</button>'+(i<L.length-1?'<button class="btn alt" id="sk">Знаю тему, дальше</button>':'');
+ b.onclick=home;go.onclick=()=>levels(i);
+ if(document.getElementById('sk'))sk.onclick=()=>theory(i+1);
+}
+function levels(i){
+ $.innerHTML='<button class="back" id="b">← Назад</button><h2>'+L[i].t+'</h2><p class="sub">Выбери уровень. Следующий откроется, когда наберёшь 4 из 5.</p>'+LV.map((n,j)=>'<button class="node lv" data-j="'+j+'"'+(lopen(i,j)?'':' disabled')+'><span class="ic">'+(lopen(i,j)?['🌱','🌿','🌳'][j]:'🔒')+'</span><span><b>'+n+'</b><small>'+(lopen(i,j)?(pg(i)[j]>=2?'Пройден '+'★'.repeat(pg(i)[j]):'Ещё не пройден'):'Сначала пройди предыдущий')+'</small></span></button>').join('');
+ b.onclick=()=>theory(i);
+ $.querySelectorAll('.lv').forEach(x=>x.onclick=()=>practice(i,+x.dataset.j));
+}
+function practice(i,d=0){cd=d;
+ const qs=[],seen=new Set();let t=0;
+ while(qs.length<5&&t++<60){const q=d?H[i][d-1]():L[i].g();if(!seen.has(q[0])){seen.add(q[0]);qs.push(q)}}
+ ask(i,qs,0,0);
+}
+function ask(i,qs,n,ok){
+ $.innerHTML='<button class="back" id="b">← Назад</button><div class="bar"><i style="width:'+n*20+'%"></i></div><div class="card"><div class="q">'+qs[n][0]+'</div><input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ"><div id="fb"></div><button class="btn" id="go">Проверить</button></div>';
+ b.onclick=()=>levels(i);
+ let done=false;
+ go.onclick=()=>{
+  if(!done){
+   const v=parseFloat(document.getElementById('in').value.replace(',','.'));
+   if(isNaN(v)){document.getElementById('in').focus();return}
+   done=true;document.getElementById('in').disabled=true;
+   const good=v===qs[n][1];if(good)ok++;
+   fb.innerHTML=good?'<div class="fb ok">Верно! 🎉<button class="sol" id="sv">Показать решение</button><small id="sl" style="display:none">'+qs[n][2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+qs[n][1]+'<small>'+qs[n][2]+'</small></div>';
+   if(good){const sv=document.getElementById('sv'),sl=document.getElementById('sl');sv.onclick=()=>{const h=sl.style.display=='none';sl.style.display=h?'block':'none';sv.textContent=h?'Скрыть решение':'Показать решение'}}
+   go.textContent=n<4?'Дальше':'Результат';go.focus();
+  }else{n<4?ask(i,qs,n+1,ok):finish(i,ok)}
+ };
+ document.getElementById('in').onkeydown=e=>{if(e.key==='Enter')go.onclick()};
+ document.getElementById('in').focus();
+}
+function finish(i,ok){
+ const pass=ok>=4,s=ok==5?3:ok==4?2:0;
+ if(pass){const a=pg(i).slice();a[cd]=Math.max(a[cd],s);prog[i]=a;save()}
+ const last=i==L.length-1;
+ $.innerHTML='<div class="card"><div class="big">'+(pass?stars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из 5</h2><p class="mid">'+(pass?(last?'Курс пройден! Ты молодец.':ok==5?'Отлично, без ошибок!':'Урок пройден.'):'Нужно 4 из 5. Перечитай объяснение и попробуй снова.')+'</p></div>'+
+ (pass&&cd<2?'<button class="btn" id="n">Следующий уровень</button>':'')+(pass&&!last?'<button class="btn'+(cd<2?' alt':'')+'" id="u">Следующий урок</button>':'')+
+ (pass?'':'<button class="btn" id="r">Перечитать объяснение</button>')+
+ '<button class="btn alt" id="a">Ещё раз</button><button class="btn alt" id="h">К урокам</button>';
+ const $b=id=>document.getElementById(id);
+ if($b('n'))$b('n').onclick=()=>practice(i,cd+1);if($b('u'))$b('u').onclick=()=>theory(i+1);
+ if($b('r'))$b('r').onclick=()=>theory(i);
+ $b('a').onclick=()=>practice(i,cd);$b('h').onclick=home;
+}
+home();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
