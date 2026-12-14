@@ -1,8 +1,8 @@
 // Сервис-воркер: кэширует приложение, чтобы оно работало без интернета.
 // При обновлении приложения увеличь номер версии ниже.
-const VERSION = 'v1';
+const VERSION = 'v11';
 const CACHE = 'math-' + VERSION;
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
