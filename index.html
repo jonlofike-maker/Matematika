@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Математика">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--paper:#EAF1F8;--line:#D3E0EE;--ink:#1B2B4B;--soft:#5B6B88;--card:#fff;--gold:#FFB627;--ok:#1F7A52;--bad:#C93B16;--okbg:#DDF3E8;--badbg:#FCE3DB;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#141C2E;--line:#1E2940;--ink:#EAF0FB;--soft:#9AA9C6;--card:#1E2940;--ok:#5FD49B;--bad:#FF8A66;--okbg:#17382B;--badbg:#42231B;color-scheme:dark}}
@@ -112,6 +112,14 @@ details.sub>summary span{font-size:14px;color:var(--soft)}
 </style>
 </head>
 <body>
+<div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
+<script>
+(function(){
+ function fail(){var n=document.getElementById('startup-message');if(n)n.textContent='Не удалось завершить запуск. Проверь интернет и повтори загрузку.';}
+ window.addEventListener('error',function(e){if(e.message)fail();});
+ setTimeout(fail,8000);
+})();
+</script>
 <div id="update-banner" hidden role="status"><b>Доступна новая версия</b><p>Обновление сохранит учебный прогресс. Лучше завершить текущее упражнение.</p><button class="btn" id="update-now">Обновить приложение</button><button class="btn alt" id="update-later">Позже</button></div>
 <div id="app"></div>
 <nav id="tabs"><button data-t="book"><span>📖</span>Учебник</button><button data-t="ex"><span>✏️</span>Упражнения</button><button data-t="pr"><span>📊</span>Прогресс</button></nav>
@@ -601,10 +609,11 @@ function finish(i,ok){nav(0);
  $b('a').onclick=()=>practice(i,cd);$b('h').onclick=()=>{tab='ex';home()};
 }
 home();
+var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v16';
+const APP_VERSION = 'v17';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
@@ -624,7 +633,7 @@ async function check(manual=false){
  }catch(e){status='Не удалось проверить обновления. Проверь интернет.';}finally{busy=false;render();}
 }
 window.mathUpdates={render};el('update-now').onclick=apply;el('update-later').onclick=()=>{dismissed=true;render();};
-if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying){applying=false;location.reload();}});window.addEventListener('load',()=>check());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>60000)check();});window.addEventListener('online',()=>check());}else{status='Обновления доступны в браузере через HTTPS.';}
+if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying){applying=false;location.reload();}});if(document.readyState==='complete')check();else window.addEventListener('load',()=>check());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>60000)check();});window.addEventListener('online',()=>check());}else{status='Обновления доступны в браузере через HTTPS.';}
 render();
 })();
 </script>

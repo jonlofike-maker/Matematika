@@ -1,25 +1,49 @@
 // Release version must match APP_VERSION in index.html.
-const VERSION = 'v16';
+const VERSION = 'v17';
 const PREFIX = 'math-' + self.registration.scope + '-';
 const CACHE = PREFIX + VERSION;
-const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const ROOT = new URL(self.registration.scope);
+const INDEX = new URL('index.html', ROOT).href;
+const CORE = ['index.html','config.js'];
+const OPTIONAL = ['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+const SHELL = CORE.concat(OPTIONAL).map(p=>new URL(p,ROOT).href);
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(p => new Request(new URL(p,self.registration.scope), {cache:'reload'})))));
+  e.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    // Only essential files may block installation; icon failures must not.
+    await cache.addAll(CORE.map(p=>new Request(new URL(p,ROOT),{cache:'reload'})));
+    await Promise.allSettled(OPTIONAL.map(p=>cache.add(new Request(new URL(p,ROOT),{cache:'reload'}))));
+  })());
 });
-self.addEventListener('message', e => {
-  if(e.data === 'SKIP_WAITING') e.waitUntil(self.skipWaiting());
+self.addEventListener('message',e=>{
+  if(e.data==='SKIP_WAITING')e.waitUntil(self.skipWaiting());
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k.startsWith(PREFIX)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+self.addEventListener('activate',e=>{
+  e.waitUntil((async()=>{
+    try{
+      const keys=await caches.keys();
+      await Promise.allSettled(keys.filter(k=>k!==CACHE&&k.startsWith(PREFIX)).map(k=>caches.delete(k)));
+    }finally{await self.clients.claim();}
+  })());
 });
-self.addEventListener('fetch', e => {
-  const req=e.request, url=new URL(req.url);
-  if(req.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
-  const index=new URL('index.html',self.registration.scope).href;
-  if(req.mode === 'navigate' && (url.pathname===new URL(self.registration.scope).pathname || url.pathname===new URL(index).pathname)) {
-    e.respondWith(caches.open(CACHE).then(async c => (await c.match(index)) || fetch(req))); return;
+async function cached(url){
+  try{return await (await caches.open(CACHE)).match(url);}catch(e){return undefined;}
+}
+async function launch(req){
+  // Keep HTML and service worker on the same release. If storage fails,
+  // load from the network rather than returning a rejected response.
+  const page=await cached(INDEX);
+  if(page&&page.ok)return page;
+  try{const response=await fetch(req);if(response.ok)return response;}catch(e){}
+  return new Response('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Математика</title><body style="font:18px system-ui;background:#EAF1F8;color:#1B2B4B;padding:24px"><h1>Нет соединения</h1><p>Подключись к интернету и попробуй открыть приложение снова.</p><button onclick="location.reload()">Повторить</button></body></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+}
+self.addEventListener('fetch',e=>{
+  const req=e.request,url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==ROOT.origin||!url.pathname.startsWith(ROOT.pathname))return;
+  if(req.mode==='navigate'&&(url.pathname===ROOT.pathname||url.pathname===new URL(INDEX).pathname)){
+    e.respondWith(launch(req));return;
   }
-  if(SHELL.some(p=>new URL(p,self.registration.scope).href===url.href)) {
-    e.respondWith(caches.open(CACHE).then(async c => (await c.match(req)) || fetch(req)));
+  if(SHELL.includes(url.href)){
+    e.respondWith((async()=>{const hit=await cached(url.href);return hit&&hit.ok?hit:fetch(req);})());
   }
 });
