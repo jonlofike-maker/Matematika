@@ -1,6 +1,6 @@
 // Сервис-воркер: кэширует приложение, чтобы оно работало без интернета.
 // При обновлении приложения увеличь номер версии ниже.
-const VERSION = 'v11';
+const VERSION = 'v15';
 const CACHE = 'math-' + VERSION;
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
