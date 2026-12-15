@@ -1,18 +1,19 @@
 // Release version must match APP_VERSION in index.html.
-const VERSION = 'v17';
+const VERSION = 'v18';
 const PREFIX = 'math-' + self.registration.scope + '-';
 const CACHE = PREFIX + VERSION;
 const ROOT = new URL(self.registration.scope);
 const INDEX = new URL('index.html', ROOT).href;
 const CORE = ['index.html','config.js'];
 const OPTIONAL = ['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
-const SHELL = CORE.concat(OPTIONAL).map(p=>new URL(p,ROOT).href);
+const ASSETS = OPTIONAL.concat(OPTIONAL.map(p=>p+'?v=18'));
+const SHELL = CORE.concat(ASSETS).map(p=>new URL(p,ROOT).href);
 self.addEventListener('install', e => {
   e.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     // Only essential files may block installation; icon failures must not.
     await cache.addAll(CORE.map(p=>new Request(new URL(p,ROOT),{cache:'reload'})));
-    await Promise.allSettled(OPTIONAL.map(p=>cache.add(new Request(new URL(p,ROOT),{cache:'reload'}))));
+    await Promise.allSettled(ASSETS.map(p=>cache.add(new Request(new URL(p,ROOT),{cache:'reload'}))));
   })());
 });
 self.addEventListener('message',e=>{
