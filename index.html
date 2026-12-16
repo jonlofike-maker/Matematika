@@ -887,7 +887,8 @@ if(!COURSE_GRADES.includes(chosenGrade))chosenGrade=1;
 function storeTopic(i){lastTopic=i;chosenGrade=L[i].gr;try{localStorage.setItem('math-last-topic',String(i));localStorage.setItem('math-grade',String(chosenGrade));}catch(e){}}
 function selectGrade(g){chosenGrade=Number(g);try{localStorage.setItem('math-grade',String(g));}catch(e){}}
 function gradePicker(){return '<div class="grade-strip" id="grade-pick"><div class="grade-strip-label">Класс</div><div class="grade-strip-scroll" role="group" aria-label="Выбрать класс">'+COURSE_GRADES.map(g=>'<button type="button" data-grade="'+g+'" aria-label="'+g+' класс" aria-pressed="'+(g===chosenGrade)+'" class="grade-number'+(g===chosenGrade?' chosen':'')+'">'+g+'</button>').join('')+'</div></div>';}
-function bindGrade(fn){const el=$e('grade-pick'),strip=el.querySelector('.grade-strip-scroll'),active=strip.querySelector('.chosen');if(active)strip.scrollLeft=Math.max(0,active.offsetLeft-strip.offsetLeft-(strip.clientWidth-active.offsetWidth)/2);strip.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>{const g=Number(b.dataset.grade);if(g!==chosenGrade){selectGrade(g);fn();}});}
+let gradeStripOffset=0;
+function bindGrade(fn){const el=$e('grade-pick'),strip=el.querySelector('.grade-strip-scroll');strip.scrollLeft=gradeStripOffset;strip.addEventListener('scroll',()=>{if(strip.isConnected)gradeStripOffset=strip.scrollLeft;},{passive:true});strip.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>{const g=Number(b.dataset.grade);if(g!==chosenGrade){gradeStripOffset=strip.scrollLeft;selectGrade(g);fn();}});}
 
 function tile(id,k,title,desc){return '<button class="dashitem" id="'+id+'">'+UIIC[k]+'<b>'+title+'</b><small>'+desc+'</small></button>';}
 function action(id,k,title,desc){return '<button class="actionrow" id="'+id+'">'+UIIC[k]+'<span><b>'+title+'</b><small>'+desc+'</small></span><span style="flex:none" class="chev">›</span></button>';}
@@ -1017,7 +1018,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.10';
+const APP_VERSION = '1.11';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
