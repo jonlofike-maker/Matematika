@@ -116,6 +116,27 @@ details.sub>summary span{font-size:14px;color:var(--soft)}
 html,body{touch-action:manipulation}button,a,input,select,summary{touch-action:manipulation}
 .stagebar{display:flex;gap:8px;padding:0;background:transparent}.stagebar button{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--soft);padding:12px 4px;cursor:pointer;transition:background .15s,border-color .15s}.stagebar button.on{background:color-mix(in srgb,var(--card) 90%,var(--ink) 10%);border-color:color-mix(in srgb,var(--card) 65%,var(--soft) 35%);color:var(--ink);font-weight:600}.stagebar button:active{transform:translateY(1px)}
 .catalog-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--paper);padding:8px 0;gap:8px}.catalog-head h1{margin:0}.catalog-head .gradepick{flex:none;box-shadow:0 2px 8px #00000012}
+
+/* Calm, consistent section accents; preserve readable text in both appearances. */
+body{--area-accent:#FFB627;--area-tint:#FFB627}
+body[data-area="book"]{--area-accent:#A5CBE3;--area-tint:#648BA6}
+body[data-area="ex"]{--area-accent:#B4D9B8;--area-tint:#60A578}
+body[data-area="pr"]{--area-accent:#D4C3E9;--area-tint:#9C82C1}
+body[data-area="settings"]{--area-accent:#C9D3DF;--area-tint:#94A3B8}
+body{background-color:color-mix(in srgb,var(--paper) 94%,var(--area-tint) 6%)}
+.catalog-head{background:color-mix(in srgb,var(--paper) 94%,var(--area-tint) 6%)}
+#tabs button[data-t="book"].on span{background:#A5CBE3}
+#tabs button[data-t="pr"].on span{background:#D4C3E9}
+#tabs button[data-t="main"].on span{background:#FFB627}
+body[data-area="book"] .btn:not(.alt),body[data-area="ex"] .btn:not(.alt),body[data-area="pr"] .btn:not(.alt),body[data-area="settings"] .btn:not(.alt){background:var(--area-accent);color:#1B2B4B;border-color:color-mix(in srgb,var(--area-accent) 75%,#1B2B4B 25%)}
+.catalog-head .gradepick{background:#FFB627;color:#1B2B4B;border:1px solid #D49B22;font-size:18px;font-weight:600;min-height:48px;min-width:112px;padding:10px 12px;color-scheme:light}
+#all-topics{background:color-mix(in srgb,var(--card) 87%,#648BA6 13%)}
+#training{background:color-mix(in srgb,var(--card) 87%,#60A578 13%)}
+#my-errors{background:color-mix(in srgb,var(--card) 90%,#C88960 10%)}
+#my-bookmarks{background:color-mix(in srgb,var(--card) 88%,#D5AA56 12%)}
+body[data-area="book"] .stagebar button.on{border-color:#648BA6;background:color-mix(in srgb,var(--card) 83%,#648BA6 17%)}
+body[data-area="ex"] .bar i{background:#60A578}
+body[data-area="pr"] .bar i{background:#9C82C1}
 </style>
 </head>
 <body>
@@ -747,7 +768,7 @@ function bindSearch(open){
 const nodeHtml=i=>{const l=L[i];return '<button class="node" data-i="'+i+'"><span class="ic">'+l.e+'</span><span><b>'+l.t+'</b><small>'+LV.map((n,j)=>n+(pg(i)[j]>=2?' '+'★'.repeat(pg(i)[j]):lopen(i,j)?'':' 🔒')).join(' · ')+'</small></span></button>'};
 let tab='main';
 const nav=on=>document.body.classList.toggle('noTabs',!on);
-const mark=()=>document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===(tab==='ex'?'book':tab==='settings'?'main':tab)));
+const mark=()=>{document.body.dataset.area=tab;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===(tab==='ex'?'book':tab==='settings'?'main':tab)));};
 const OG={book:new Set(),ex:new Set()};
 const bindGr=()=>$.querySelectorAll('details.gr,details.sub').forEach(d=>d.ontoggle=()=>{const g=d.dataset.k||+d.dataset.g;d.open?OG[tab].add(g):OG[tab].delete(g)});
 const gradesHtml=(fn,showProg)=>{return COURSE_GRADES.map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const dn=ix.filter(i=>pg(i)[0]>=2).length;return '<details class="gr" data-g="'+g+'"'+(OG[tab].has(g)?' open':'')+'><summary><b>'+g+' класс</b><span>'+(showProg?dn+' из '+ix.length+' разделов':ix.length+' разделов')+'</span></summary>'+subHtml(ix,fn)+'</details>'}).join('')};
@@ -904,7 +925,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v44';
+const APP_VERSION = 'v45';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
