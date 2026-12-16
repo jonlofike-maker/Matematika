@@ -799,9 +799,8 @@ function ask(i,qs,n,ok){nav(0);
    done=true;
    const good=String(v)===String(q[1]);SFX.play(good?'right':'wrong');if(good)ok++;
    opts.forEach(o=>{o.disabled=true;if(String(mc[+o.dataset.v])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong')});
-   $e('fb').innerHTML=good?'<div class="fb ok">Верно! 🎉<button class="sol" id="sv">Показать решение</button><small id="sl" style="display:none">'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
+   $e('fb').innerHTML=good?'<div class="fb ok">Верно! 🎉<small>'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
    if(tick())$e('fb').innerHTML+='<div class="fb ok">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>';
-   if(good){const sv=$e('sv'),sl=$e('sl');sv.onclick=()=>{const h=sl.style.display=='none';sl.style.display=h?'block':'none';sv.textContent=h?'Скрыть решение':'Показать решение'}}
    $e('go').textContent=n<qs.length-1?'Дальше':'Результат';$e('go').focus();
   }else{n<qs.length-1?ask(i,qs,n+1,ok):finish(i,ok,qs.length)}
  };
@@ -826,7 +825,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v29';
+const APP_VERSION = 'v30';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
