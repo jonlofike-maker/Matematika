@@ -574,7 +574,7 @@ const g1sum=(max)=>{const a=rnd(0,max),b=rnd(0,max-a);return g1add(a,b)};
 const g1diff=(max)=>{const a=rnd(1,max),b=rnd(0,a);return g1sub(a,b)};
 const g1compare=(max)=>{const a=rnd(0,max),b=rnd(0,3)===0?a:rnd(0,max),z=a>b?'&gt;':a<b?'&lt;':'=';return g1mc(a+' □ '+b,z,['&gt;','&lt;','='],a+' '+z+' '+b+'. Сравниваем количество или положение чисел на числовой прямой.')};
 // Use plain comparison words in answer values, to avoid HTML entity decoding mismatch.
-const g1cmp=(max)=>{const a=rnd(0,max),b=rnd(0,3)===0?a:rnd(0,max),z=a>b?'больше':a<b?'меньше':'равно';return g1mc('Сравни '+a+' и '+b,z,['больше','меньше','равно'],a+' '+z+' '+b+'.')};
+const g1cmp=(max)=>{const a=rnd(0,max),b=rnd(0,3)===0?a:rnd(0,max),z=a>b?'больше':a<b?'меньше':'равно';return g1mc('Вставь подходящий знак или слово:<div style="font-size:30px;font-weight:600;text-align:center;margin:12px 0">'+a+' ? '+b+'</div>',z,['больше','меньше','равно'],a+' '+(a>b?'&gt;':a<b?'&lt;':'=')+' '+b+'. '+a+' '+z+' '+b+'.')};
 function g1new(t,e,th,gens,geo=false){const i=L.length;L.push({t,e,th,g:gens[0],gr:1,sec:geo?'geo':'math'});H[i]=gens.slice(1);return i;}
 const g1count=g1new('Сравнение количества предметов','⚖️','<p>Поставь предметы парами: один из первой группы и один из второй. Если в одной группе остались предметы без пары, их больше.</p>'+g1row(4,3)+'<p>Четыре больше трёх на один. Если каждому предмету есть пара, количества равны.</p>',[()=>{const a=rnd(1,8),b=rnd(1,8);return g1mc(g1row(a,b)+'Где больше кружков?',a>b?'сверху':a<b?'снизу':'поровну',['сверху','снизу','поровну'],'Сверху '+a+', снизу '+b+'.')},()=>{const a=rnd(3,9),b=rnd(1,9);return g1num(g1row(a,b)+'На сколько отличаются количества?',Math.abs(a-b),'Из большего вычитаем меньшее: '+Math.max(a,b)+' − '+Math.min(a,b)+' = '+Math.abs(a-b)+'.')},()=>{const a=rnd(5,10),b=rnd(1,a-1);return g1num('В первой группе '+a+', во второй '+b+'. Сколько добавить во вторую, чтобы стало поровну?',a-b,'Не хватает '+(a-b)+'.')}]);
 const g1zero=g1new('Число 0 и цифры','0','<p>На пустой тарелке нет яблок. Записываем количество: 0.</p><p>Цифра — знак для записи числа. Есть десять цифр: 0–9. Число 12 записано двумя цифрами.</p><p>Если ничего не добавить или не убрать, количество не изменится.</p>',[()=>{const a=rnd(1,9);return pick([g1add(a,0),g1sub(a,0),g1sub(a,a)])},()=>{const a=rnd(0,20);return g1num('Сколько цифр в записи числа '+a+'?',String(a).length,'Посчитай знаки в записи '+a+'.')},()=>{const a=rnd(1,9),b=rnd(1,9);return g1num(a+' − '+a+' + '+b+' = ?',b,'Сначала получаем 0, затем прибавляем '+b+'.')}]);
@@ -881,7 +881,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v33';
+const APP_VERSION = 'v34';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
