@@ -230,6 +230,8 @@ body[data-area="book"] .grade-catalog,body[data-area="ex"] .grade-catalog{positi
 body[data-area="book"],body[data-area="ex"]{--learning-bg:var(--area-paper);background-color:var(--area-paper);background-image:linear-gradient(var(--area-grid) 1px,transparent 1px),linear-gradient(90deg,var(--area-grid) 1px,transparent 1px)}
 
 body[data-area="book"] .lesson-sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--learning-bg,var(--paper));padding:8px 0 10px;margin-bottom:12px}.lesson-sticky .page-context{position:static;margin:0 0 10px;padding:10px 12px}.lesson-sticky #lesson-back{margin:0}
+
+body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(--area-tint,#648BA6) 65%,var(--line) 35%);border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--card) 65%,var(--learning-bg) 35%);box-shadow:0 3px 9px #0000000c;box-sizing:border-box}.lesson-sticky .page-context{background:transparent;padding:0;box-shadow:none;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -1026,7 +1028,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.15';
+const APP_VERSION = '1.16';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
