@@ -113,6 +113,7 @@ details.sub>summary span{font-size:14px;color:var(--soft)}
 .dashhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;display:grid;place-items:center;cursor:pointer}.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.dashitem{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;font:inherit;cursor:pointer}.dashitem small,.actionrow small{color:var(--soft);font-size:14px}.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}.hero .sub{margin-bottom:8px}.gradepick{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;max-width:100%}.actionrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0;font:inherit;cursor:pointer}.actionrow>span{flex:1}.actionrow small{display:block;margin-top:4px}.stagebar{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:4px;margin:14px 0}.stagebar button{flex:1;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;padding:10px 3px;cursor:pointer}.stagebar button.on{background:var(--card);font-weight:600}.stagepanel[hidden]{display:none}.card,.row{border-width:1px;border-color:var(--line)}.btn,.node,.opt{box-shadow:none}#tabs button span{display:grid;place-items:center}.back{display:block;margin-bottom:8px}#tabs button.on span{color:#1B2B4B}.navtopic .row{margin-bottom:8px}.navtopic .ic{background:transparent;color:var(--soft)}
 .appearance-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.appearance-choice.selected{background:var(--gold);color:#1B2B4B;border-color:var(--gold);font-weight:600}.appearance-check{min-width:20px;text-align:center}
 .appearance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.appearance-grid .appearance-choice{position:relative;justify-content:center;min-height:66px;padding:12px}.appearance-grid .appearance-check{position:absolute;right:5px;top:4px;font-size:12px;min-width:12px}
+html,body{touch-action:manipulation}button,a,input,select,summary{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -901,7 +902,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v41';
+const APP_VERSION = 'v42';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
