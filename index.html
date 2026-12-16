@@ -747,7 +747,7 @@ function home(){nav(1);mark();({book:bookTab,ex:exTab,pr:progTab})[tab]()}
 function theory(i,back){
  nav(1);tab='book';mark();
  const grade=L[i].gr,prev=pv(i),next=nx(i),samePrev=prev!==undefined&&L[prev].gr===grade,sameNext=next!==undefined&&L[next].gr===grade;
- $.innerHTML='<h2>'+L[i].t+'</h2><p class="sub">'+L[i].gr+' класс</p><div class="card th">'+L[i].th+'</div>'+(L[i].gr<=2?g1lessonExtra(i):'')+'<button class="btn" id="go">Потренироваться</button>'+'<div style="display:flex;gap:10px">'+(samePrev?'<button class="btn alt" id="pk" style="flex:1">Назад</button>':'')+(sameNext?'<button class="btn alt" id="sk" style="flex:1">Дальше</button>':'')+'</div>'+'<button class="btn alt" id="b">На главную</button>';
+ $.innerHTML='<h2>'+L[i].t+'</h2><p class="sub">'+L[i].gr+' класс</p><div class="card th">'+L[i].th+'</div>'+(L[i].gr<=2?g1lessonExtra(i):'')+'<button class="btn" id="go">Потренироваться</button>'+'<div style="display:flex;gap:10px">'+(samePrev?'<button class="btn alt" id="pk" style="flex:1;min-width:0;padding:12px 8px">Назад<small style="display:block;font-size:12px;line-height:1.3;font-weight:400;margin-top:5px;overflow-wrap:anywhere">'+L[prev].t+'</small></button>':'')+(sameNext?'<button class="btn alt" id="sk" style="flex:1;min-width:0;padding:12px 8px">Дальше<small style="display:block;font-size:12px;line-height:1.3;font-weight:400;margin-top:5px;overflow-wrap:anywhere">'+L[next].t+'</small></button>':'')+'</div>'+'<button class="btn alt" id="b">На главную</button>';
  $e('b').onclick=home;$e('go').onclick=()=>levels(i);if(L[i].gr<=2)g1bind(i);
  if($e('sk'))$e('sk').onclick=()=>theory(nx(i));
  if($e('pk'))$e('pk').onclick=()=>theory(prev);
@@ -806,7 +806,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v26';
+const APP_VERSION = 'v27';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
