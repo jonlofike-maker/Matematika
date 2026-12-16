@@ -207,6 +207,7 @@ body[data-area="book"] #app,body[data-area="ex"] #app{padding-inline:14px}
 .number-pad button:last-child{min-height:34px;font-size:16px;padding:4px 8px}
 .practice-answer{min-height:44px;font-size:24px;margin:4px 0 8px;padding:8px}
 .practice-check{margin-top:12px}
+.practice-footer .back{min-height:48px;padding:10px 14px;font-size:17px;font-weight:600;border:1px solid var(--learning-edge,var(--line));border-radius:12px;background:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -988,7 +989,7 @@ function finish(i,ok,total=5){nav(0);document.body.dataset.area='ex';
  const next=nx(i),last=next===undefined,more=level<2;
  const topicButton=pass&&!last?'<button class="btn'+(more?' alt':'')+'" id="u">Следующая тема<small class="result-detail">'+L[next].t+' · '+L[next].gr+' класс</small></button>':'';
  $.innerHTML='<div class="page-context">Тренировки</div><div class="card"><h2 class="mid">'+L[i].t+'</h2><p class="sub" style="text-align:center">'+L[i].gr+' класс · '+LV[level]+' уровень</p><div class="big">'+(pass?stars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(pass?(ok===total?'Отлично, без ошибок!':'Уровень пройден.'):'Нужно '+needed+' из '+total+'. Попробуй ещё раз.')+'</p>'+(pass?'<p class="sub" style="text-align:center;margin:12px 0 0">'+(more?'Теперь доступен '+LV[level+1].toLowerCase()+' уровень этой темы.':'Пройдено уровней этой темы: '+(pg(i).filter(v=>v>=2).length)+' из 3.')+'</p>':'')+'</div>'+
- (pass&&more?'<button class="btn" id="n">'+LV[level+1]+' уровень<small class="result-detail">Продолжить эту тему</small></button>':'')+topicButton+
+ (pass&&more?'<button class="btn" id="n">Дальше<small class="result-detail">'+LV[level+1]+' уровень</small></button>':'')+topicButton+
  (!pass?'<button class="btn" id="a">Попробовать ещё раз</button><button class="btn alt" id="r">Перечитать объяснение</button>':'<button class="btn alt" id="a">Повторить '+LV[level].toLowerCase()+' уровень</button>')+
  '<div class="result-nav"><button class="btn alt" id="section-back">К теме</button><button class="btn alt" id="h">На главную</button></div>';
  const $b=id=>document.getElementById(id);
@@ -1001,7 +1002,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.6';
+const APP_VERSION = '1.7';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
