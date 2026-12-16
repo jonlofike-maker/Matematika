@@ -200,6 +200,13 @@ body[data-area="book"] #app,body[data-area="ex"] #app{padding-inline:14px}
 .topic-items.tiles .topic-item.complete .topic-count{background:#38834B;color:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:12px}
 .navtopic .topic-item:not(.complete){box-shadow:0 2px 5px #0000000c}
 @media(max-width:360px){#tabs button{font-size:10px}#tabs button span{padding-inline:8px}.topic-items.tiles .topic-item b{font-size:14px}}
+
+/* Compact exercise keypad; keep all numeric controls accessible. */
+.number-pad{gap:5px;width:100%;max-width:340px;margin:0 auto}
+.number-pad button{min-height:44px;padding:5px 8px;font-size:20px;border-radius:10px;line-height:1.1}
+.number-pad button:last-child{min-height:34px;font-size:16px;padding:4px 8px}
+.practice-answer{min-height:44px;font-size:24px;margin:4px 0 8px;padding:8px}
+.practice-check{margin-top:12px}
 </style>
 </head>
 <body>
@@ -994,7 +1001,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.5';
+const APP_VERSION = '1.6';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
