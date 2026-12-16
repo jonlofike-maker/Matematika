@@ -114,6 +114,7 @@ details.sub>summary span{font-size:14px;color:var(--soft)}
 .appearance-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.appearance-choice.selected{background:var(--gold);color:#1B2B4B;border-color:var(--gold);font-weight:600}.appearance-check{min-width:20px;text-align:center}
 .appearance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.appearance-grid .appearance-choice{position:relative;justify-content:center;min-height:66px;padding:12px}.appearance-grid .appearance-check{position:absolute;right:5px;top:4px;font-size:12px;min-width:12px}
 html,body{touch-action:manipulation}button,a,input,select,summary{touch-action:manipulation}
+.stagebar{display:flex;gap:8px;padding:0;background:transparent}.stagebar button{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--soft);padding:12px 4px;cursor:pointer;transition:background .15s,border-color .15s}.stagebar button.on{background:color-mix(in srgb,var(--card) 90%,var(--ink) 10%);border-color:color-mix(in srgb,var(--card) 65%,var(--soft) 35%);color:var(--ink);font-weight:600}.stagebar button:active{transform:translateY(1px)}
 </style>
 </head>
 <body>
@@ -902,7 +903,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v42';
+const APP_VERSION = 'v43';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
