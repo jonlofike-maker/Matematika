@@ -954,7 +954,7 @@ function home(){nav(1);mark();({main:mainTab,book:bookTab,ex:exTab,pr:progTab,se
 function theory(i,back){
  storeTopic(i);nav(1);tab='book';mark();const grade=L[i].gr,prev=pv(i),next=nx(i),samePrev=prev!==undefined&&L[prev].gr===grade,sameNext=next!==undefined&&L[next].gr===grade;
  const extra=grade<=2,visual=extra&&G1VIS[i],stages=[['Изучи','<div class="card th">'+L[i].th+'</div>']];
- if(extra){const html=g1lessonExtra(i);if(visual){const split=html.indexOf('<div class="card"><b>Проверь себя');stages.push(['Попробуй',html.slice(0,split)],['Проверь',html.slice(split)]);}else stages.push(['Проверь',html]);}
+ if(extra){const html=g1lessonExtra(i);if(visual){const split=html.indexOf('<div class="card"><b>Проверь себя');stages[0][1]+=html.slice(0,split);stages.push(['Проверь',html.slice(split)]);}else stages.push(['Проверь',html]);}
  $.innerHTML='<div class="lesson-sticky"><div class="page-context sound-head"><span>Учебник</span>'+SFX.quick()+'</div><button class="back" id="lesson-back">‹ Все темы</button></div><div class="dashhead"><h2>'+L[i].t+'</h2><button class="iconbtn" id="bookmark-toggle" aria-label="'+bookmarkLabel(i)+'">'+bookmarkIcon(i)+'</button></div><p class="sub">'+grade+' класс</p>'+(stages.length>1?'<div class="stagebar">'+stages.map((p,j)=>'<button data-stage="'+j+'">'+(j+1)+'. '+p[0]+'</button>').join('')+'</div>':'')+stages.map((p,j)=>'<section class="stagepanel" data-panel="'+j+'" '+(j?'hidden':'')+'>'+p[1]+'</section>').join('')+'<button class="btn" id="lesson-next">Дальше</button><div id="lesson-neighbors" hidden style="display:flex;gap:8px">'+(samePrev?'<button class="btn alt" id="pk">Назад<small style="display:block;font-size:12px">'+L[prev].t+'</small></button>':'')+(sameNext?'<button class="btn alt" id="sk">Следующая тема<small style="display:block;font-size:12px">'+L[next].t+'</small></button>':'')+'</div> ';
  let stage=0;const buttons=[...$.querySelectorAll('[data-stage]')],panels=[...$.querySelectorAll('[data-panel]')];function show(j){stage=j;panels.forEach((p,k)=>p.hidden=k!==j);buttons.forEach((b,k)=>{b.classList.toggle('on',k===j);b.setAttribute('aria-pressed',String(k===j));});$e('lesson-next').textContent=j===stages.length-1?'Закрепить':'Дальше';$e('lesson-neighbors').style.display=j===stages.length-1?'flex':'none';}
  buttons.forEach(b=>b.onclick=()=>show(+b.dataset.stage));$e('lesson-next').onclick=()=>{if(stage<stages.length-1){show(stage+1);window.scrollTo(0,0);}else levels(i);};if(back)$e('lesson-back').textContent='‹ К тренировке';$e('lesson-back').onclick=back||(()=>{tab='book';home();window.scrollTo(0,0);});$e('bookmark-toggle').onclick=()=>{if(bookmarks.has(i))bookmarks.delete(i);else bookmarks.add(i);saveStudy();$e('bookmark-toggle').innerHTML=bookmarkIcon(i);$e('bookmark-toggle').setAttribute('aria-label',bookmarkLabel(i));};if($e('pk'))$e('pk').onclick=()=>theory(prev);if($e('sk'))$e('sk').onclick=()=>theory(next);if(extra)g1bind(i);show(0);window.scrollTo(0,0);
@@ -1050,7 +1050,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.17';
+const APP_VERSION = '1.18';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
