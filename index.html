@@ -274,6 +274,10 @@ body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(-
 .math-frac{display:inline-flex;flex-direction:column;align-items:stretch;justify-content:center;vertical-align:middle;text-align:center;line-height:1.12;font-size:.88em;white-space:nowrap;margin:0 .12em;min-width:.8em;max-width:100%;font-variant-numeric:tabular-nums}.math-frac-num,.math-frac-den{display:block;padding:.08em .18em;min-width:0}.math-frac-num{border-bottom:.065em solid currentColor}.math-frac-den{padding-top:.12em}.math-frac .math-frac{font-size:1em}
 
 .algebra-example{display:block;margin-top:12px;font-size:1.05em;line-height:1.45;overflow-wrap:normal}.practice-card .opt{overflow-wrap:normal}
+
+/* Softer warm paper on the home screen only, with unchanged accent buttons. */
+:root[data-theme="light"] body[data-area="main"]{--area-paper:#FAF3E4;--area-grid:#F0E0BE}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) body[data-area="main"]{--area-paper:#FAF3E4;--area-grid:#F0E0BE}}
 </style>
 </head>
 <body>
@@ -1306,7 +1310,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.30';
+const APP_VERSION = '1.31';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
