@@ -216,30 +216,81 @@ const streakHtml=()=>{const n=streak(),t=today(),pct=Math.min(t,GOAL)/GOAL*100;
  const line=t>=GOAL?'Цель на сегодня выполнена ✓':n?'Сегодня '+t+' из '+GOAL+'. Не потеряй серию!':'Сегодня: '+t+' из '+GOAL+' задач';
  return '<div class="card sk"><div class="fire">🔥</div><div><b>'+(n?'Серия: '+n+' '+dayw(n):'Начни серию!')+'</b><small>'+line+'</small><div class="bar sm"><i style="width:'+pct+'%"></i></div></div></div>'};
 const $e=id=>document.getElementById(id);
+
+// Age is only a starting-point suggestion, never proof of mastery.
+let diagnostic=null;
+function diagnosticRecommendation(age){
+ const grade=Math.max(1,Math.min(6,age-5));
+ const order=NAV();
+ let index=order.findIndex(i=>L[i].gr===grade);
+ if(index<0)index=0;
+ return {grade:L[order[index]].gr,index,id:order[index],order};
+}
 function test(){nav(0);
- $.innerHTML='<h2>Входной тест</h2><div class="card th"><p>Тест подскажет, с какого урока начать. Задачи идут от простых к сложным, по две на каждую тему.</p><p>Как только встретится тема, где ошибёшься, тест закончится, и я предложу начать с неё. Если не знаешь ответ, нажми «Не знаю».</p></div><button class="btn" id="go">Начать</button><button class="btn alt" id="b">← Назад</button>';
- $e('b').onclick=home;$e('go').onclick=()=>tq(0,0);
+ diagnostic=null;
+ $.innerHTML='<h2>Входной тест</h2><div class="card th"><p>Подберём подходящую тему для начала. Возраст нужен только для рекомендации, а уровень знаний определят твои ответы.</p><label for="diag-age"><b>Сколько тебе лет?</b></label><input id="diag-age" type="number" inputmode="numeric" min="4" max="120" step="1" placeholder="Например, 9" style="margin-top:12px"><p id="diag-error" class="sub" aria-live="polite"></p><button class="btn" id="go">Подобрать тему</button></div><button class="btn alt" id="zero">Начать тест с нуля</button><button class="btn alt" id="b">← Назад</button>';
+ $e('b').onclick=home;$e('zero').onclick=()=>startDiagnostic(0);
+ const input=$e('diag-age');
+ $e('go').onclick=()=>{const age=Number(input.value);if(!input.value.trim()||!Number.isInteger(age)||age<4||age>120){$e('diag-error').textContent='Введи возраст от 4 до 120 лет.';return;}diagnosticChoice(age);};
+ input.onkeydown=e=>{if(e.key==='Enter')$e('go').click()};
+}
+function diagnosticChoice(age){
+ const r=diagnosticRecommendation(age);
+ $.innerHTML='<h2>С чего начнём?</h2><div class="card th"><p class="sub">Возраст: '+age+' лет</p><p>Предлагаем начать тест с темы:</p><h2>'+L[r.id].t+'</h2><p>'+r.grade+' класс · рекомендуемый уровень</p><p>Если задания окажутся трудными, проверим более ранние темы. Если всё получится, перейдём к следующим.</p><p class="sub">Это не оценка твоих способностей и не строгая привязка к школьному классу.</p><button class="btn" id="go">Согласен, начать с этой темы</button><button class="btn alt" id="zero">Начать тест с нуля</button></div><button class="btn alt" id="b">← Изменить возраст</button>';
+ $e('go').onclick=()=>startDiagnostic(r.index);$e('zero').onclick=()=>startDiagnostic(0);$e('b').onclick=test;
+}
+function startDiagnostic(start){
+ const order=NAV();
+ diagnostic={order,start,passed:new Set(),direction:'forward',first:true,lastFailed:null,backFailed:null,questions:0};
+ tq(start,0);
+}
+function diagnosticQuestions(id){
+ const q=[],seen=new Set();
+ for(let t=0;t<80&&q.length<2;t++){const v=L[id].g();if(Array.isArray(v)&&v.length>=3&&!seen.has(v[0])){seen.add(v[0]);q.push(v)}}
+ // If a generator cannot supply two unique tasks, one result is insufficient.
+ return q;
 }
 function tq(li,k,qs,w){nav(0);
- if(li>=L.length)return tres(li);
- if(!qs){qs=[];const seen=new Set();let t=0;while(qs.length<2&&t++<30){const q=L[ORD[li]].g();if(!seen.has(q[0])){seen.add(q[0]);qs.push(q)}}w=0}
- const q=qs[k],mc=q[3];let sel=null;
- $.innerHTML='<div class="bar"><i style="width:'+(li*2+k)/(L.length*2)*100+'%"></i></div><p class="sub">Тема: '+L[ORD[li]].t+'</p><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map(o=>'<button class="opt" data-v="'+o+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<button class="btn" id="go">Ответить</button><button class="btn alt" id="dk">Не знаю</button></div><button class="btn alt" id="b">← Выйти</button>';
- $e('b').onclick=home;
- const next=okk=>{tick();if(!okk)w++;if(k==0)tq(li,1,qs,w);else if(w>0)tres(li);else tq(li+1,0)};
+ const d=diagnostic;if(!d)return test();
+ if(li<0)return tres(d.lastFailed===null?0:d.lastFailed);
+ if(li>=d.order.length)return tres(d.order.length);
+ if(!qs){qs=diagnosticQuestions(d.order[li]);w=0;if(qs.length<2)return tres(li,true)}
+ const q=qs[k],mc=q[3];let sel=null,answered=false;
+ $.innerHTML='<p class="sub">Проверено заданий: '+d.questions+' · '+(d.direction==='backward'?'Проверяем основы':'Проверяем знания')+'</p><p class="sub">Тема: '+L[d.order[li]].t+'</p><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-di="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<button class="btn" id="go">Ответить</button><button class="btn alt" id="dk">Не знаю</button></div><button class="btn alt" id="b">← Выйти</button>';
+ $e('b').onclick=()=>{diagnostic=null;home()};
+ const next=okk=>{if(answered)return;answered=true;d.questions++;tick();if(!okk)w++;if(k===0)tq(li,1,qs,w);else diagnosticAdvance(li,w===0);};
  const opts=[...$.querySelectorAll('.opt')],field=$e('in');
- opts.forEach(o=>o.onclick=()=>{sel=o.dataset.v;opts.forEach(x=>x.classList.toggle('sel',x===o))});
- $e('go').onclick=()=>{let v;if(mc){if(sel===null)return;v=sel}else{v=parseFloat(field.value.replace(',','.'));if(isNaN(v)){field.focus();return}}next(String(v)===String(q[1]))};
+ opts.forEach(o=>o.onclick=()=>{sel=mc[+o.dataset.di];opts.forEach(x=>x.classList.toggle('sel',x===o))});
+ $e('go').onclick=()=>{let v;if(mc){if(sel===null)return;v=sel}else{const raw=field.value.trim().replace(',','.');if(!raw||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)){field.focus();return;}v=Number(raw);if(!Number.isFinite(v))return;}next(String(v)===String(q[1]))};
  $e('dk').onclick=()=>next(false);
  if(field){field.onkeydown=e=>{if(e.key==='Enter')$e('go').onclick()};field.focus()}
 }
-function tres(li){nav(0);
- const all=li>=L.length;
- for(let i=0;i<Math.min(li,L.length);i++){const k=ORD[i],a=pg(k).slice();if(a[0]<2)a[0]=2;prog[k]=a}
+function diagnosticAdvance(li,passed){
+ const d=diagnostic;
+ if(passed)d.passed.add(li);
+ if(d.direction==='backward'){
+   if(!passed){d.backFailed=li;d.lastFailed=li;}
+   // Check a second earlier topic rather than assuming all preceding knowledge.
+   if(li===0)return tres(d.lastFailed);
+   if(passed&&d.passed.has(li+1))return tres(d.lastFailed);
+   return tq(li-1,0);
+ }
+ if(passed){d.first=false;return tq(li+1,0);}
+ d.lastFailed=li;
+ if(d.first&&li>0){d.direction='backward';d.first=false;return tq(li-1,0);}
+ return tres(li);
+}
+function tres(li,incomplete=false){nav(0);
+ const d=diagnostic;if(!d)return test();
+ const all=li>=d.order.length;
+ // Mark only topics actually answered correctly; never grant progress on skipped material.
+ d.passed.forEach(j=>{const id=d.order[j],a=pg(id).slice();if(a[0]<2)a[0]=2;prog[id]=a;});
  save();
- $.innerHTML='<div class="card"><div class="big">'+(all?'🏆':'🎯')+'</div><h2 class="mid">'+(all?'Ты знаешь всё!':'Начни с '+L[ORD[li]].gr+' класса')+'</h2><p class="mid">'+(all?'Все темы пройдены. Попробуй средние и сложные уровни.':(li?'Темы до этого урока ты уже знаешь: их лёгкий уровень отмечен пройденным, средний открыт. ':'')+'Тема «'+L[ORD[li]].t+'» — хорошее место для начала.')+'</p></div>'+(all?'':'<button class="btn" id="ts">Начать с этого урока</button>')+'<button class="btn alt" id="th">Закрыть</button>';
- if(!all)$e('ts').onclick=()=>theory(ORD[li]);
- $e('th').onclick=home;
+ const skipped=d.order.length-d.passed.size;
+ const id=all?null:d.order[Math.max(0,li)];
+ $.innerHTML='<div class="card"><div class="big">'+(all?'✓':'🎯')+'</div><h2 class="mid">'+(all?'Проверка завершена':incomplete?'Продолжим с этого урока':'Рекомендуем начать с '+L[id].gr+' класса')+'</h2><p class="mid">'+(all?'Ты справился со всеми темами на выбранном участке теста.':(incomplete?'Не удалось подобрать два разных задания для темы. ':'')+'Тема «'+L[id].t+'» — подходящая точка для продолжения.')+'</p><p class="sub">Подтверждено тем: '+d.passed.size+'. Остальные темы не засчитываются автоматически.</p>'+(d.start>0?'<p class="sub">Если хочешь проверить все основы, можно отдельно пройти тест с нуля.</p>':'')+'</div>'+(all?'':'<button class="btn" id="ts">Начать с этого урока</button>')+'<button class="btn alt" id="again">Пройти тест с нуля</button><button class="btn alt" id="th">Закрыть</button>';
+ if(!all)$e('ts').onclick=()=>{diagnostic=null;theory(id)};
+ $e('again').onclick=()=>startDiagnostic(0);$e('th').onclick=()=>{diagnostic=null;home()};
 }
 
 const em=['🍎','⭐','🐟','🚗','🌸','🍪','🎈'];
@@ -684,7 +735,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v19';
+const APP_VERSION = 'v20';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
