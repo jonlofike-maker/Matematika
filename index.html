@@ -220,7 +220,9 @@ const $e=id=>document.getElementById(id);
 // Age is only a starting-point suggestion, never proof of mastery.
 let diagnostic=null;
 function diagnosticRecommendation(age){
- const grade=Math.max(1,Math.min(6,age-5));
+ const available=COURSE_GRADES.filter(g=>L.some(l=>l.gr===g));
+ const target=Math.max(1,Math.min(9,age-6));
+ const grade=available.filter(g=>g<=target).pop()||available[0];
  const order=NAV();
  let index=order.findIndex(i=>L[i].gr===grade);
  if(index<0)index=0;
@@ -321,7 +323,8 @@ H[14]=[()=>{const n=rnd(11,19);return rnd(0,1)?['Какое число идёт 
 H[15]=[()=>{const s=rnd(12,18),b=rnd(Math.max(2,s-9),9),u=s-10;return[s+' − '+b+' = ?',s-b,'Сначала вычтем '+u+', чтобы получить 10: '+s+' − '+u+' = 10. Осталось вычесть '+(b-u)+': 10 − '+(b-u)+' = '+(s-b)+'.']},
  ()=>{const a=rnd(5,9),b=rnd(11-a,9),c=rnd(1,5);return[a+' + '+b+' − '+c+' = ?',a+b-c,'Сначала '+a+' + '+b+' = '+(a+b)+' (через десяток). Затем '+(a+b)+' − '+c+' = '+(a+b-c)+'.']}];
 [[1,[10,11,12,13,14,15]],[2,[0,1,2,3,4]],[3,[5]],[4,[6]],[5,[7,9]],[6,[8]]].forEach(([g,a])=>a.forEach(i=>L[i].gr=g));
-const ORD=[10,11,12,13,14,15,0,1,2,3,4,5,6,7,9,8],NAV=()=>[1,2,3,4,5,6].flatMap(g=>[...ORD.filter(i=>L[i].gr==g&&L[i].sec!=='geo'),...ORD.filter(i=>L[i].gr==g&&L[i].sec==='geo')]),nx=i=>{const n=NAV();return n[n.indexOf(i)+1]},pv=i=>{const n=NAV();return n[n.indexOf(i)-1]};
+const COURSE_GRADES=[1,2,3,4,5,6,7,8,9];
+const ORD=[10,11,12,13,14,15,0,1,2,3,4,5,6,7,9,8],NAV=()=>COURSE_GRADES.flatMap(g=>[...ORD.filter(i=>L[i].gr==g&&L[i].sec!=='geo'),...ORD.filter(i=>L[i].gr==g&&L[i].sec==='geo')]),nx=i=>{const n=NAV();return n[n.indexOf(i)+1]},pv=i=>{const n=NAV();return n[n.indexOf(i)-1]};
 const sh=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=rnd(0,i);[r[i],r[j]]=[r[j],r[i]]}return r};
 const mq=(q,a,wr,s)=>[q,String(a),s,sh([...new Set([String(a),...wr.map(String)])])];
 const COL=['#FFB627','#2E9E6B','#4A7BF7','#E4572E'];
@@ -614,6 +617,34 @@ function g1lessonExtra(i){const v=G1VIS[i];return (v?'<div class="card"><b>По�
 function g1bind(i){const v=G1VIS[i],sl=$e('g1slider');if(v&&sl)sl.oninput=()=>{$e('g1visual').innerHTML=v.fn(+sl.value)};const box=$e('g1self');if(!box)return;
 function draw(){const q=L[i].g();box.innerHTML='<p>'+q[0]+'</p>'+(q[3]?'<div class="opts">'+q[3].map((o,j)=>'<button class="opt" data-g1="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="g1answer" inputmode="numeric" placeholder="Ответ">')+'<button class="btn" id="g1check">Проверить</button><div id="g1feedback" aria-live="polite"></div>';let sel=null;const opts=box.querySelectorAll('[data-g1]');opts.forEach(b=>b.onclick=()=>{sel=q[3][+b.dataset.g1];opts.forEach(x=>x.classList.toggle('sel',x===b))});$e('g1check').onclick=()=>{const field=$e('g1answer'),a=field?field.value.trim():sel;if(a===null||a==='')return;const ok=String(a)===String(q[1]);$e('g1feedback').innerHTML='<div class="fb '+(ok?'ok':'no')+'">'+(ok?'Верно!':'Ответ: '+q[1])+ '<small>'+q[2]+'</small></div>';$e('g1check').textContent='Другой пример';$e('g1check').onclick=draw;};}draw();}
 
+
+/* Refine first-grade pedagogy; preserve lesson IDs and saved progress. */
+const g1diagram=(a,b,op='+')=>'<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0">'+g1dots(a)+'<b style="font-size:24px">'+op+'</b>'+g1dots(b,'#D5AA56')+'<b style="font-size:24px">= '+(op==='+'?a+b:a-b)+'</b></div>';
+const g1worked=(title,steps)=>'<div class="rec"><b>'+title+'</b>'+OL(steps)+'</div>';
+L[10].th='<p>Посмотри на предметы. Каждому предмету назови одно число, не пропуская и не считая дважды.</p>'+g1dots(5)+'<p>1, 2, 3, 4, 5. Последнее названное число показывает, сколько всего предметов.</p>'+g1worked('Пример',['Посчитай кружки слева направо.','Последнее число — 5.','Значит, кружков пять.'])+'<p>Следующее число на 1 больше, предыдущее — на 1 меньше.</p>';
+L[10].g=()=>{const n=rnd(1,10);return g1num(g1dots(n)+'<br>Сколько кружков?',n,'Считаем каждый кружок один раз. Всего '+n+'.')};
+H[10][0]=()=>{const n=rnd(1,9);return g1num('Какое число после '+n+'?',n+1,'Следующее число на 1 больше.')};
+L[12].th='<p>Перед тобой 7 кружков. Разделим их на две группы. В одной 3, в другой 4.</p>'+g1row(3,4)+'<p>Общее количество не изменилось. 3 + 4 = 7.</p>'+g1worked('Найди недостающую часть',['Всего 7 кружков.','Известная часть — 3.','Оставшаяся часть: 7 − 3 = 4.'])+'<p>Число можно составить разными способами, в том числе из нуля и самого числа.</p>';
+L[12].g=()=>{const n=rnd(2,10),a=rnd(1,n-1);return g1num(a+' + □ = '+n,n-a,'Из целого '+n+' убираем известную часть '+a+'.')};
+H[12][1]=()=>{const n=rnd(5,10),a=rnd(0,n);return g1num('Целое '+n+', одна часть '+a+'. Найди другую.',n-a,'Целое минус известная часть: '+(n-a)+'.')};
+L[g1plus].th='<p>Сложение объединяет количества. Было 3 кубика, добавили 2.</p>'+g1diagram(3,2)+'<p>Знак + означает прибавление, = означает равенство.</p>'+g1worked('Как посчитать 3 + 2',['Начни с 3.','Сделай два шага вперёд: 4, 5.','Ответ: 5.'])+'<p>Прибавление нуля не меняет число.</p>';
+L[g1minus].th='<p>Вычитание помогает найти оставшуюся часть или разницу. Было семь кружков, три убрали.</p><div style="display:flex;gap:5px;flex-wrap:wrap;margin:12px 0">'+Array.from({length:7},(_,j)=>'<span style="width:21px;height:21px;border-radius:50%;display:inline-block;background:'+(j<4?'#648BA6':'#D5AA56')+';opacity:'+(j<4?1:.25)+'"></span>').join('')+'</div>'+g1worked('Как посчитать 7 − 3',['Начни с 7.','Сделай три шага назад: 6, 5, 4.','Ответ: 4.'])+'<p>Проверка: 4 + 3 = 7.</p>';
+L[g1plus20].th='<p>Если в числе есть десяток, можно считать единицы отдельно.</p>'+g1worked('12 + 4',['12 = 10 + 2.','2 + 4 = 6.','10 + 6 = 16.'])+'<p>Если единиц становится больше десяти, сначала дополни число до 10.</p>'+g1worked('8 + 5',['До 10 не хватает 2.','Разделяем 5 на 2 и 3.','8 + 2 = 10, затем 10 + 3 = 13.']);
+L[g1minus20].th='<p>Если единиц достаточно, десяток остаётся на месте.</p>'+g1worked('16 − 4',['16 = 10 + 6.','6 − 4 = 2.','10 + 2 = 12.'])+g1worked('13 − 5',['Сначала убираем 3: 13 − 3 = 10.','Осталось убрать ещё 2.','10 − 2 = 8.']);
+L[23].th='<p>Расположение предметов описывают словами: слева, справа, сверху, снизу, между.</p><div style="text-align:center;font-size:38px;margin:12px 0">🍎 🍐 🍇</div><p>Груша находится между яблоком и виноградом. Яблоко слева от груши, виноград справа.</p><p>Слова «слева» и «справа» зависят от направления, в котором мы смотрим.</p>';
+H[23][0]=()=>{const r=sh(FR).slice(0,5),p=rnd(0,3);return g1mc('Ряд слева направо: '+r.join(' ')+'<br>Что находится сразу справа от '+r[p]+'?',r[p+1],r,'Следующий предмет справа — '+r[p+1]+'.')};
+L[g1lines].th+='<p><b>Важно:</b> отрезок имеет начало и конец. Прямую можно мысленно продолжать в обе стороны без конца.</p><svg viewBox="0 0 280 50" width="100%"><path d="M18 25H262 M18 25l9 -6 M18 25l9 6 M262 25l-9 -6 M262 25l-9 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+L[g1even].th='<p>Числа можно проверить, разложив предметы по парам.</p><p>6: '+g1dots(2)+' '+g1dots(2)+' '+g1dots(2)+'</p><p>Все предметы образуют пары. 6 — чётное.</p><p>5: '+g1dots(2)+' '+g1dots(2)+' '+g1dots(1,'#D5AA56')+'</p><p>Один предмет остался без пары. 5 — нечётное. Ноль тоже чётное число.</p>';
+L[21].g=()=>{const a=rnd(1,10);return g1num('Отрезок начинается у отметки 0 и заканчивается у отметки '+a+'. Сколько сантиметров его длина?',a,'Считаем расстояние от нулевой отметки до '+a+'.')};
+H[21][0]=()=>{const a=rnd(1,9),b=rnd(a+1,10);return g1num('Отрезок начинается на отметке '+a+' см, заканчивается на '+b+' см. Какова длина в см?',b-a,'Вычитаем начальную отметку из конечной: '+(b-a)+'.')};
+H[21][1]=()=>{const a=rnd(1,9);return g1num('1 дм − '+a+' см = ? см',10-a,'1 дм = 10 см. 10 − '+a+' = '+(10-a)+'.')};
+L[20].g=()=>{const a=rnd(3,8),b=rnd(1,10-a),k=rnd(0,2);if(k===0)return g1num('В коробке '+a+' карандашей, добавили '+b+'. Сколько стало?',a+b,'Объединяем две части: '+(a+b)+'.');if(k===1)return g1num('В коробке '+(a+b)+' карандашей, взяли '+b+'. Сколько осталось?',a,'Из целого убираем взятую часть.');return g1num('Из коробки взяли '+b+' карандашей. Осталось '+a+'. Сколько было сначала?',a+b,'Исходное количество — взятая часть плюс остаток.')};
+H[23][1]=()=>{const r=sh(FR).slice(0,7),p=rnd(0,6);return g1num('Ряд слева направо: '+r.join(' ')+'<br>Сколько предметов справа от '+r[p]+'?',6-p,'Считаем предметы справа.')};
+g1viz(18,'Найди недостающую часть',n=>g1row(n,10-n)+'<p>'+n+' + □ = 10</p><p>□ = '+(10-n)+'</p>',0,10,4);
+g1viz(19,'Считай одинаковыми шагами',n=>'<p style="font-size:20px;text-align:center">'+Array.from({length:Math.floor(20/n)+1},(_,j)=>j*n).join(' → ')+'</p><p>Шаг: '+n+'</p>',2,5,2);
+g1viz(g1litre,'Наполняй сосуд',n=>'<svg viewBox="0 0 160 140" width="100%" style="max-height:150px"><rect x="40" y="'+(115-n*18)+'" width="80" height="'+n*18+'" fill="#648BA6" opacity=".65"/><path d="M40 20V115H120V20" stroke="currentColor" stroke-width="3" fill="none"/>'+Array.from({length:6},(_,j)=>'<path d="M110 '+(115-j*18)+'H120" stroke="currentColor"/><text x="127" y="'+(119-j*18)+'" font-size="11" fill="currentColor">'+j+'</text>').join('')+'</svg><p>Воды: '+n+' л. Свободно: '+(5-n)+' л.</p>',0,5,3);
+g1viz(g1hundred,'Собери десятки',n=>'<div style="display:flex;gap:5px;flex-wrap:wrap">'+Array.from({length:n},()=>'<div style="background:#648BA6;color:white;border-radius:4px;padding:8px">10</div>').join('')+'</div><p>'+n+' десятков = '+n*10+'</p>',1,10,4);
+
 let TIDX=null;
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const stemOf=w=>w.length>=6?w.slice(0,w.length-2):w.length==5?w.slice(0,4):w;
@@ -650,7 +681,7 @@ const nav=on=>document.body.classList.toggle('noTabs',!on);
 const mark=()=>document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
 const OG={book:new Set(),ex:new Set()};
 const bindGr=()=>$.querySelectorAll('details.gr,details.sub').forEach(d=>d.ontoggle=()=>{const g=d.dataset.k||+d.dataset.g;d.open?OG[tab].add(g):OG[tab].delete(g)});
-const gradesHtml=(fn,showProg)=>{return [1,2,3,4,5,6].map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const dn=ix.filter(i=>pg(i)[0]>=2).length;return '<details class="gr" data-g="'+g+'"'+(OG[tab].has(g)?' open':'')+'><summary><b>'+g+' класс</b><span>'+(showProg?dn+' из '+ix.length+' тем':ix.length+' тем')+'</span></summary>'+subHtml(ix,fn)+'</details>'}).join('')};
+const gradesHtml=(fn,showProg)=>{return COURSE_GRADES.map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const dn=ix.filter(i=>pg(i)[0]>=2).length;return '<details class="gr" data-g="'+g+'"'+(OG[tab].has(g)?' open':'')+'><summary><b>'+g+' класс</b><span>'+(showProg?dn+' из '+ix.length+' тем':ix.length+' тем')+'</span></summary>'+subHtml(ix,fn)+'</details>'}).join('')};
 const rowHtml=i=>'<button class="row" data-r="'+i+'"><span class="ic sm">'+L[i].e+'</span><b>'+L[i].t+'</b><span class="chev">›</span></button>';
 function bookTab(){
  $.innerHTML='<h1>Учебник</h1><p class="sub">Объяснения по классам. Читай в любом порядке.</p><input id="sq" class="search" type="search" placeholder="🔍 Поиск по словам" autocomplete="off"><div id="res"></div><div id="lists">'+gradesHtml(rowHtml,false)+'</div>';
@@ -663,7 +694,7 @@ function exTab(){
 }
 function progTab(){
  const done=L.reduce((s,_,i)=>s+pg(i).filter(v=>v>=2).length,0),tot=L.length*3;
- const rows=[1,2,3,4,5,6].map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const p=ix.reduce((s,i)=>s+pg(i).filter(v=>v>=2).length,0),t=ix.length*3;return '<div class="pr"><div><b>'+g+' класс</b><span>'+p+' из '+t+' уровней</span></div><div class="bar sm"><i style="width:'+p/t*100+'%"></i></div></div>'}).join('');
+ const rows=COURSE_GRADES.map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const p=ix.reduce((s,i)=>s+pg(i).filter(v=>v>=2).length,0),t=ix.length*3;return '<div class="pr"><div><b>'+g+' класс</b><span>'+p+' из '+t+' уровней</span></div><div class="bar sm"><i style="width:'+p/t*100+'%"></i></div></div>'}).join('');
  $.innerHTML='<h1>Прогресс</h1>'+streakHtml()+'<div class="card"><b>Входной тест</b><p class="sub" style="margin:6px 0 0">Подскажет, с какого класса и темы начать, и откроет средний уровень в темах, которые ты уже знаешь.</p><button class="btn" id="tb">Пройти тест</button></div><h2>По классам</h2><div class="card">'+rows+'</div><p class="sub">Всего пройдено уровней: '+done+' из '+tot+'</p><button class="btn alt" id="rs">Сбросить прогресс</button>'+(typeof DONATE_URL==='string'&&DONATE_URL?'<div class="card don"><p>Приложение бесплатное и без рекламы. Если оно помогло, можешь поддержать автора.</p><a class="btn" href="'+DONATE_URL+'" target="_blank" rel="noopener">Поддержать автора</a></div>':'');
  $e('tb').onclick=test;$e('rs').onclick=resetAsk;
  $.insertAdjacentHTML('beforeend','<h2>Настройки</h2><div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>');
@@ -693,35 +724,36 @@ new MutationObserver(()=>{const b=document.getElementById('b');if(b&&!$.querySel
 document.querySelectorAll('#tabs button').forEach(x=>x.onclick=()=>{tab=x.dataset.t;if(OG[tab])OG[tab].clear();home()});
 function practice(i,d=0){cd=d;
  const qs=[],seen=new Set();let t=0;
- while(qs.length<5&&t++<60){const q=d?H[i][d-1]():L[i].g();if(!seen.has(q[0])){seen.add(q[0]);qs.push(q)}}
+ while(qs.length<5&&t++<100){const q=d?H[i][d-1]():L[i].g();if(!seen.has(q[0])){seen.add(q[0]);qs.push(q)}}
+ if(!qs.length){levels(i);return;}
  ask(i,qs,0,0);
 }
 function ask(i,qs,n,ok){nav(0);
  const q=qs[n],mc=q[3];let sel=null,done=false;
- $.innerHTML='<div class="bar"><i style="width:'+n*20+'%"></i></div><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map(o=>'<button class="opt" data-v="'+o+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<div id="fb"></div><button class="btn" id="go">Проверить</button></div><button class="btn alt" id="b">← Назад</button>';
+ $.innerHTML='<div class="bar"><i style="width:'+(n/qs.length*100)+'%"></i></div><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<div id="fb"></div><button class="btn" id="go">Проверить</button></div><button class="btn alt" id="b">← Назад</button>';
  $e('b').onclick=()=>levels(i);
  const opts=[...$.querySelectorAll('.opt')],field=$e('in');
- opts.forEach(o=>o.onclick=()=>{if(done)return;sel=o.dataset.v;opts.forEach(x=>x.classList.toggle('sel',x===o))});
+ opts.forEach(o=>o.onclick=()=>{if(done)return;sel=mc[+o.dataset.v];opts.forEach(x=>x.classList.toggle('sel',x===o))});
  $e('go').onclick=()=>{
   if(!done){
    let v;
-   if(mc){if(sel===null)return;v=sel}else{v=parseFloat(field.value.replace(',','.'));if(isNaN(v)){field.focus();return}field.disabled=true}
+   if(mc){if(sel===null)return;v=sel}else{const raw=field.value.trim().replace(',','.');if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)){field.focus();return;}v=Number(raw);if(!Number.isFinite(v))return;field.disabled=true}
    done=true;
    const good=String(v)===String(q[1]);if(good)ok++;
-   opts.forEach(o=>{o.disabled=true;if(o.dataset.v===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong')});
+   opts.forEach(o=>{o.disabled=true;if(String(mc[+o.dataset.v])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong')});
    $e('fb').innerHTML=good?'<div class="fb ok">Верно! 🎉<button class="sol" id="sv">Показать решение</button><small id="sl" style="display:none">'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
    if(tick())$e('fb').innerHTML+='<div class="fb ok">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>';
    if(good){const sv=$e('sv'),sl=$e('sl');sv.onclick=()=>{const h=sl.style.display=='none';sl.style.display=h?'block':'none';sv.textContent=h?'Скрыть решение':'Показать решение'}}
-   $e('go').textContent=n<4?'Дальше':'Результат';$e('go').focus();
-  }else{n<4?ask(i,qs,n+1,ok):finish(i,ok)}
+   $e('go').textContent=n<qs.length-1?'Дальше':'Результат';$e('go').focus();
+  }else{n<qs.length-1?ask(i,qs,n+1,ok):finish(i,ok,qs.length)}
  };
  if(field){field.onkeydown=e=>{if(e.key==='Enter')$e('go').onclick()};field.focus()}
 }
-function finish(i,ok){nav(0);
- const pass=ok>=4,s=ok==5?3:ok==4?2:0;
+function finish(i,ok,total=5){nav(0);
+ const needed=Math.ceil(total*.8),pass=ok>=needed,s=ok===total?3:pass?2:0;
  if(pass){const a=pg(i).slice();a[cd]=Math.max(a[cd],s);prog[i]=a;save()}
  const last=nx(i)===undefined;
- $.innerHTML='<div class="card"><div class="big">'+(pass?stars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из 5</h2><p class="mid">'+(pass?(last?'Курс пройден! Ты молодец.':ok==5?'Отлично, без ошибок!':'Урок пройден.'):'Нужно 4 из 5. Перечитай объяснение и попробуй снова.')+'</p></div>'+
+ $.innerHTML='<div class="card"><div class="big">'+(pass?stars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(pass?(last?'Курс пройден! Ты молодец.':ok===total?'Отлично, без ошибок!':'Урок пройден.'):'Нужно '+needed+' из '+total+'. Перечитай объяснение и попробуй снова.')+'</p></div>'+
  (pass&&cd<2?'<button class="btn" id="n">Следующий уровень</button>':'')+(pass&&!last?'<button class="btn'+(cd<2?' alt':'')+'" id="u">Следующая тема</button>':'')+
  (pass?'':'<button class="btn" id="r">Перечитать объяснение</button>')+
  '<button class="btn alt" id="a">Ещё раз</button><button class="btn alt" id="h">К темам</button>';
@@ -735,7 +767,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v20';
+const APP_VERSION = 'v21';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
