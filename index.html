@@ -125,6 +125,22 @@ details.sub>summary span{font-size:14px;color:var(--soft)}
 <nav id="tabs"><button data-t="book"><span>📖</span>Учебник</button><button data-t="ex"><span>✏️</span>Упражнения</button><button data-t="pr"><span>📊</span>Прогресс</button></nav>
 <script src="config.js"></script>
 <script>
+
+/* Optional, locally generated feedback sounds; no background music. */
+const SFX=(()=>{let enabled=true,volume=55,ctx=null,bus=null,lastTap=0;let active=[];
+try{const p=JSON.parse(localStorage.getItem('math-sfx')||'null');if(p){enabled=p.enabled!==false;if(Number.isFinite(p.volume))volume=Math.max(0,Math.min(100,p.volume));}}catch(e){}
+const patterns={tap:[[520,0,.045,.32]],right:[[660,0,.10,.65],[880,.075,.14,.58]],wrong:[[330,0,.10,.45],[294,.08,.12,.35]],finish:[[523,0,.13,.6],[659,.10,.14,.6],[784,.20,.20,.58]],unlock:[[659,0,.11,.55],[880,.09,.13,.55],[1047,.18,.20,.45]],slider:[[440,0,.035,.23]]};
+function init(){if(!enabled||volume===0)return false;try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ctx=new C();bus=ctx.createGain();bus.gain.value=volume/100*.16;bus.connect(ctx.destination);}if(ctx.state==='suspended'||ctx.state==='interrupted'){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{});}return true;}catch(e){return false;}}
+function play(kind){if(!init()||!patterns[kind])return;try{const now=ctx.currentTime+.012;patterns[kind].forEach(([hz,delay,dur,amp])=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=now+delay;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);active.push(o);o.onended=()=>{active=active.filter(x=>x!==o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+dur+.01);});}catch(e){}}
+function save(){try{localStorage.setItem('math-sfx',JSON.stringify({enabled,volume}));}catch(e){}}
+function set(on,v){enabled=!!on;volume=Math.max(0,Math.min(100,Number(v)||0));if(bus&&ctx)bus.gain.setValueAtTime(enabled?volume/100*.16:0,ctx.currentTime);if(!enabled||!volume){active.slice().forEach(o=>{try{o.stop()}catch(e){}});}save();}
+function settings(){return '<div class="card"><b>Звуки</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Звуковые эффекты</span><input id="sfx-on" type="checkbox" aria-label="Звуковые эффекты" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label><label for="sfx-vol" style="display:flex;justify-content:space-between"><span>Громкость</span><span id="sfx-value">'+volume+'%</span></label><input id="sfx-vol" type="range" min="0" max="100" step="5" value="'+volume+'" '+(!enabled?'disabled':'')+' style="width:100%;padding:0;border:0;accent-color:#648BA6"><button class="btn alt" id="sfx-preview" '+(!enabled?'disabled':'')+'>Проверить звук</button></div>';}
+function bind(){const on=document.getElementById('sfx-on'),v=document.getElementById('sfx-vol'),p=document.getElementById('sfx-preview');if(!on||!v||!p)return;on.onchange=()=>{set(on.checked,v.value);v.disabled=p.disabled=!on.checked;if(on.checked)play('tap');};v.oninput=()=>{set(on.checked,v.value);document.getElementById('sfx-value').textContent=volume+'%';};v.onchange=()=>play('tap');p.onclick=()=>play('right');}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,summary');if(!b||b.disabled||b.id==='sfx-preview')return;const now=Date.now();if(now-lastTap<45)return;lastTap=now;play('tap');},true);
+document.addEventListener('change',e=>{if(e.target.id==='g1slider')play('slider');},true);
+return {play,settings,bind};
+})();
+
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pick=a=>a[rnd(0,a.length-1)];
 const L=[
@@ -615,7 +631,7 @@ g1viz(g1clock,'Передвигай часовую стрелку',n=>clk(n,0,15
 g1viz(21,'Измерь отрезок',n=>'<svg viewBox="0 0 320 80" width="100%"><rect x="10" y="32" width="300" height="38" rx="4" fill="#D5AA56" opacity=".3"/>'+Array.from({length:11},(_,j)=>'<path d="M'+(10+j*30)+' 32v13" stroke="currentColor"/><text x="'+(10+j*30)+'" y="62" text-anchor="middle" font-size="11" fill="currentColor">'+j+'</text>').join('')+'<path d="M10 20H'+(10+n*30)+'" stroke="#648BA6" stroke-width="5" stroke-linecap="round"/></svg><p>Длина: '+n+' см.</p>',1,10,4);
 function g1lessonExtra(i){const v=G1VIS[i];return (v?'<div class="card"><b>Посмотри и попробуй</b><p class="sub">'+v.label+'</p><div id="g1visual" aria-live="polite">'+v.fn(v.start)+'</div><input id="g1slider" aria-label="'+v.label+'" type="range" min="'+v.min+'" max="'+v.max+'" value="'+v.start+'" style="padding:0;border:0;width:100%;accent-color:#648BA6"></div>':'')+'<div class="card"><b>Проверь себя</b><div id="g1self"></div></div>';}
 function g1bind(i){const v=G1VIS[i],sl=$e('g1slider');if(v&&sl)sl.oninput=()=>{$e('g1visual').innerHTML=v.fn(+sl.value)};const box=$e('g1self');if(!box)return;
-function draw(){const q=L[i].g();box.innerHTML='<p>'+q[0]+'</p>'+(q[3]?'<div class="opts">'+q[3].map((o,j)=>'<button class="opt" data-g1="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="g1answer" inputmode="numeric" placeholder="Ответ">')+'<button class="btn" id="g1check">Проверить</button><div id="g1feedback" aria-live="polite"></div>';let sel=null;const opts=box.querySelectorAll('[data-g1]');opts.forEach(b=>b.onclick=()=>{sel=q[3][+b.dataset.g1];opts.forEach(x=>x.classList.toggle('sel',x===b))});$e('g1check').onclick=()=>{const field=$e('g1answer'),a=field?field.value.trim():sel;if(a===null||a==='')return;const ok=String(a)===String(q[1]);$e('g1feedback').innerHTML='<div class="fb '+(ok?'ok':'no')+'">'+(ok?'Верно!':'Ответ: '+q[1])+ '<small>'+q[2]+'</small></div>';$e('g1check').textContent='Другой пример';$e('g1check').onclick=draw;};}draw();}
+function draw(){const q=L[i].g();box.innerHTML='<p>'+q[0]+'</p>'+(q[3]?'<div class="opts">'+q[3].map((o,j)=>'<button class="opt" data-g1="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="g1answer" inputmode="numeric" placeholder="Ответ">')+'<button class="btn" id="g1check">Проверить</button><div id="g1feedback" aria-live="polite"></div>';let sel=null;const opts=box.querySelectorAll('[data-g1]');opts.forEach(b=>b.onclick=()=>{sel=q[3][+b.dataset.g1];opts.forEach(x=>x.classList.toggle('sel',x===b))});$e('g1check').onclick=()=>{const field=$e('g1answer'),a=field?field.value.trim():sel;if(a===null||a==='')return;const ok=String(a)===String(q[1]);SFX.play(ok?'right':'wrong');$e('g1feedback').innerHTML='<div class="fb '+(ok?'ok':'no')+'">'+(ok?'Верно!':'Ответ: '+q[1])+ '<small>'+q[2]+'</small></div>';$e('g1check').textContent='Другой пример';$e('g1check').onclick=draw;};}draw();}
 
 
 /* Refine first-grade pedagogy; preserve lesson IDs and saved progress. */
@@ -736,6 +752,7 @@ function progTab(){
  $.innerHTML='<h1>Прогресс</h1>'+streakHtml()+'<div class="card"><b>Входной тест</b><p class="sub" style="margin:6px 0 0">Подскажет, с какого класса и раздела начать, и откроет средний уровень в разделах, которые ты уже знаешь.</p><button class="btn" id="tb">Пройти тест</button></div><h2>По классам</h2><div class="card">'+rows+'</div><p class="sub">Всего пройдено уровней: '+done+' из '+tot+'</p><button class="btn alt" id="rs">Сбросить прогресс</button>'+(typeof DONATE_URL==='string'&&DONATE_URL?'<div class="card don"><p>Приложение бесплатное и без рекламы. Если оно помогло, можешь поддержать автора.</p><a class="btn" href="'+DONATE_URL+'" target="_blank" rel="noopener">Поддержать автора</a></div>':'');
  $e('tb').onclick=test;$e('rs').onclick=resetAsk;
  $.insertAdjacentHTML('beforeend','<h2>Настройки</h2><div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>');
+ $.insertAdjacentHTML('beforeend',SFX.settings());SFX.bind();
  if(window.mathUpdates) window.mathUpdates.render();
 }
 function resetAsk(){
@@ -778,7 +795,7 @@ function ask(i,qs,n,ok){nav(0);
    let v;
    if(mc){if(sel===null)return;v=sel}else{const raw=field.value.trim().replace(',','.');if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)){field.focus();return;}v=Number(raw);if(!Number.isFinite(v))return;field.disabled=true}
    done=true;
-   const good=String(v)===String(q[1]);if(good)ok++;
+   const good=String(v)===String(q[1]);SFX.play(good?'right':'wrong');if(good)ok++;
    opts.forEach(o=>{o.disabled=true;if(String(mc[+o.dataset.v])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong')});
    $e('fb').innerHTML=good?'<div class="fb ok">Верно! 🎉<button class="sol" id="sv">Показать решение</button><small id="sl" style="display:none">'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
    if(tick())$e('fb').innerHTML+='<div class="fb ok">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>';
@@ -790,6 +807,7 @@ function ask(i,qs,n,ok){nav(0);
 }
 function finish(i,ok,total=5){nav(0);
  const needed=Math.ceil(total*.8),pass=ok>=needed,s=ok===total?3:pass?2:0;
+ const unlock=pass&&cd<2&&pg(i)[cd]<2;SFX.play(unlock?'unlock':pass?'finish':'wrong');
  if(pass){const a=pg(i).slice();a[cd]=Math.max(a[cd],s);prog[i]=a;save()}
  const last=nx(i)===undefined;
  $.innerHTML='<div class="card"><div class="big">'+(pass?stars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(pass?(last?'Курс пройден! Ты молодец.':ok===total?'Отлично, без ошибок!':'Урок пройден.'):'Нужно '+needed+' из '+total+'. Перечитай объяснение и попробуй снова.')+'</p></div>'+
@@ -806,7 +824,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v27';
+const APP_VERSION = 'v28';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
