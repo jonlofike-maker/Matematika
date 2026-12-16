@@ -1219,7 +1219,7 @@ function finishFree(i,ok,total,c){nav(0);document.body.dataset.area='ex';SFX.pla
 function levels(i){
  storeTopic(i);nav(1);tab='ex';mark();
  $.innerHTML='<div class="page-context">Тренировки</div><h2>'+L[i].t+'</h2><p class="sub">'+L[i].gr+' класс. Следующий уровень откроется, когда наберёшь 4 из 5.</p>'+LV.map((n,j)=>'<button class="node lv" data-j="'+j+'"'+(lopen(i,j)?'':' disabled')+'><span class="ic">'+(lopen(i,j)?'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">'+Array.from({length:3},(_,k)=>'<rect x="'+(3+k*7)+'" y="'+(17-k*5)+'" width="4" height="'+(4+k*5)+'" rx="1" opacity="'+(k<=j?1:.2)+'"/>').join('')+'</svg>':'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>')+'</span><span><b>'+n+'</b><small>'+(lopen(i,j)?(pg(i)[j]>=2?'Пройден '+'★'.repeat(pg(i)[j]):'Ещё не пройден'):'Сначала пройди предыдущий')+'</small></span></button>').join('')+(FREE_IDS.includes(i)?'<button class="btn alt" id="free-open">Настроить упражнения</button>':'')+'<button class="btn alt" id="bk">📖 Открыть в учебнике</button><button class="btn alt" id="b">На главную</button>';
- $e('b').textContent='К теме';$e('b').onclick=()=>topicPage(i);
+ $e('b').textContent='Все упражнения';$e('b').onclick=()=>{selectGrade(L[i].gr);tab='ex';home();window.scrollTo(0,0);};
  $.querySelectorAll('.lv').forEach(x=>x.onclick=()=>practice(i,+x.dataset.j));
  $e('bk').onclick=()=>theory(i,()=>levels(i));
  if($e('free-open'))$e('free-open').onclick=()=>freeConfig(i);
@@ -1306,7 +1306,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.28';
+const APP_VERSION = '1.29';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
