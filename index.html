@@ -270,6 +270,8 @@ body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(-
 
 /* Worked examples: keep each calculation on its own line without step numbers. */
 .rec ol{list-style:none;padding-inline-start:0;margin-inline-start:0}.rec ol>li{padding-inline-start:0}
+
+.math-frac{display:inline-flex;flex-direction:column;align-items:stretch;justify-content:center;vertical-align:middle;text-align:center;line-height:1.12;font-size:.88em;white-space:nowrap;margin:0 .12em;min-width:.8em;max-width:100%;font-variant-numeric:tabular-nums}.math-frac-num,.math-frac-den{display:block;padding:.08em .18em;min-width:0}.math-frac-num{border-bottom:.065em solid currentColor}.math-frac-den{padding-top:.12em}.math-frac .math-frac{font-size:1em}
 </style>
 </head>
 <body>
@@ -946,9 +948,9 @@ function upperCourse(){
  add(8,'Линейные неравенства','≤','При сложении или вычитании одинакового числа знак неравенства сохраняется. При умножении или делении на отрицательное число знак меняется на противоположный.',['−2x > 8.','Делим на −2 и меняем знак: x < −4.'],d=>{let a=N(2,9),x=N(-10,12),b=N(1,10);return d===0?Q(a+'x > '+a*x+'. Введи граничное значение x.',x,'Делим обе части на '+a+': x > '+x+'.'):d===1?mc('−'+a+'x > '+(-a*x)+'. Какой знак между x и '+x+'?','&lt;',['&lt;','&gt;','=', '≤'],'Делим на отрицательное число, знак меняется: x < '+x+'.'):Q(a+'x + '+b+' ≤ '+(a*x+b)+'. Введи граничное значение x.',x,'Вычитаем '+b+' и делим на '+a+': x ≤ '+x+'.');});
  add(8,'Алгебраические дроби','a/b','Алгебраическую дробь можно сокращать на общий ненулевой множитель. Знаменатель не может равняться нулю. Для сложения дробей нужен общий знаменатель.',['6x/9x = 2/3 при x ≠ 0.','(x² − 9)/(x − 3) = x + 3 при x ≠ 3.'],d=>{let a=N(2,9),b=N(2,9),x=N(1,12);return d===0?Q('При x = '+x+' найди значение '+a+'x/x.',a,'Сокращаем x, так как x ≠ 0. Остаётся '+a+'.'):d===1?Q('При x = '+x+' найди значение ('+a+'x + '+b+'x)/x.',a+b,'В числителе ('+a+' + '+b+')x. Сокращаем x: '+(a+b)+'.'):Q('При каком x дробь 5/(x − '+a+') не определена?',a,'Знаменатель равен нулю при x − '+a+' = 0, x = '+a+'.');});
  add(8,'Теорема Пифагора','△','В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c² = a² + b². Гипотенуза лежит напротив прямого угла.',['Катеты 6 и 8.','c² = 36 + 64 = 100.','c = √100 = 10.'],d=>{let [a,b,c]=P([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]),k=N(1,5+d);a*=k;b*=k;c*=k;return d===0?Q('Катеты '+a+' и '+b+'. Найди гипотенузу.',c,'c = √('+a*a+' + '+b*b+') = '+c+'.'):d===1?Q('Гипотенуза '+c+', катет '+a+'. Найди другой катет.',b,'b = √('+c*c+' − '+a*a+') = '+b+'.'):Q('Прямоугольник '+a+' × '+b+'. Найди диагональ.',c,'Диагональ — гипотенуза: √('+a*a+' + '+b*b+') = '+c+'.');},true);
- add(8,'Четырёхугольники и площади','▱','Площадь параллелограмма равна произведению основания и высоты. Площадь треугольника — половина этого произведения. Площадь трапеции: S = (a+b)h/2.',['Основания трапеции 6 и 10, высота 4.','S = (6 + 10) × 4 ÷ 2 = 32.'],d=>{let a=N(3,18),b=N(3,18),h=N(2,12)*2;return d===0?Q('Параллелограмм: основание '+a+', высота '+h+'. Площадь?',a*h,'S = '+a+' × '+h+' = '+a*h+'.'):d===1?Q('Треугольник: основание '+a+', высота '+h+'. Площадь?',a*h/2,'S = '+a+' × '+h+' ÷ 2 = '+a*h/2+'.'):Q('Трапеция: основания '+a+' и '+b+', высота '+h+'. Площадь?',(a+b)*h/2,'S = ('+a+' + '+b+') × '+h+' ÷ 2 = '+(a+b)*h/2+'.');},true);
- add(9,'Арифметическая прогрессия','↗','В арифметической прогрессии каждый следующий член отличается на постоянную разность d. Формула aₙ = a₁ + (n−1)d; сумма Sₙ = n(a₁+aₙ)/2.',['a₁ = 3, d = 4.','a₅ = 3 + (5−1) × 4 = 19.'],d=>{let a=N(1,12),k=N(1,8),n=N(3,12+d),z=a+(n-1)*k;return d===0?Q('a₁ = '+a+', d = '+k+'. Найди a'+n+'.',z,'aₙ = '+a+' + ('+n+' − 1) × '+k+' = '+z+'.'):d===1?Q('a₁ = '+a+', a'+n+' = '+z+'. Найди разность d.',k,'d = ('+z+' − '+a+') ÷ ('+n+' − 1) = '+k+'.'):Q('a₁ = '+a+', d = '+k+'. Сумма первых '+n+' членов?',n*(a+z)/2,'Последний член '+z+'. Сумма = '+n+' × ('+a+' + '+z+') ÷ 2 = '+n*(a+z)/2+'.');});
- add(9,'Геометрическая прогрессия','×','В геометрической прогрессии каждый следующий член получается умножением предыдущего на постоянное число q. Формула bₙ = b₁qⁿ⁻¹. При q ≠ 1 сумма Sₙ = b₁(qⁿ−1)/(q−1).',['b₁ = 2, q = 3.','b₄ = 2 × 3³ = 54.'],d=>{let a=N(1,8),k=N(2,4),n=N(3,6),z=a*k**(n-1);return d===0?Q('b₁ = '+a+', q = '+k+'. Найди b'+n+'.',z,'bₙ = '+a+' × '+k+'^'+(n-1)+' = '+z+'.'):d===1?Q('b₁ = '+a+', b₂ = '+a*k+'. Найди q.',k,'q = '+a*k+' ÷ '+a+' = '+k+'.'):Q('b₁ = '+a+', q = '+k+'. Сумма первых '+n+' членов?',a*(k**n-1)/(k-1),'S = '+a+' × ('+k+'^'+n+' − 1) ÷ ('+k+' − 1) = '+a*(k**n-1)/(k-1)+'.');});
+ add(8,'Четырёхугольники и площади','▱','Площадь параллелограмма равна произведению основания и высоты. Площадь треугольника — половина этого произведения. Площадь трапеции: S = ((a+b) × h)/2.',['Основания трапеции 6 и 10, высота 4.','S = (6 + 10) × 4 ÷ 2 = 32.'],d=>{let a=N(3,18),b=N(3,18),h=N(2,12)*2;return d===0?Q('Параллелограмм: основание '+a+', высота '+h+'. Площадь?',a*h,'S = '+a+' × '+h+' = '+a*h+'.'):d===1?Q('Треугольник: основание '+a+', высота '+h+'. Площадь?',a*h/2,'S = '+a+' × '+h+' ÷ 2 = '+a*h/2+'.'):Q('Трапеция: основания '+a+' и '+b+', высота '+h+'. Площадь?',(a+b)*h/2,'S = ('+a+' + '+b+') × '+h+' ÷ 2 = '+(a+b)*h/2+'.');},true);
+ add(9,'Арифметическая прогрессия','↗','В арифметической прогрессии каждый следующий член отличается на постоянную разность d. Формула aₙ = a₁ + (n−1)d; сумма Sₙ = (n × (a₁+aₙ))/2.',['a₁ = 3, d = 4.','a₅ = 3 + (5−1) × 4 = 19.'],d=>{let a=N(1,12),k=N(1,8),n=N(3,12+d),z=a+(n-1)*k;return d===0?Q('a₁ = '+a+', d = '+k+'. Найди a'+n+'.',z,'aₙ = '+a+' + ('+n+' − 1) × '+k+' = '+z+'.'):d===1?Q('a₁ = '+a+', a'+n+' = '+z+'. Найди разность d.',k,'d = ('+z+' − '+a+') ÷ ('+n+' − 1) = '+k+'.'):Q('a₁ = '+a+', d = '+k+'. Сумма первых '+n+' членов?',n*(a+z)/2,'Последний член '+z+'. Сумма = '+n+' × ('+a+' + '+z+') ÷ 2 = '+n*(a+z)/2+'.');});
+ add(9,'Геометрическая прогрессия','×','В геометрической прогрессии каждый следующий член получается умножением предыдущего на постоянное число q. Формула bₙ = b₁qⁿ⁻¹. При q ≠ 1 сумма Sₙ = (b₁ × (qⁿ−1))/(q−1).',['b₁ = 2, q = 3.','b₄ = 2 × 3³ = 54.'],d=>{let a=N(1,8),k=N(2,4),n=N(3,6),z=a*k**(n-1);return d===0?Q('b₁ = '+a+', q = '+k+'. Найди b'+n+'.',z,'bₙ = '+a+' × '+k+'^'+(n-1)+' = '+z+'.'):d===1?Q('b₁ = '+a+', b₂ = '+a*k+'. Найди q.',k,'q = '+a*k+' ÷ '+a+' = '+k+'.'):Q('b₁ = '+a+', q = '+k+'. Сумма первых '+n+' членов?',a*(k**n-1)/(k-1),'S = '+a+' × ('+k+'^'+n+' − 1) ÷ ('+k+' − 1) = '+a*(k**n-1)/(k-1)+'.');});
  add(9,'Квадратичная функция','∪','График y = ax² + bx + c — парабола. Если a > 0, ветви вверх, если a < 0 — вниз. Абсцисса вершины x₀ = −b/(2a), ордината — значение функции в этой точке.',['y = x² − 6x + 5.','x₀ = 6/2 = 3.','y₀ = 9 − 18 + 5 = −4.'],d=>{let a=N(1,4),h=N(1,8),c=N(-9,9),b=-2*a*h,x=N(-5,8),eq='y = '+a+'x² − '+(-b)+'x '+(c<0?'− ':'+ ')+Math.abs(c);return d===0?Q(eq+'. Найди y при x = '+x+'.',a*x*x+b*x+c,'Подставляем x и вычисляем: '+(a*x*x+b*x+c)+'.'):d===1?Q(eq+'. Найди x вершины.',h,'x₀ = −b/(2a) = '+(-b)+' ÷ '+2*a+' = '+h+'.'):Q(eq+'. Найди y вершины.',a*h*h+b*h+c,'x₀ = '+h+'. Подставляем в функцию: '+(a*h*h+b*h+c)+'.');});
  add(9,'Вероятность события','P','Если все элементарные исходы равновозможны, вероятность равна числу благоприятных исходов, делённому на общее число исходов. Вероятность от 0 до 1.',['В коробке 3 красных и 7 синих шаров.','P(красный) = 3/10 = 0,3.'],d=>{let n=P([10,20,25,50,100]),a=N(1,n-1);return d===0?Q('Из '+n+' билетов '+a+' выигрышных. Вероятность выигрыша в процентах?',100*a/n,'P = '+a+' ÷ '+n+' × 100 = '+F(100*a/n)+'%.'):d===1?Q('Из '+n+' шаров '+a+' красных. Вероятность достать красный (десятичная дробь)?',a/n,'P = '+a+' ÷ '+n+' = '+F(a/n)+'.'):Q('Из '+n+' билетов '+a+' выигрышных. Вероятность проигрыша в процентах?',100*(n-a)/n,'Проигрышных '+(n-a)+'. P = '+(n-a)+' ÷ '+n+' × 100 = '+F(100*(n-a)/n)+'%.');});
  add(9,'Векторы и координаты','→','Вектор из A(x₁;y₁) в B(x₂;y₂) имеет координаты (x₂−x₁; y₂−y₁). Сумма векторов вычисляется по координатам. Длина вектора (x;y) равна √(x²+y²).',['A(2;3), B(7;1).','AB = (7−2; 1−3) = (5;−2).'],d=>{let a=N(-8,8),b=N(-8,8),c=N(-8,8),e=N(-8,8);if(d===0)return Q('A('+a+'; '+b+'), B('+c+'; '+e+'). Найди x координату вектора AB.',c-a,'Вычитаем координаты: '+c+' − ('+a+') = '+(c-a)+'.');if(d===1)return Q('Векторы ('+a+'; '+b+') и ('+c+'; '+e+'). Найди y координату суммы.',b+e,'Складываем вторые координаты: '+b+' + ('+e+') = '+(b+e)+'.');let k=N(1,9);return Q('Найди длину вектора ('+3*k+'; '+4*k+').',5*k,'Длина = √('+9*k*k+' + '+16*k*k+') = '+5*k+'.');},true);
@@ -1278,7 +1280,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.25';
+const APP_VERSION = '1.26';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
@@ -1300,6 +1302,55 @@ async function check(manual=false){
 window.mathUpdates={render};el('update-now').onclick=apply;el('update-later').onclick=()=>{dismissed=true;render();};
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying){applying=false;location.reload();}});if(document.readyState==='complete')check();else window.addEventListener('load',()=>check());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>60000)check();});window.addEventListener('online',()=>check());}else{status='Обновления доступны в браузере через HTTPS.';}
 render();
+})();
+</script>
+<script>
+/* Render mathematical fractions only in visible learning content.
+   Keep original question, answer, storage and generator values unchanged. */
+(function(){
+ const scope='.th,.q,.opt,.fb,.hint-example,#g1visual,#g1self';
+ const excluded='svg,script,style,textarea,input,select,code,pre,.math-frac';
+ const vulgars={'¼':['1','4'],'½':['1','2'],'¾':['3','4'],'⅐':['1','7'],'⅑':['1','9'],'⅒':['1','10'],'⅓':['1','3'],'⅔':['2','3'],'⅕':['1','5'],'⅖':['2','5'],'⅗':['3','5'],'⅘':['4','5'],'⅙':['1','6'],'⅚':['5','6'],'⅛':['1','8'],'⅜':['3','8'],'⅝':['5','8'],'⅞':['7','8']};
+ const atom='[0-9A-Za-zαβγπθ√₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁻?□]+(?:[.,][0-9]+)?';
+ const group='\\((?:[^()\\n/]|\\([^()\\n/]{1,60}\\)){1,100}\\)';
+ const factor='(?:'+atom+group+'|'+group+atom+'?|'+atom+'|'+group+')';
+ const special='(?:противолежащий катет|прилежащий катет|гипотенуза|(?:sin|cos|tg)\\s+α)';
+ const part='(?:'+special+'|'+factor+')';
+ const pattern=new RegExp('(^|[^\\p{L}\\p{N}_.\\/])('+part+')\\s*[/⁄]\\s*('+part+')(?![\\p{L}\\p{N}_\\/]|[.,]\\d)|(['+Object.keys(vulgars).join('')+'])','gu');
+ function pieces(value){
+  const out=[];let at=0;
+  for(const m of value.matchAll(pattern)){
+   const v=m[4],start=m.index+(v?0:m[1].length),end=m.index+m[0].length;
+   const pair=v?vulgars[v]:[m[2],m[3]];
+   if(!pair)continue;
+   if(start>at)out.push(value.slice(at,start));
+   out.push({n:pair[0],d:pair[1]});at=end;
+  }
+  if(at<value.length)out.push(value.slice(at));
+  return out;
+ }
+ function stripGroup(t){if(!t.startsWith('(')||!t.endsWith(')'))return t;let depth=0;for(let i=0;i<t.length;i++){if(t[i]==='(')depth++;if(t[i]===')')depth--;if(depth===0&&i<t.length-1)return t;}return depth===0?t.slice(1,-1):t;}
+ function fraction(n,d){
+  const el=document.createElement('span');el.className='math-frac';el.setAttribute('role','math');el.setAttribute('aria-label',n+' / '+d);
+  const top=document.createElement('span'),bottom=document.createElement('span');top.className='math-frac-num';bottom.className='math-frac-den';
+  // Parentheses that delimit the entire numerator or denominator are redundant in stacked notation.
+  top.textContent=stripGroup(n);bottom.textContent=stripGroup(d);
+  el.append(top,bottom);return el;
+ }
+ function process(node){
+  if(!node||node.nodeType!==3||!node.parentElement||!node.parentElement.closest(scope)||node.parentElement.closest(excluded)||!/[\/⁄¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/.test(node.data))return;
+  const p=pieces(node.data);if(!p.some(x=>typeof x==='object'))return;
+  const frag=document.createDocumentFragment();for(const x of p)frag.append(typeof x==='string'?document.createTextNode(x):fraction(x.n,x.d));node.replaceWith(frag);
+ }
+ function scan(root){
+  if(!root)return;if(root.nodeType===3){process(root);return;}
+  if(root.nodeType!==1||root.closest(excluded))return;
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+  nodes.forEach(process);
+ }
+ const app=document.getElementById('app');if(app)scan(app);
+ const observer=new MutationObserver(records=>{for(const record of records){if(record.type==='characterData'){process(record.target);continue;}for(const node of record.addedNodes){if(node.nodeType===3)process(node);else if(node.nodeType===1&&(node.closest('#app,#topic-help-dialog')||node.id==='topic-help-dialog'))scan(node);}}});
+ observer.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 </body>
