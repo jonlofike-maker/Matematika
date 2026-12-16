@@ -147,7 +147,7 @@ body[data-area="errors"]{--area-accent:#F3B6B6;--area-tint:#D16D6D}
 body[data-area="errors"] .btn:not(.alt){background:var(--area-accent);color:#1B2B4B;border-color:#C87D7D}
 body[data-area="errors"] .bar i{background:#D16D6D}
 #my-errors{background:color-mix(in srgb,var(--card) 80%,#D16D6D 20%)}
-.page-context{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:0 0 12px;letter-spacing:.015em}
+.page-context{display:block;font-size:32px;line-height:1.15;font-weight:600;color:var(--ink);margin:0 0 14px;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -936,7 +936,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v47';
+const APP_VERSION = 'v48';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
