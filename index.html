@@ -154,6 +154,12 @@ body[data-area="errors"] .bar i{background:#D16D6D}
 #app>.dashhead>h1,#app>.catalog-head>h1{flex:1;min-width:0;margin:0}
 #app>h1{margin:0 0 14px}
 .page-context{margin:0 0 14px}
+
+/* Keep page titles in view while scrolling, including on iOS. */
+#app>.page-context,#app>h1,#app>.dashhead:has(>h1){position:sticky;top:0;z-index:4}
+#app>.dashhead:has(>h1){background:var(--area-paper,var(--paper));padding:8px 0}
+#app>.page-context,#app>h1{background:color-mix(in srgb,var(--card) 88%,var(--area-accent,#FFB627) 12%);box-shadow:0 3px 8px #0000000c}
+#app>.catalog-head{top:0}
 </style>
 </head>
 <body>
@@ -942,7 +948,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.1';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
