@@ -218,6 +218,8 @@ body[data-area="book"] #app,body[data-area="ex"] #app{padding-inline:14px}
 .grade-catalog{display:block;padding:8px 0;position:sticky;z-index:4}
 .grade-catalog .dashhead{margin:0 0 8px}
 .grade-catalog h1{font-size:30px;line-height:1.15;margin:0}
+
+#catalog-back{display:flex;align-items:center;justify-content:center;min-height:48px;padding:11px 18px;margin:0 0 16px;border:1px solid var(--learning-edge,var(--line));border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:600;box-shadow:0 2px 5px #0000000a;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1013,7 +1015,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.8';
+const APP_VERSION = '1.9';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
