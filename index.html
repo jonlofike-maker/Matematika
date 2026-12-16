@@ -1269,7 +1269,7 @@ function ask(i,qs,n,ok,free=null){nav(0);document.body.dataset.area='ex';
  $.innerHTML='<div class="practice-header"><button class="iconbtn" id="practice-back" aria-label="К теме"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><div class="practice-title"><small>Тренировка</small><b>'+L[i].t+'</b></div>'+SFX.quick()+'</div><div class="practice-progress"><span>'+(n+1)+' из '+qs.length+'</span><div class="practice-segments" aria-label="Прогресс">'+Array.from({length:qs.length},(_,j)=>'<i class="'+(j<=n?'filled':'')+'"></i>').join('')+'</div></div><div class="card practice-card'+(mc?'':' numeric')+'">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="in" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ"><div class="number-pad">'+['1','2','3','4','5','6','7','8','9','−','0','⌫',','].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='⌫'?'Удалить':k)+'">'+k+'</button>').join('')+'</div>':'')+'<div id="fb" aria-live="polite"></div><button class="btn practice-check" id="go">Проверить</button><div class="practice-footer"><button class="back" id="section-back">К теме</button><button class="back" id="b">На главную</button></div>';
  bindTopicHelp(i,q,free);
  $e('b').onclick=()=>{tab='main';home()};$e('practice-back').onclick=()=>levels(i);
- $e('section-back').onclick=()=>levels(i);
+ $e('section-back').onclick=()=>{theory(i);window.scrollTo(0,0);};
  const opts=[...$.querySelectorAll('.opt')],field=$e('in');
  opts.forEach(o=>o.onclick=()=>{if(done)return;sel=mc[+o.dataset.v];opts.forEach(x=>x.classList.toggle('sel',x===o))});
  $e('go').onclick=()=>{
@@ -1306,7 +1306,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.27';
+const APP_VERSION = '1.28';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
