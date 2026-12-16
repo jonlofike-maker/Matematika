@@ -230,7 +230,7 @@ function diagnosticRecommendation(age){
 }
 function test(){nav(0);
  diagnostic=null;
- $.innerHTML='<h2>Входной тест</h2><div class="card th"><p>Подберём подходящую тему для начала. Возраст нужен только для рекомендации, а уровень знаний определят твои ответы.</p><label for="diag-age"><b>Сколько тебе лет?</b></label><input id="diag-age" type="number" inputmode="numeric" min="4" max="120" step="1" placeholder="Например, 9" style="margin-top:12px"><p id="diag-error" class="sub" aria-live="polite"></p><button class="btn" id="go">Подобрать тему</button></div><button class="btn alt" id="zero">Начать тест с нуля</button><button class="btn alt" id="b">← Назад</button>';
+ $.innerHTML='<h2>Входной тест</h2><div class="card th"><p>Подберём подходящий раздел для начала. Возраст нужен только для рекомендации, а уровень знаний определят твои ответы.</p><label for="diag-age"><b>Сколько тебе лет?</b></label><input id="diag-age" type="number" inputmode="numeric" min="4" max="120" step="1" placeholder="Например, 9" style="margin-top:12px"><p id="diag-error" class="sub" aria-live="polite"></p><button class="btn" id="go">Подобрать раздел</button></div><button class="btn alt" id="zero">Начать тест с нуля</button><button class="btn alt" id="b">На главную</button>';
  $e('b').onclick=home;$e('zero').onclick=()=>startDiagnostic(0);
  const input=$e('diag-age');
  $e('go').onclick=()=>{const age=Number(input.value);if(!input.value.trim()||!Number.isInteger(age)||age<4||age>120){$e('diag-error').textContent='Введи возраст от 4 до 120 лет.';return;}diagnosticChoice(age);};
@@ -238,7 +238,7 @@ function test(){nav(0);
 }
 function diagnosticChoice(age){
  const r=diagnosticRecommendation(age);
- $.innerHTML='<h2>С чего начнём?</h2><div class="card th"><p class="sub">Возраст: '+age+' лет</p><p>Предлагаем начать тест с темы:</p><h2>'+L[r.id].t+'</h2><p>'+r.grade+' класс · рекомендуемый уровень</p><p>Если задания окажутся трудными, проверим более ранние темы. Если всё получится, перейдём к следующим.</p><p class="sub">Это не оценка твоих способностей и не строгая привязка к школьному классу.</p><button class="btn" id="go">Согласен, начать с этой темы</button><button class="btn alt" id="zero">Начать тест с нуля</button></div><button class="btn alt" id="b">← Изменить возраст</button>';
+ $.innerHTML='<h2>С чего начнём?</h2><div class="card th"><p class="sub">Возраст: '+age+' лет</p><p>Предлагаем начать тест с раздела:</p><h2>'+L[r.id].t+'</h2><p>'+r.grade+' класс · рекомендуемый уровень</p><p>Если задания окажутся трудными, проверим более ранние разделы. Если всё получится, перейдём к следующим.</p><p class="sub">Это не оценка твоих способностей и не строгая привязка к школьному классу.</p><button class="btn" id="go">Согласен, начать с этого раздела</button><button class="btn alt" id="zero">Начать тест с нуля</button></div><button class="btn alt" id="b">← Изменить возраст</button>';
  $e('go').onclick=()=>startDiagnostic(r.index);$e('zero').onclick=()=>startDiagnostic(0);$e('b').onclick=test;
 }
 function startDiagnostic(start){
@@ -258,7 +258,7 @@ function tq(li,k,qs,w){nav(0);
  if(li>=d.order.length)return tres(d.order.length);
  if(!qs){qs=diagnosticQuestions(d.order[li]);w=0;if(qs.length<2)return tres(li,true)}
  const q=qs[k],mc=q[3];let sel=null,answered=false;
- $.innerHTML='<p class="sub">Проверено заданий: '+d.questions+' · '+(d.direction==='backward'?'Проверяем основы':'Проверяем знания')+'</p><p class="sub">Тема: '+L[d.order[li]].t+'</p><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-di="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<button class="btn" id="go">Ответить</button><button class="btn alt" id="dk">Не знаю</button></div><button class="btn alt" id="b">← Выйти</button>';
+ $.innerHTML='<p class="sub">Проверено заданий: '+d.questions+' · '+(d.direction==='backward'?'Проверяем основы':'Проверяем знания')+'</p><p class="sub">Раздел: '+L[d.order[li]].t+'</p><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-di="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<button class="btn" id="go">Ответить</button><button class="btn alt" id="dk">Не знаю</button></div><button class="btn alt" id="b">← Выйти</button>';
  $e('b').onclick=()=>{diagnostic=null;home()};
  const next=okk=>{if(answered)return;answered=true;d.questions++;tick();if(!okk)w++;if(k===0)tq(li,1,qs,w);else diagnosticAdvance(li,w===0);};
  const opts=[...$.querySelectorAll('.opt')],field=$e('in');
@@ -290,7 +290,7 @@ function tres(li,incomplete=false){nav(0);
  save();
  const skipped=d.order.length-d.passed.size;
  const id=all?null:d.order[Math.max(0,li)];
- $.innerHTML='<div class="card"><div class="big">'+(all?'✓':'🎯')+'</div><h2 class="mid">'+(all?'Проверка завершена':incomplete?'Продолжим с этого урока':'Рекомендуем начать с '+L[id].gr+' класса')+'</h2><p class="mid">'+(all?'Ты справился со всеми темами на выбранном участке теста.':(incomplete?'Не удалось подобрать два разных задания для темы. ':'')+'Тема «'+L[id].t+'» — подходящая точка для продолжения.')+'</p><p class="sub">Подтверждено тем: '+d.passed.size+'. Остальные темы не засчитываются автоматически.</p>'+(d.start>0?'<p class="sub">Если хочешь проверить все основы, можно отдельно пройти тест с нуля.</p>':'')+'</div>'+(all?'':'<button class="btn" id="ts">Начать с этого урока</button>')+'<button class="btn alt" id="again">Пройти тест с нуля</button><button class="btn alt" id="th">Закрыть</button>';
+ $.innerHTML='<div class="card"><div class="big">'+(all?'✓':'🎯')+'</div><h2 class="mid">'+(all?'Проверка завершена':incomplete?'Продолжим с этого урока':'Рекомендуем начать с '+L[id].gr+' класса')+'</h2><p class="mid">'+(all?'Ты справился со всеми разделами на выбранном участке теста.':(incomplete?'Не удалось подобрать два разных задания для раздела. ':'')+'Раздел «'+L[id].t+'» — подходящая точка для продолжения.')+'</p><p class="sub">Подтверждено разделов: '+d.passed.size+'. Остальные разделы не засчитываются автоматически.</p>'+(d.start>0?'<p class="sub">Если хочешь проверить все основы, можно отдельно пройти тест с нуля.</p>':'')+'</div>'+(all?'':'<button class="btn" id="ts">Начать с этого урока</button>')+'<button class="btn alt" id="again">Пройти тест с нуля</button><button class="btn alt" id="th">Закрыть</button>';
  if(!all)$e('ts').onclick=()=>{diagnostic=null;theory(id)};
  $e('again').onclick=()=>startDiagnostic(0);$e('th').onclick=()=>{diagnostic=null;home()};
 }
@@ -402,7 +402,7 @@ L[25].th='<p><b>Строки и столбцы.</b> Строка идёт сле
 L[15].g=()=>{const a=rnd(6,9),b=rnd(11-a,9),u=10-a;return[a+' + '+b+' = ?',a+b,'До 10 у '+a+' не хватает '+u+', потому что '+a+' + '+u+' = 10. Число '+b+' разбиваем на '+u+' и '+(b-u)+': '+u+' + '+(b-u)+' = '+b+'. Сначала '+a+' + '+u+' = 10, потом 10 + '+(b-u)+' = '+(a+b)+'.']};
 H[15]=[()=>{const s=rnd(12,18),b=rnd(Math.max(2,s-9),9),u=s-10;return[s+' − '+b+' = ?',s-b,'В числе '+s+' есть десяток и '+u+' ед. Сначала вычтем эти '+u+': '+s+' − '+u+' = 10. Вычитать нужно '+b+', это '+u+' и ещё '+(b-u)+'. Осталось вычесть '+(b-u)+': 10 − '+(b-u)+' = '+(s-b)+'.']},
  ()=>{const a=rnd(5,9),b=rnd(11-a,9),c=rnd(1,5),u=10-a;return[a+' + '+b+' − '+c+' = ?',a+b-c,'Сначала '+a+' + '+b+': до 10 у '+a+' не хватает '+u+', берём их из '+b+'. '+a+' + '+u+' = 10, затем 10 + '+(b-u)+' = '+(a+b)+'. Теперь вычитаем: '+(a+b)+' − '+c+' = '+(a+b-c)+'.']}];
-const subHtml=(ix,fn)=>{const g=L[ix[0]].gr,m=ix.filter(i=>L[i].sec!=='geo'),q=ix.filter(i=>L[i].sec==='geo'),part=(k,title,a)=>'<details class="sub" data-k="'+g+k+'"'+(OG[tab].has(g+k)?' open':'')+'><summary><b>'+title+'</b><span>'+(a.length?a.length+' тем':'скоро')+'</span></summary>'+(a.map(fn).join('')||'<p class="soon">Скоро</p>')+'</details>';return part('m','➕ Математика',m)+part('g','📐 Геометрия',q)};
+const subHtml=(ix,fn)=>{const g=L[ix[0]].gr,m=ix.filter(i=>L[i].sec!=='geo'),q=ix.filter(i=>L[i].sec==='geo'),part=(k,title,a)=>'<details class="sub" data-k="'+g+k+'"'+(OG[tab].has(g+k)?' open':'')+'><summary><b>'+title+'</b><span>'+(a.length?a.length+' разделов':'скоро')+'</span></summary>'+(a.map(fn).join('')||'<p class="soon">Скоро</p>')+'</details>';return part('m','➕ Математика',m)+part('g','📐 Геометрия',q)};
 const okn=n=>{const t=n%100,u=n%10;return(t>=11&&t<=14)||u==0||u>=5};
 const rg=(lo,hi,f)=>{let x,t=0;do{x=rnd(lo,hi)}while(f&&!f(x)&&t++<80);return x};
 const pad=(s,w)=>String(s).padStart(w,' ');
@@ -504,7 +504,7 @@ L.push(
  g(){return rnd(0,1)?mul2(11,29,2,4):div2(11,19,2,4)}},
 {t:'Деление с остатком',e:'➗',th:'<p><b>Правило.</b> Не все числа делятся нацело. 17 поровну на 5 не разделить. Находим наибольшее число, которое делится на 5 и не больше 17: это 15, потому что 5 × 3 = 15. Остаток — то, что осталось: 17 − 15 = 2.</p><p><b>Запись:</b> 17 ÷ 5 = 3 (остаток 2).</p><p><b>Проверка:</b> частное × делитель + остаток = делимое. 3 × 5 + 2 = 17, верно.</p><p><b>Важно.</b> Остаток всегда меньше делителя. Если получился остаток 5 или больше при делении на 5, частное найдено неверно.</p><p><b>Пример 29 ÷ 6.</b> Таблица на 6: 6, 12, 18, 24, 30. Число 30 больше 29, поэтому берём 24 = 6 × 4. Остаток 29 − 24 = 5. Ответ: 4 (остаток 5).</p>',
  g(){return dr(2,5,2,5)}},
-{t:'Доли',e:'🍕',th:'<p><b>Правило.</b> Доля — это одна из равных частей целого. Если круг разделили на 4 равные части, каждая часть называется <b>четвертью</b> (1/4).</p><p>'+pie(2,1,'#FFB627')+' половина, 1/2 '+pie(3,1,'#2E9E6B')+' треть, 1/3 '+pie(4,1,'#4A7BF7')+' четверть, 1/4</p><p><b>Как найти долю числа.</b> Делим число на количество равных частей. Четверть от 20: 20 ÷ 4 = 5.</p><p><b>Как найти целое по доле.</b> Если четверть числа равна 5, то всё число состоит из 4 таких частей: 5 × 4 = 20.</p><p><b>Сравнение долей.</b> Чем на большее число частей разделили целое, тем меньше каждая часть. Поэтому 1/2 больше, чем 1/4.</p>',
+{t:'Доли',e:'🍕',th:'<p><b>Правило.</b> Доля — это одна из равных частей целого. Если круг разделили на 4 равные части, каждая часть называется <b>четвертью</b> (1/4).</p><p>'+pie(2,1,'#FFB627')+' половина, 1/2 '+pie(3,1,'#2E9E6B')+' треть, 1/3 '+pie(4,1,'#4A7BF7')+' четверть, 1/4</p><p><b>Как найти долю числа.</b> Делим число на количество равных частей. Четверть от 20: 20 ÷ 4 = 5.</p><p><b>Как найти целое по доле.</b> Если четверть числа равна 5, то всё число состоит из 4 таких частей: 5 × 4 = 20.</p><p><b>Сравнение долей.</b> Чем на большее число частей разделили целое, разделов меньше каждая часть. Поэтому 1/2 больше, чем 1/4.</p>',
  g(){if(rnd(0,1)){const n=pick([2,3,4,5,6,8]),c=pick(COL);return mq('Какая часть круга закрашена?<br>'+pie(n,1,c),'1/'+n,sh(['1/2','1/3','1/4','1/5','1/6','1/8'].filter(x=>x!=='1/'+n)).slice(0,3),'Круг разделён на '+n+' равных частей, закрашена 1 часть. Это 1/'+n+'.')}const n=pick([2,3,4,5]),k=rnd(2,9),N=n*k;return['Найди '+DN[n]+' числа '+N+'.',k,DNn[n]+' числа — это 1/'+n+'. Делим '+N+' на '+n+': '+N+' ÷ '+n+' = '+k+'.']}}
 );
 H[39]=[()=>{const k=rnd(0,2);if(k==0){const n=rnd(101,999);return['Какая цифра стоит в разряде десятков числа '+n+'?',Math.floor(n/10)%10,'Разряд десятков — средняя цифра числа '+n+': '+Math.floor(n/10)%10+'.']}if(k==1){const n=rnd(101,899);return['Какое число на 1 сотню больше, чем '+n+'?',n+100,'1 сотня — это 100: '+n+' + 100 = '+(n+100)+'.']}const n=rnd(201,999);return['Какое число на 1 сотню меньше, чем '+n+'?',n-100,'1 сотня — это 100: '+n+' − 100 = '+(n-100)+'.']},
@@ -517,7 +517,7 @@ H[42]=[()=>{const a=rnd(2,9),b=rnd(2,9),k=rnd(0,2);if(k==0)return['? × '+a+' = 
 H[43]=[()=>rnd(0,1)?mul2(21,49,2,9):div2(11,29,2,9),()=>rnd(0,1)?mul2(51,99,3,9):div2(30,99,3,9)];
 H[44]=[()=>dr(6,9,2,9),()=>{if(rnd(0,1)){const d=rnd(4,9),ok=sh([...Array(d-1).keys()].map(x=>x+1)).slice(0,3),bad=d+rnd(0,2);return mq('Делим на '+d+' с остатком. Какой остаток получиться не может?',bad,ok,'Остаток всегда меньше делителя. Делитель '+d+', значит остаток должен быть меньше '+d+'. Остаток '+bad+' получиться не может.')}const d=rnd(3,9),q=rnd(3,12),r=rnd(1,d-1);return['Частное '+q+', делитель '+d+', остаток '+r+'. Чему равно делимое?',q*d+r,'Делимое = частное × делитель + остаток: '+q+' × '+d+' + '+r+' = '+q*d+' + '+r+' = '+(q*d+r)+'.']}];
 H[45]=[()=>{const n=rnd(2,10),k=rnd(2,9),N=n*k;if(n>=3&&rnd(0,1)){const m=rnd(2,n-1);return['Найди '+m+'/'+n+' от '+N+'.',m*k,'1) Находим 1/'+n+': '+N+' ÷ '+n+' = '+k+'. 2) Берём '+m+' таких частей: '+k+' × '+m+' = '+m*k+'.']}return['Найди 1/'+n+' от '+N+'.',k,'1/'+n+' числа — одна из '+n+' равных частей. Делим: '+N+' ÷ '+n+' = '+k+'.']},
- ()=>{const k=rnd(0,2);if(k==0){const n=rnd(2,10),a=rnd(2,9);return['1/'+n+' числа равна '+a+'. Найди это число.',a*n,'Всё число состоит из '+n+' таких частей: '+a+' × '+n+' = '+a*n+'.']}if(k==1){const n1=rnd(2,6),n2=rnd(n1+1,10);return mq('Какая доля больше: 1/'+n1+' или 1/'+n2+'?','1/'+n1,['1/'+n1,'1/'+n2],'Чем на большее число частей делят целое, тем меньше каждая часть. На '+n2+' частей делят мельче, чем на '+n1+'. Значит, 1/'+n1+' больше.')}const n=pick([2,3,4,5,6,10]);return['Сколько минут в 1/'+n+' часа?',60/n,'В часе 60 минут. 1/'+n+' часа: 60 ÷ '+n+' = '+60/n+' (мин).']}];
+ ()=>{const k=rnd(0,2);if(k==0){const n=rnd(2,10),a=rnd(2,9);return['1/'+n+' числа равна '+a+'. Найди это число.',a*n,'Всё число состоит из '+n+' таких частей: '+a+' × '+n+' = '+a*n+'.']}if(k==1){const n1=rnd(2,6),n2=rnd(n1+1,10);return mq('Какая доля больше: 1/'+n1+' или 1/'+n2+'?','1/'+n1,['1/'+n1,'1/'+n2],'Чем на большее число частей делят целое, разделов меньше каждая часть. На '+n2+' частей делят мельче, чем на '+n1+'. Значит, 1/'+n1+' больше.')}const n=pick([2,3,4,5,6,10]);return['Сколько минут в 1/'+n+' часа?',60/n,'В часе 60 минут. 1/'+n+' часа: 60 ÷ '+n+' = '+60/n+' (мин).']}];
 [39,40,41,42,43,44,45].forEach(i=>L[i].gr=3);
 ORD.splice(0,ORD.length,10,16,11,12,13,17,14,15,18,19,20,21,22,23,24,25,0,26,27,1,2,28,29,3,4,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,5,45,6,7,9,8);
 const MON=[['январе',31],['феврале',28],['марте',31],['апреле',30],['мае',31],['июне',30],['июле',31],['августе',31],['сентябре',30],['октябре',31],['ноябре',30],['декабре',31]];
@@ -583,7 +583,7 @@ const g1hundred=g1new('Знакомство с числами до 100','100','<
 L[16].t='Порядковый счёт';L[16].th='<p>Вопрос «сколько?» — про количество. «Который по счёту?» — про место.</p><p>В ряду 🐱 🐶 🐭 мышка третья слева и первая справа. Всегда уточняй направление счёта.</p>';
 L[16].g=()=>{const r=sh(ANI).slice(0,5),p=rnd(0,4);return g1num('Слева направо: '+r.join(' ')+'. Который по счёту '+r[p]+'?',p+1,'Считаем слева до выбранного предмета.')};
 H[16][0]=()=>{const r=sh(ANI).slice(0,6),p=rnd(0,5);return g1num('Ряд: '+r.join(' ')+'. Который по счёту '+r[p]+' справа?',6-p,'Считаем справа налево.')};
-L[11].th='<p>Чем больше предметов, тем больше число. На числовой прямой большее число находится правее.</p><p><b>7 &gt; 4</b> — семь больше четырёх. <b>4 &lt; 7</b> — четыре меньше семи. <b>4 = 4</b> — поровну.</p><p>Широкая сторона знака обращена к большему числу.</p><p>На сколько больше: 7 − 4 = 3.</p>';
+L[11].th='<p>Чем больше предметов, разделов больше число. На числовой прямой большее число находится правее.</p><p><b>7 &gt; 4</b> — семь больше четырёх. <b>4 &lt; 7</b> — четыре меньше семи. <b>4 = 4</b> — поровну.</p><p>Широкая сторона знака обращена к большему числу.</p><p>На сколько больше: 7 − 4 = 3.</p>';
 L[11].g=()=>g1cmp(10);H[11][0]=()=>g1cmp(10);H[11][1]=()=>{const a=rnd(2,10),b=rnd(0,a);return g1num('На сколько '+a+' больше или равно '+b+'?',a-b,'Разность: '+(a-b)+'.')};
 L[14].th='<p>Числа от 11 до 19 состоят из одного десятка и единиц. Например, 14 = 10 + 4.</p><p>Число 20 — два десятка и ноль единиц. Числа 11–19 называются одиннадцать, двенадцать, тринадцать, четырнадцать, пятнадцать, шестнадцать, семнадцать, восемнадцать, девятнадцать.</p>';
 L[18].t='Неизвестное число';
@@ -681,7 +681,7 @@ const nav=on=>document.body.classList.toggle('noTabs',!on);
 const mark=()=>document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
 const OG={book:new Set(),ex:new Set()};
 const bindGr=()=>$.querySelectorAll('details.gr,details.sub').forEach(d=>d.ontoggle=()=>{const g=d.dataset.k||+d.dataset.g;d.open?OG[tab].add(g):OG[tab].delete(g)});
-const gradesHtml=(fn,showProg)=>{return COURSE_GRADES.map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const dn=ix.filter(i=>pg(i)[0]>=2).length;return '<details class="gr" data-g="'+g+'"'+(OG[tab].has(g)?' open':'')+'><summary><b>'+g+' класс</b><span>'+(showProg?dn+' из '+ix.length+' тем':ix.length+' тем')+'</span></summary>'+subHtml(ix,fn)+'</details>'}).join('')};
+const gradesHtml=(fn,showProg)=>{return COURSE_GRADES.map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const dn=ix.filter(i=>pg(i)[0]>=2).length;return '<details class="gr" data-g="'+g+'"'+(OG[tab].has(g)?' open':'')+'><summary><b>'+g+' класс</b><span>'+(showProg?dn+' из '+ix.length+' разделов':ix.length+' разделов')+'</span></summary>'+subHtml(ix,fn)+'</details>'}).join('')};
 const rowHtml=i=>'<button class="row" data-r="'+i+'"><span class="ic sm">'+L[i].e+'</span><b>'+L[i].t+'</b><span class="chev">›</span></button>';
 function bookTab(){
  $.innerHTML='<h1>Учебник</h1><p class="sub">Объяснения по классам. Читай в любом порядке.</p><input id="sq" class="search" type="search" placeholder="🔍 Поиск по словам" autocomplete="off"><div id="res"></div><div id="lists">'+gradesHtml(rowHtml,false)+'</div>';
@@ -689,13 +689,13 @@ function bookTab(){
 }
 function exTab(){
  const n=streak();
- $.innerHTML='<h1>Упражнения</h1><p class="sub">'+(n?'🔥 Серия: '+n+' '+dayw(n)+' · ':'')+'Сегодня: '+Math.min(today(),GOAL)+' из '+GOAL+' задач. Выбери тему: уровни внутри неё открываются по очереди.</p><input id="sq" class="search" type="search" placeholder="🔍 Поиск по словам" autocomplete="off"><div id="res"></div><div id="lists">'+gradesHtml(nodeHtml,true)+'</div>';
+ $.innerHTML='<h1>Упражнения</h1><p class="sub">'+(n?'🔥 Серия: '+n+' '+dayw(n)+' · ':'')+'Сегодня: '+Math.min(today(),GOAL)+' из '+GOAL+' задач. Выбери раздел: уровни внутри него открываются по очереди.</p><input id="sq" class="search" type="search" placeholder="🔍 Поиск по словам" autocomplete="off"><div id="res"></div><div id="lists">'+gradesHtml(nodeHtml,true)+'</div>';
  $.querySelectorAll('#lists .node').forEach(b=>b.onclick=()=>levels(+b.dataset.i));bindGr();bindSearch(i=>levels(i));
 }
 function progTab(){
  const done=L.reduce((s,_,i)=>s+pg(i).filter(v=>v>=2).length,0),tot=L.length*3;
  const rows=COURSE_GRADES.map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const p=ix.reduce((s,i)=>s+pg(i).filter(v=>v>=2).length,0),t=ix.length*3;return '<div class="pr"><div><b>'+g+' класс</b><span>'+p+' из '+t+' уровней</span></div><div class="bar sm"><i style="width:'+p/t*100+'%"></i></div></div>'}).join('');
- $.innerHTML='<h1>Прогресс</h1>'+streakHtml()+'<div class="card"><b>Входной тест</b><p class="sub" style="margin:6px 0 0">Подскажет, с какого класса и темы начать, и откроет средний уровень в темах, которые ты уже знаешь.</p><button class="btn" id="tb">Пройти тест</button></div><h2>По классам</h2><div class="card">'+rows+'</div><p class="sub">Всего пройдено уровней: '+done+' из '+tot+'</p><button class="btn alt" id="rs">Сбросить прогресс</button>'+(typeof DONATE_URL==='string'&&DONATE_URL?'<div class="card don"><p>Приложение бесплатное и без рекламы. Если оно помогло, можешь поддержать автора.</p><a class="btn" href="'+DONATE_URL+'" target="_blank" rel="noopener">Поддержать автора</a></div>':'');
+ $.innerHTML='<h1>Прогресс</h1>'+streakHtml()+'<div class="card"><b>Входной тест</b><p class="sub" style="margin:6px 0 0">Подскажет, с какого класса и раздела начать, и откроет средний уровень в разделах, которые ты уже знаешь.</p><button class="btn" id="tb">Пройти тест</button></div><h2>По классам</h2><div class="card">'+rows+'</div><p class="sub">Всего пройдено уровней: '+done+' из '+tot+'</p><button class="btn alt" id="rs">Сбросить прогресс</button>'+(typeof DONATE_URL==='string'&&DONATE_URL?'<div class="card don"><p>Приложение бесплатное и без рекламы. Если оно помогло, можешь поддержать автора.</p><a class="btn" href="'+DONATE_URL+'" target="_blank" rel="noopener">Поддержать автора</a></div>':'');
  $e('tb').onclick=test;$e('rs').onclick=resetAsk;
  $.insertAdjacentHTML('beforeend','<h2>Настройки</h2><div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>');
  if(window.mathUpdates) window.mathUpdates.render();
@@ -708,14 +708,14 @@ function resetAsk(){
 function home(){nav(1);mark();({book:bookTab,ex:exTab,pr:progTab})[tab]()}
 function theory(i,back){
  nav(1);tab='book';mark();
- $.innerHTML='<h2>'+L[i].t+'</h2><p class="sub">'+L[i].gr+' класс</p><div class="card th">'+L[i].th+'</div>'+(L[i].gr===1?g1lessonExtra(i):'')+'<button class="btn" id="go">Потренироваться</button>'+(nx(i)!==undefined?'<button class="btn alt" id="sk">Следующая тема</button>':'')+(pv(i)!==undefined?'<button class="btn alt" id="pk">Предыдущая тема</button>':'')+'<button class="btn alt" id="b">← Назад</button>';
- $e('b').onclick=back||home;$e('go').onclick=()=>levels(i);if(L[i].gr===1)g1bind(i);
+ $.innerHTML='<h2>'+L[i].t+'</h2><p class="sub">'+L[i].gr+' класс</p><div class="card th">'+L[i].th+'</div>'+(L[i].gr===1?g1lessonExtra(i):'')+'<button class="btn" id="go">Потренироваться</button>'+'<div style="display:flex;gap:10px">'+(pv(i)!==undefined?'<button class="btn alt" id="pk" style="flex:1">Назад</button>':'')+(nx(i)!==undefined?'<button class="btn alt" id="sk" style="flex:1">Дальше</button>':'')+'</div>'+'<button class="btn alt" id="b">На главную</button>';
+ $e('b').onclick=home;$e('go').onclick=()=>levels(i);if(L[i].gr===1)g1bind(i);
  if($e('sk'))$e('sk').onclick=()=>theory(nx(i));
  if($e('pk'))$e('pk').onclick=()=>theory(pv(i));
 }
 function levels(i){
  nav(1);tab='ex';mark();
- $.innerHTML='<h2>'+L[i].t+'</h2><p class="sub">'+L[i].gr+' класс. Следующий уровень откроется, когда наберёшь 4 из 5.</p>'+LV.map((n,j)=>'<button class="node lv" data-j="'+j+'"'+(lopen(i,j)?'':' disabled')+'><span class="ic">'+(lopen(i,j)?['🌱','🌿','🌳'][j]:'🔒')+'</span><span><b>'+n+'</b><small>'+(lopen(i,j)?(pg(i)[j]>=2?'Пройден '+'★'.repeat(pg(i)[j]):'Ещё не пройден'):'Сначала пройди предыдущий')+'</small></span></button>').join('')+'<button class="btn alt" id="bk">📖 Открыть в учебнике</button><button class="btn alt" id="b">← К темам</button>';
+ $.innerHTML='<h2>'+L[i].t+'</h2><p class="sub">'+L[i].gr+' класс. Следующий уровень откроется, когда наберёшь 4 из 5.</p>'+LV.map((n,j)=>'<button class="node lv" data-j="'+j+'"'+(lopen(i,j)?'':' disabled')+'><span class="ic">'+(lopen(i,j)?['🌱','🌿','🌳'][j]:'🔒')+'</span><span><b>'+n+'</b><small>'+(lopen(i,j)?(pg(i)[j]>=2?'Пройден '+'★'.repeat(pg(i)[j]):'Ещё не пройден'):'Сначала пройди предыдущий')+'</small></span></button>').join('')+'<button class="btn alt" id="bk">📖 Открыть в учебнике</button><button class="btn alt" id="b">На главную</button>';
  $e('b').onclick=home;
  $.querySelectorAll('.lv').forEach(x=>x.onclick=()=>practice(i,+x.dataset.j));
  $e('bk').onclick=()=>theory(i,()=>levels(i));
@@ -730,8 +730,8 @@ function practice(i,d=0){cd=d;
 }
 function ask(i,qs,n,ok){nav(0);
  const q=qs[n],mc=q[3];let sel=null,done=false;
- $.innerHTML='<div class="bar"><i style="width:'+(n/qs.length*100)+'%"></i></div><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<div id="fb"></div><button class="btn" id="go">Проверить</button></div><button class="btn alt" id="b">← Назад</button>';
- $e('b').onclick=()=>levels(i);
+ $.innerHTML='<div class="bar"><i style="width:'+(n/qs.length*100)+'%"></i></div><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<div id="fb"></div><button class="btn" id="go">Проверить</button></div><button class="btn alt" id="b">На главную</button>';
+ $e('b').onclick=home;
  const opts=[...$.querySelectorAll('.opt')],field=$e('in');
  opts.forEach(o=>o.onclick=()=>{if(done)return;sel=mc[+o.dataset.v];opts.forEach(x=>x.classList.toggle('sel',x===o))});
  $e('go').onclick=()=>{
@@ -754,9 +754,9 @@ function finish(i,ok,total=5){nav(0);
  if(pass){const a=pg(i).slice();a[cd]=Math.max(a[cd],s);prog[i]=a;save()}
  const last=nx(i)===undefined;
  $.innerHTML='<div class="card"><div class="big">'+(pass?stars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(pass?(last?'Курс пройден! Ты молодец.':ok===total?'Отлично, без ошибок!':'Урок пройден.'):'Нужно '+needed+' из '+total+'. Перечитай объяснение и попробуй снова.')+'</p></div>'+
- (pass&&cd<2?'<button class="btn" id="n">Следующий уровень</button>':'')+(pass&&!last?'<button class="btn'+(cd<2?' alt':'')+'" id="u">Следующая тема</button>':'')+
+ (pass&&cd<2?'<button class="btn" id="n">Следующий уровень</button>':'')+(pass&&!last?'<button class="btn'+(cd<2?' alt':'')+'" id="u">Дальше</button>':'')+
  (pass?'':'<button class="btn" id="r">Перечитать объяснение</button>')+
- '<button class="btn alt" id="a">Ещё раз</button><button class="btn alt" id="h">К темам</button>';
+ '<button class="btn alt" id="a">Ещё раз</button><button class="btn alt" id="h">На главную</button>';
  const $b=id=>document.getElementById(id);
  if($b('n'))$b('n').onclick=()=>practice(i,cd+1);if($b('u'))$b('u').onclick=()=>levels(nx(i));
  if($b('r'))$b('r').onclick=()=>theory(i,()=>levels(i));
@@ -767,7 +767,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v21';
+const APP_VERSION = 'v22';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
