@@ -160,6 +160,7 @@ body[data-area="errors"] .bar i{background:#D16D6D}
 #app>.dashhead:has(>h1){background:var(--area-paper,var(--paper));padding:8px 0}
 #app>.page-context,#app>h1{background:color-mix(in srgb,var(--card) 88%,var(--area-accent,#FFB627) 12%);box-shadow:0 3px 8px #0000000c}
 #app>.catalog-head{top:0}
+.result-detail{display:block;font-size:13px;line-height:1.35;font-weight:400;margin-top:5px}.result-nav{display:flex;gap:10px}.result-nav .btn{flex:1;min-width:0;font-size:15px;padding:12px 8px}
 </style>
 </head>
 <body>
@@ -930,25 +931,26 @@ function ask(i,qs,n,ok,free=null){nav(0);document.body.dataset.area='ex';
  if(field){field.onkeydown=e=>{if(e.key==='Enter')$e('go').onclick()};field.focus()}
 }
 function finish(i,ok,total=5){nav(0);document.body.dataset.area='ex';
- const needed=Math.ceil(total*.8),pass=ok>=needed,s=ok===total?3:pass?2:0;
- const unlock=pass&&cd<2&&pg(i)[cd]<2;SFX.play(unlock?'unlock':pass?'finish':'wrong');
- if(pass){const a=pg(i).slice();a[cd]=Math.max(a[cd],s);prog[i]=a;save()}
- const last=nx(i)===undefined;
- $.innerHTML='<div class="page-context">Тренировки</div><div class="card"><div class="big">'+(pass?stars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(pass?(last?'Курс пройден! Ты молодец.':ok===total?'Отлично, без ошибок!':'Урок пройден.'):'Нужно '+needed+' из '+total+'. Перечитай объяснение и попробуй снова.')+'</p></div>'+
- (pass&&cd<2?'<button class="btn" id="n">Следующий уровень</button>':'')+(pass&&!last?'<button class="btn'+(cd<2?' alt':'')+'" id="u">Дальше</button>':'')+
- (pass?'':'<button class="btn" id="r">Перечитать объяснение</button>')+
- '<button class="btn alt" id="a">Ещё раз</button><button class="btn alt" id="section-back">К теме</button><button class="btn alt" id="h">На главную</button>';
+ const level=cd,needed=Math.ceil(total*.8),pass=ok>=needed,s=ok===total?3:pass?2:0;
+ const unlock=pass&&level<2&&pg(i)[level]<2;SFX.play(unlock?'unlock':pass?'finish':'wrong');
+ if(pass){const a=pg(i).slice();a[level]=Math.max(a[level],s);prog[i]=a;save()}
+ const next=nx(i),last=next===undefined,more=level<2;
+ const topicButton=pass&&!last?'<button class="btn'+(more?' alt':'')+'" id="u">Следующая тема<small class="result-detail">'+L[next].t+' · '+L[next].gr+' класс</small></button>':'';
+ $.innerHTML='<div class="page-context">Тренировки</div><div class="card"><h2 class="mid">'+L[i].t+'</h2><p class="sub" style="text-align:center">'+L[i].gr+' класс · '+LV[level]+' уровень</p><div class="big">'+(pass?stars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(pass?(ok===total?'Отлично, без ошибок!':'Уровень пройден.'):'Нужно '+needed+' из '+total+'. Попробуй ещё раз.')+'</p>'+(pass?'<p class="sub" style="text-align:center;margin:12px 0 0">'+(more?'Теперь доступен '+LV[level+1].toLowerCase()+' уровень этой темы.':'Пройдено уровней этой темы: '+(pg(i).filter(v=>v>=2).length)+' из 3.')+'</p>':'')+'</div>'+
+ (pass&&more?'<button class="btn" id="n">'+LV[level+1]+' уровень<small class="result-detail">Продолжить эту тему</small></button>':'')+topicButton+
+ (!pass?'<button class="btn" id="a">Попробовать ещё раз</button><button class="btn alt" id="r">Перечитать объяснение</button>':'<button class="btn alt" id="a">Повторить '+LV[level].toLowerCase()+' уровень</button>')+
+ '<div class="result-nav"><button class="btn alt" id="section-back">К теме</button><button class="btn alt" id="h">На главную</button></div>';
  const $b=id=>document.getElementById(id);
- if($b('n'))$b('n').onclick=()=>practice(i,cd+1);if($b('u'))$b('u').onclick=()=>levels(nx(i));
+ if($b('n'))$b('n').onclick=()=>practice(i,level+1);if($b('u'))$b('u').onclick=()=>topicPage(next);
  if($b('r'))$b('r').onclick=()=>theory(i,()=>levels(i));
- $b('section-back').onclick=()=>levels(i);$b('a').onclick=()=>practice(i,cd);$b('h').onclick=()=>{tab='main';home()};
+ $b('section-back').onclick=()=>topicPage(i);$b('a').onclick=()=>practice(i,level);$b('h').onclick=()=>{tab='main';home()};
 }
 home();
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
