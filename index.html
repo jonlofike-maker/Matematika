@@ -267,6 +267,9 @@ body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(-
 .percent-example{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0;background:color-mix(in srgb,var(--card) 90%,var(--area-accent,#648BA6) 10%)}.percent-example ol{padding-left:24px;margin:8px 0}.percent-example li{margin:8px 0}.percent-example p:last-child{margin-bottom:0}
 
 .hint-steps{padding-left:22px;margin:8px 0 16px}.hint-steps li{margin:10px 0}.hint-example{background:color-mix(in srgb,var(--card) 85%,var(--area-accent) 15%);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.hint-example p{margin:8px 0 0}.hint-sample{margin:10px 0;overflow-wrap:anywhere}
+
+/* Worked examples: keep each calculation on its own line without step numbers. */
+.rec ol{list-style:none;padding-inline-start:0;margin-inline-start:0}.rec ol>li{padding-inline-start:0}
 </style>
 </head>
 <body>
@@ -1275,7 +1278,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.24';
+const APP_VERSION = '1.25';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
