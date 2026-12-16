@@ -126,6 +126,13 @@ details.sub>summary span{font-size:14px;color:var(--soft)}
 <script src="config.js"></script>
 <script>
 
+const HAPTIC=(()=>{let enabled=true,last=0;try{enabled=localStorage.getItem('math-haptic')!=='off'}catch(e){}
+function pulse(){if(!enabled||typeof navigator.vibrate!=='function')return;const now=Date.now();if(now-last<35)return;last=now;try{navigator.vibrate(8)}catch(e){}}
+function settings(){return '<div class="card"><b>Вибрация</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Виброотклик ползунков</span><input id="haptic-on" type="checkbox" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label>'+ (typeof navigator.vibrate!=='function'?'<p class="sub">Вибрация не поддерживается этим браузером.</p>':'')+'</div>';}
+function bind(){const on=document.getElementById('haptic-on');if(!on)return;on.onchange=()=>{enabled=on.checked;try{localStorage.setItem('math-haptic',enabled?'on':'off')}catch(e){}if(enabled)pulse();};}
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type="range"]'))pulse();},true);
+return {settings,bind};
+})();
 /* Optional, locally generated feedback sounds; no background music. */
 const SFX=(()=>{let enabled=true,volume=55,ctx=null,bus=null,lastTap=0;let active=[];
 try{const p=JSON.parse(localStorage.getItem('math-sfx')||'null');if(p){enabled=p.enabled!==false;if(Number.isFinite(p.volume))volume=Math.max(0,Math.min(100,p.volume));}}catch(e){}
@@ -775,8 +782,8 @@ function progTab(){
  $e('tb').onclick=test;$e('rs').onclick=resetAsk;
 }
 function settingsTab(){
- $.innerHTML='<h1>Настройки</h1>'+SFX.settings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
- SFX.bind();
+ $.innerHTML='<h1>Настройки</h1>'+SFX.settings()+HAPTIC.settings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
+ SFX.bind(); HAPTIC.bind();
  if(window.mathUpdates) window.mathUpdates.render();
 }
 function resetAsk(){
@@ -884,7 +891,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v35';
+const APP_VERSION = 'v36';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
