@@ -226,6 +226,8 @@ body[data-area="book"] #app,body[data-area="ex"] #app{padding-inline:14px}
 body[data-area="book"] .grade-catalog,body[data-area="ex"] .grade-catalog{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--learning-bg,var(--paper));padding:8px 0 10px}.grade-catalog .catalog-tools{margin:10px 0 0}
 
 #lesson-bottom-back{margin:16px 0 0;}
+
+body[data-area="book"],body[data-area="ex"]{--learning-bg:var(--area-paper);background-color:var(--area-paper);background-image:linear-gradient(var(--area-grid) 1px,transparent 1px),linear-gradient(90deg,var(--area-grid) 1px,transparent 1px)}
 </style>
 </head>
 <body>
@@ -1022,7 +1024,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.13';
+const APP_VERSION = '1.14';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
