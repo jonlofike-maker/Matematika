@@ -232,6 +232,28 @@ body[data-area="book"],body[data-area="ex"]{--learning-bg:var(--area-paper);back
 body[data-area="book"] .lesson-sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--learning-bg,var(--paper));padding:8px 0 10px;margin-bottom:12px}.lesson-sticky .page-context{position:static;margin:0 0 10px;padding:10px 12px}.lesson-sticky #lesson-back{margin:0}
 
 body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(--area-tint,#648BA6) 65%,var(--line) 35%);border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--card) 65%,var(--learning-bg) 35%);box-shadow:0 3px 9px #0000000c;box-sizing:border-box}.lesson-sticky .page-context{background:transparent;padding:0;box-shadow:none;margin:0 0 10px}
+
+/* Unified aligned top panels across all app destinations. */
+#app>.grade-catalog,#app>.lesson-sticky,#app>.practice-header,#app>.page-context,#app>h1,#app>.dashhead:has(>h1){
+ border:1.5px solid color-mix(in srgb,var(--area-tint,#648BA6) 65%,var(--line) 35%);
+ border-radius:16px;padding:12px 14px;box-sizing:border-box;
+ background:color-mix(in srgb,var(--card) 75%,var(--area-paper,var(--paper)) 25%);
+ box-shadow:0 3px 9px #0000000c;margin:0 0 14px;
+ position:sticky;top:env(safe-area-inset-top,0px);z-index:4;
+}
+#app>.grade-catalog .dashhead,#app>.lesson-sticky .page-context,#app>.dashhead:has(>h1)>h1{
+ border:0;background:transparent;box-shadow:none;padding:0;border-radius:0;
+}
+#app>.grade-catalog .dashhead,#app>.lesson-sticky .page-context{margin:0 0 10px;position:static}
+#app>.dashhead:has(>h1)>h1,#app>.grade-catalog h1{margin:0;line-height:1.15;font-size:30px;min-width:0;overflow-wrap:anywhere}
+#app>.page-context,#app>.lesson-sticky .page-context{font-size:26px;line-height:1.2;font-weight:600}
+#app>.lesson-sticky .page-context{display:flex;align-items:center;gap:10px}
+#app>.lesson-sticky #lesson-back{margin:0}
+#app>.grade-catalog .catalog-tools{margin:10px 0 0}
+#app>.grade-catalog .grade-strip-scroll{margin:0}
+#app>.practice-header{display:flex;align-items:center;gap:10px}
+#app>.practice-header .practice-title{min-width:0}
+#app>.grade-catalog .iconbtn,#app>.lesson-sticky .iconbtn,#app>.practice-header .iconbtn,#app>.page-context .iconbtn,#app>.dashhead:has(>h1) .iconbtn{flex:none;min-width:44px;min-height:44px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1028,7 +1050,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.16';
+const APP_VERSION = '1.17';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
