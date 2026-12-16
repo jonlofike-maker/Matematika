@@ -694,7 +694,7 @@ L[38].th+='<p>Периметр — длина всей границы фигур
 const g2order=[0,26,g2ten,27,1,2,g2cross,28,29,30,3,g2multi,4,g2divide,36,35,g2fraction,31,32,g2capacity,33,34,g2patterns,g2data,37,38,g2sym];
 const g2rest=ORD.filter(i=>L[i].gr!==2);const g2insert=g2rest.findIndex(i=>L[i].gr>2);g2rest.splice(g2insert<0?g2rest.length:g2insert,0,...g2order);ORD.splice(0,ORD.length,...g2rest);
 const g2groups=(a,b)=>'<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">'+Array.from({length:b},()=>'<div style="border:1px solid #648BA6;border-radius:7px;padding:6px">'+g1dots(a)+'</div>').join('')+'</div>';
-g1viz(0,'Измени двузначное число',n=>'<p style="font-size:24px">'+n+' = '+Math.floor(n/10)*10+' + '+n%10+'</p><div style="display:flex;gap:4px;flex-wrap:wrap">'+Array.from({length:Math.floor(n/10)},()=>'<span style="padding:6px;background:#648BA6;color:white;border-radius:4px">10</span>').join('')+'</div>'+g1dots(n%10,'#D5AA56'),10,99,34);
+g1viz(0,'Измени двузначное число',n=>'<p style="font-size:24px">'+n+' = '+Math.floor(n/10)*10+' + '+n%10+'</p><div style="display:flex;gap:4px;flex-wrap:wrap">'+Array.from({length:Math.floor(n/10)},()=>'<span style="padding:6px;background:#648BA6;color:white;border-radius:4px">10</span>').join('')+'</div>'+ '<div style="min-height:24px;display:flex;align-items:center;margin-top:3px">'+g1dots(n%10,'#D5AA56')+'</div>',10,20,14);
 g1viz(26,'Сколько десятков и единиц?',n=>'<p style="font-size:26px">'+n+'</p><p>Десятки: '+Math.floor(n/10)+'</p><p>Единицы: '+n%10+'</p>',10,99,47);
 g1viz(g2ten,'Добавляй десятки',n=>'<p style="font-size:24px">30 + '+n*10+' = '+(30+n*10)+'</p>',0,7,4);
 g1viz(g2cross,'Дополни 38 до 40',n=>'<p>38 + '+n+' = '+(38+n)+'</p><p>'+(n>=2?'38 + 2 = 40; затем + '+(n-2):'До 40 осталось '+(2-n))+'</p>',0,9,7);
@@ -891,7 +891,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v36';
+const APP_VERSION = 'v37';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
