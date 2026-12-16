@@ -791,12 +791,47 @@ function theory(i,back){
  if($e('sk'))$e('sk').onclick=()=>theory(nx(i));
  if($e('pk'))$e('pk').onclick=()=>theory(prev);
 }
+
+/* Free practice: independent operation, difficulty and session length. */
+const FREE_IDS=[1,2,3,4,13,15,28,41,g1plus,g1minus,g1plus20,g1minus20,g2multi,g2divide,g2cross];
+const freePrefs={op:'mixed',difficulty:1,count:10};
+function freeOperations(i){if([1,g1plus,g1plus20].includes(i))return ['add'];if([2,g1minus,g1minus20].includes(i))return ['sub'];if([3,g2multi].includes(i))return ['mul'];if([4,g2divide].includes(i))return ['div'];return ['mixed','add','sub'];}
+const freeOpNames={mixed:'Смешанные',add:'Сложение',sub:'Вычитание',mul:'Умножение',div:'Деление'};
+function freeConfig(i){nav(1);tab='ex';mark();const ops=freeOperations(i);let op=ops.includes(freePrefs.op)?freePrefs.op:ops[0];const column=i===28||i===41;const descriptions=column?(i===41?['Трёхзначные, без перехода','Трёхзначные, с переходом','Трёхзначные, несколько переходов']:['Двузначные, без перехода','Двузначные, с переходом','Трёхзначные, с переходом']):['Простые примеры','Средняя сложность','Более сложные примеры'];
+$.innerHTML='<h2>Свободная тренировка</h2><p class="sub">'+L[i].t+' · '+L[i].gr+' класс</p><div class="card"><label for="free-op"><b>Действие</b></label><select id="free-op" style="display:block;width:100%;padding:12px;margin:8px 0 18px;border:1px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:inherit">'+ops.map(o=>'<option value="'+o+'" '+(o===op?'selected':'')+'>'+freeOpNames[o]+'</option>').join('')+'</select><b>Сложность</b><div class="opts">'+descriptions.map((d,j)=>'<button class="opt'+(freePrefs.difficulty===j?' sel':'')+'" data-free-d="'+j+'" style="text-align:left">'+['Лёгкая','Средняя','Сложная'][j]+'<small style="display:block;font-size:12px;font-weight:400">'+d+'</small></button>').join('')+'</div><label for="free-count"><b>Количество заданий</b></label><select id="free-count" style="display:block;width:100%;padding:12px;margin:8px 0;border:1px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:inherit">'+[5,10,20].map(n=>'<option value="'+n+'" '+(n===freePrefs.count?'selected':'')+'>'+n+'</option>').join('')+'</select><p class="sub">Все сложности доступны. Тренировка учитывает ошибки и дневную цель, но не заменяет прохождение уровней.</p><button class="btn" id="free-start">Начать тренировку</button></div><button class="btn alt" id="b">К разделу</button>';
+let difficulty=freePrefs.difficulty;const opts=[...$.querySelectorAll('[data-free-d]')];opts.forEach(b=>b.onclick=()=>{difficulty=+b.dataset.freeD;opts.forEach(x=>x.classList.toggle('sel',x===b))});$e('free-start').onclick=()=>{freePrefs.op=$e('free-op').value;freePrefs.difficulty=difficulty;freePrefs.count=+$e('free-count').value;startFree(i,{...freePrefs});};$e('b').onclick=()=>levels(i);
+}
+function freeColumn(i,op,d){
+ const digits=i===41||d===2?3:2;
+ const lo=10**(digits-1),hi=10**digits-1;
+ let a,b;
+ function transitions(x,y,sub){let carry=0,n=0;for(let p=0;p<digits;p++){const m=10**p,u=Math.floor(x/m)%10,v=Math.floor(y/m)%10;carry=sub?Number(u-v-carry<0):Number(u+v+carry>=10);n+=carry;}return n;}
+ const sub=op==='sub',minTransitions=d===0?0:i===41&&d===2?2:1;
+ for(let k=0;k<2500;k++){a=rnd(lo,hi);b=rnd(lo,hi);if(sub&&a<b){const t=a;a=b;b=t;}if(!sub&&a+b>hi)continue;const n=transitions(a,b,sub);if(d===0?n===0:n>=minTransitions)return ['Вычисли в столбик.'+vert(a,sub?'−':'+',b),sub?a-b:a+b,(sub?colSub(a,b):colAdd(a,b))+' Ответ: '+(sub?a-b:a+b)+'.'];}
+ // Construct valid fallback examples matching the requested constraint.
+ const examples=digits===2?(d===0?(sub?[[86,23],[97,34],[75,12]]:[[23,14],[31,26],[42,15]]):(sub?[[72,38],[81,47],[63,29]]:[[38,47],[26,58],[49,23]])):(d===0?(sub?[[867,234],[975,321],[754,123]]:[[234,125],[312,246],[421,135]]):(sub?[[702,368],[811,457],[603,279]]:[[387,247],[268,358],[499,234]]));
+ [a,b]=pick(examples);return ['Вычисли в столбик.'+vert(a,sub?'−':'+',b),sub?a-b:a+b,(sub?colSub(a,b):colAdd(a,b))+' Ответ: '+(sub?a-b:a+b)+'.'];
+}
+function freeTask(i,c){
+ const op=c.op==='mixed'?pick(['add','sub']):c.op,d=c.difficulty;
+ if(i===28||i===41)return freeColumn(i,op,d);
+ if(op==='mul'||op==='div'){const a=d===0?pick([2,5,10]):rnd(2,9),b=rnd(1,d===2?10:9);if(op==='mul')return [a+' × '+b+' = ?',a*b,'Складываем '+b+' групп по '+a+': '+a*b+'.'];return [a*b+' ÷ '+a+' = ?',b,a+' × '+b+' = '+a*b+'.'];}
+ const cap=[13,g1plus,g1minus].includes(i)?10:[15,g1plus20,g1minus20].includes(i)?20:100;
+ const max=d===0?Math.min(cap,cap===100?30:5):d===1?Math.min(cap,cap===100?60:10):cap;
+ if(i===g2cross){const a=rnd(1,8)*10+rnd(5,9);if(op==='add')return g1add(a,rnd(10-a%10,9));return g1sub(a,rnd(a%10+1,9));}
+ if(op==='add'){const a=rnd(1,max-1),b=rnd(1,max-a);return g1add(a,b);}
+ const a=rnd(2,max),b=rnd(1,a);return g1sub(a,b);
+}
+function startFree(i,c){const qs=[],seen=new Set();for(let k=0;k<500&&qs.length<c.count;k++){const q=freeTask(i,c);if(!seen.has(q[0])){seen.add(q[0]);qs.push(q);}}if(!qs.length)return freeConfig(i);ask(i,qs,0,0,c);}
+function finishFree(i,ok,total,c){nav(0);SFX.play(ok===total?'finish':'tap');$.innerHTML='<h2>Результат тренировки</h2><div class="card"><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(ok===total?'Все ответы верны!':'Ошибки сохранены для повторения.')+'</p><p class="sub">'+freeOpNames[c.op]+' · '+['Лёгкая','Средняя','Сложная'][c.difficulty]+' сложность</p></div><button class="btn" id="free-again">Ещё раз</button><button class="btn alt" id="free-edit">Изменить параметры</button><button class="btn alt" id="b">На главную</button>';$e('free-again').onclick=()=>startFree(i,c);$e('free-edit').onclick=()=>freeConfig(i);$e('b').onclick=()=>{tab='ex';home()};}
+
 function levels(i){
  nav(1);tab='ex';mark();
- $.innerHTML='<h2>'+L[i].t+'</h2><p class="sub">'+L[i].gr+' класс. Следующий уровень откроется, когда наберёшь 4 из 5.</p>'+LV.map((n,j)=>'<button class="node lv" data-j="'+j+'"'+(lopen(i,j)?'':' disabled')+'><span class="ic">'+(lopen(i,j)?['🌱','🌿','🌳'][j]:'🔒')+'</span><span><b>'+n+'</b><small>'+(lopen(i,j)?(pg(i)[j]>=2?'Пройден '+'★'.repeat(pg(i)[j]):'Ещё не пройден'):'Сначала пройди предыдущий')+'</small></span></button>').join('')+'<button class="btn alt" id="bk">📖 Открыть в учебнике</button><button class="btn alt" id="b">На главную</button>';
+ $.innerHTML='<h2>'+L[i].t+'</h2><p class="sub">'+L[i].gr+' класс. Следующий уровень откроется, когда наберёшь 4 из 5.</p>'+LV.map((n,j)=>'<button class="node lv" data-j="'+j+'"'+(lopen(i,j)?'':' disabled')+'><span class="ic">'+(lopen(i,j)?['🌱','🌿','🌳'][j]:'🔒')+'</span><span><b>'+n+'</b><small>'+(lopen(i,j)?(pg(i)[j]>=2?'Пройден '+'★'.repeat(pg(i)[j]):'Ещё не пройден'):'Сначала пройди предыдущий')+'</small></span></button>').join('')+(FREE_IDS.includes(i)?'<button class="btn alt" id="free-open">Свободная тренировка</button>':'')+'<button class="btn alt" id="bk">📖 Открыть в учебнике</button><button class="btn alt" id="b">На главную</button>';
  $e('b').onclick=home;
  $.querySelectorAll('.lv').forEach(x=>x.onclick=()=>practice(i,+x.dataset.j));
  $e('bk').onclick=()=>theory(i,()=>levels(i));
+ if($e('free-open'))$e('free-open').onclick=()=>freeConfig(i);
 }
 new MutationObserver(()=>{const b=document.getElementById('b');if(b&&!$.querySelector('.back')){const t=document.createElement('button');t.className='back';t.textContent=b.textContent;t.onclick=()=>b.click();$.insertBefore(t,$.firstChild)}}).observe($,{childList:true});
 document.querySelectorAll('#tabs button').forEach(x=>x.onclick=()=>{tab=x.dataset.t;if(OG[tab])OG[tab].clear();home()});
@@ -806,7 +841,7 @@ function practice(i,d=0){cd=d;
  if(!qs.length){levels(i);return;}
  ask(i,qs,0,0);
 }
-function ask(i,qs,n,ok){nav(0);
+function ask(i,qs,n,ok,free=null){nav(0);
  const q=qs[n],mc=q[3];let sel=null,done=false;
  $.innerHTML='<div class="bar"><i style="width:'+(n/qs.length*100)+'%"></i></div><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<div id="fb"></div><button class="btn" id="go">Проверить</button></div><button class="btn alt" id="b">На главную</button>';
  $e('b').onclick=home;
@@ -822,7 +857,7 @@ function ask(i,qs,n,ok){nav(0);
    $e('fb').innerHTML=good?'<div class="fb ok">Верно! 🎉<small>'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
    if(tick())$e('fb').innerHTML+='<div class="fb ok">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>';
    $e('go').textContent=n<qs.length-1?'Дальше':'Результат';$e('go').focus();
-  }else{n<qs.length-1?ask(i,qs,n+1,ok):finish(i,ok,qs.length)}
+  }else{n<qs.length-1?ask(i,qs,n+1,ok,free):free?finishFree(i,ok,qs.length,free):finish(i,ok,qs.length)}
  };
  if(field){field.onkeydown=e=>{if(e.key==='Enter')$e('go').onclick()};field.focus()}
 }
@@ -845,7 +880,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v31';
+const APP_VERSION = 'v32';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
