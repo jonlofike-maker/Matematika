@@ -123,8 +123,8 @@ body[data-area="book"]{--area-accent:#A5CBE3;--area-tint:#648BA6}
 body[data-area="ex"]{--area-accent:#B4D9B8;--area-tint:#60A578}
 body[data-area="pr"]{--area-accent:#D4C3E9;--area-tint:#9C82C1}
 body[data-area="settings"]{--area-accent:#C9D3DF;--area-tint:#94A3B8}
-body{background-color:color-mix(in srgb,var(--paper) 94%,var(--area-tint) 6%)}
-.catalog-head{background:color-mix(in srgb,var(--paper) 94%,var(--area-tint) 6%)}
+body{background-color:var(--area-paper)}
+.catalog-head{background:var(--area-paper)}
 #tabs button[data-t="book"].on span{background:#A5CBE3}
 #tabs button[data-t="pr"].on span{background:#D4C3E9}
 #tabs button[data-t="main"].on span{background:#FFB627}
@@ -137,6 +137,10 @@ body[data-area="book"] .btn:not(.alt),body[data-area="ex"] .btn:not(.alt),body[d
 body[data-area="book"] .stagebar button.on{border-color:#648BA6;background:color-mix(in srgb,var(--card) 83%,#648BA6 17%)}
 body[data-area="ex"] .bar i{background:#60A578}
 body[data-area="pr"] .bar i{background:#9C82C1}
+
+body{--area-paper:color-mix(in srgb,#fff 68%,var(--area-accent) 32%);--area-grid:color-mix(in srgb,var(--area-paper) 76%,var(--area-tint) 24%);background-image:linear-gradient(var(--area-grid) 1px,transparent 1px),linear-gradient(90deg,var(--area-grid) 1px,transparent 1px)}
+:root[data-theme="dark"] body{--area-paper:color-mix(in srgb,var(--paper) 78%,var(--area-tint) 22%);--area-grid:color-mix(in srgb,var(--area-paper) 85%,var(--area-tint) 15%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body{--area-paper:color-mix(in srgb,var(--paper) 78%,var(--area-tint) 22%);--area-grid:color-mix(in srgb,var(--area-paper) 85%,var(--area-tint) 15%)}}
 </style>
 </head>
 <body>
@@ -925,7 +929,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = 'v45';
+const APP_VERSION = 'v46';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
