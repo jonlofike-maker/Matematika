@@ -1907,13 +1907,13 @@ function finish(i,ok,total=5,wrong=[]){pausedPractice=null;nav(0);document.body.
  if($b('r'))$b('r').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');
  mountPageBack('result-back','Выбор уровня',exitResult);$b('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');$b('a').onclick=()=>practice(i,level);$b('h').onclick=()=>{tab='main';home()};
 }
-loadLearner();loadResumeMap();const savedAtStartup=savedProfiles();const pickAtStartup=!directProfileOpen&&(savedAtStartup.length>1||(!learner&&savedAtStartup.length>0));if(pickAtStartup)profileChooser(false);else home();
+loadLearner();loadResumeMap();const savedAtStartup=savedProfiles();const pickAtStartup=!directProfileOpen&&(savedAtStartup.length>1||(!learner&&savedAtStartup.length>0));if(pickAtStartup)profileChooser(false);else{if(directProfileOpen&&learner)tab='profile';home();}
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
-if(!pickAtStartup)showStartupResume();
+if(!pickAtStartup&&!directProfileOpen)showStartupResume();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.86';
+const APP_VERSION = '1.87';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
