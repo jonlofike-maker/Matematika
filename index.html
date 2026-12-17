@@ -576,6 +576,17 @@ body[data-area="diagnostic"] .practice-card{padding:18px 11px;gap:13px}
 .lesson-section-target{scroll-margin-top:120px}
 @media(max-width:360px){#tabs button{font-size:10px}#tabs button span{padding-inline:8px}.practice-level-switches .back{font-size:12px}.dashitem{padding:11px}.dashitem small{font-size:12px}}
 
+
+/* Weak-topic recommendations are individual, fully clickable cards. */
+.weak-topics .weak-topic{display:grid;gap:6px;width:100%;min-height:44px;text-align:left;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--card) 94%,var(--area-accent) 6%);border:1px solid color-mix(in srgb,var(--line) 60%,var(--area-tint) 40%);border-radius:12px;padding:11px 12px;margin:9px 0 0;cursor:pointer;box-sizing:border-box}
+.weak-topic-heading,.weak-topic-meta{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0}
+.weak-topic-heading b{min-width:0;overflow-wrap:anywhere;font-weight:600;line-height:1.25}
+.weak-topic-percent{color:var(--soft);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.weak-topic .bar.sm{display:block;margin:2px 0;height:7px}
+.weak-topic-meta small{font-size:13px;line-height:1.25;color:var(--soft)}
+.weak-topic-arrow{font-size:22px;line-height:1;color:var(--soft);flex:none}
+.weak-topic:active{transform:scale(.985)}
+
 </style>
 </head>
 <body>
@@ -1617,7 +1628,7 @@ function weeklyStatsHtml(){
  const w=weeklyLearning(),max=Math.max(1,...w.days.map(d=>d.total)),labels=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
  const bars=w.days.map(d=>{const n=new Date(d.key+'T12:00:00').getDay();return '<div class="week-col"><b>'+d.total+'</b><div class="week-track"><div class="week-bar" style="height:'+d.total/max*100+'%"><i style="height:'+(d.total?100*d.correct/d.total:0)+'%"></i></div></div><small>'+labels[n]+'</small></div>';}).join('');
  const weak=Object.entries(learning.topics).filter(([i,v])=>v.total>=3&&v.correct<v.total).sort((a,b)=>a[1].correct/a[1].total-b[1].correct/b[1].total||b[1].total-a[1].total).slice(0,3);
- return '<div class="card weekly-stats"><h2>За последние 7 дней</h2><div class="week-summary"><div><small>Решено задач</small><b>'+w.total+'</b></div><div><small>Правильных ответов</small><b>'+(w.total?Math.round(100*w.correct/w.total)+'%':'—')+'</b></div></div><div class="week-bars" aria-label="Задачи за последние семь дней">'+bars+'</div><p class="sub week-note">Зелёный — самостоятельные верные ответы.</p>'+(!w.total?'<p class="sub">Статистика появится после новых тренировок.</p>':'')+'</div>'+(weak.length?'<div class="card"><h2>Что стоит повторить</h2>'+weak.map(([i,v])=>'<div class="pr"><div><b>'+L[i].t+'</b><span>'+Math.round(100*v.correct/v.total)+'%</span></div><div class="bar sm"><i style="width:'+100*v.correct/v.total+'%"></i></div><small class="sub">'+v.correct+' из '+v.total+' самостоятельно</small></div>').join('')+'</div>':'');
+ return '<div class="card weekly-stats"><h2>За последние 7 дней</h2><div class="week-summary"><div><small>Решено задач</small><b>'+w.total+'</b></div><div><small>Правильных ответов</small><b>'+(w.total?Math.round(100*w.correct/w.total)+'%':'—')+'</b></div></div><div class="week-bars" aria-label="Задачи за последние семь дней">'+bars+'</div><p class="sub week-note">Зелёный — самостоятельные верные ответы.</p>'+(!w.total?'<p class="sub">Статистика появится после новых тренировок.</p>':'')+'</div>'+(weak.length?'<div class="card weak-topics"><h2>Что стоит повторить</h2>'+weak.map(([i,v])=>'<button type="button" class="weak-topic" data-repeat-topic="'+i+'"><span class="weak-topic-heading"><b>'+L[i].t+'</b><span class="weak-topic-percent">'+Math.round(100*v.correct/v.total)+'%</span></span><span class="bar sm"><i style="width:'+100*v.correct/v.total+'%"></i></span><span class="weak-topic-meta"><small>'+v.correct+' из '+v.total+' самостоятельно</small><span class="weak-topic-arrow" aria-hidden="true">›</span></span></button>').join('')+'</div>':'');
 }
 
 let bookmarks=new Set(readStudy('math-bookmarks').filter(i=>Number.isInteger(i)&&L[i]));
@@ -1740,7 +1751,9 @@ function progTab(){
  const done=L.reduce((s,_,i)=>s+pg(i).filter(v=>v>=2).length,0),tot=L.length*3;
  const rows=COURSE_GRADES.map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const p=ix.reduce((s,i)=>s+pg(i).filter(v=>v>=2).length,0),t=ix.length*3;return '<div class="pr"><div><b>'+g+' класс</b><span>'+p+' из '+t+' уровней</span></div><div class="bar sm"><i style="width:'+p/t*100+'%"></i></div></div>'}).join('');
  $.innerHTML='<h1>Прогресс</h1>'+streakHtml()+weeklyStatsHtml()+'<div class="card"><b>Входной тест</b><p class="sub" style="margin:6px 0 0">Подберёт темы для персонального обучения по твоим ответам. Не изменяет пройденные уровни.</p><button class="btn" id="tb">'+(assessment?'Пройти тест заново':'Пройти тест')+'</button>'+(assessment?'<button class="btn alt" id="test-results">Результат теста</button>':'')+'</div><h2>По классам</h2><div class="card">'+rows+'</div><p class="sub">Всего пройдено уровней: '+done+' из '+tot+'</p><button class="btn alt" id="rs">Сбросить прогресс</button>'+(typeof DONATE_URL==='string'&&DONATE_URL?'<div class="card don"><p>Приложение бесплатное и без рекламы. Если оно помогло, можешь поддержать автора.</p><a class="btn" href="'+DONATE_URL+'" target="_blank" rel="noopener">Поддержать автора</a></div>':'');
- mountPageBack('progress-back',progressParent==='main'?'Главная':'Мой профиль',progressBack);$e('tb').onclick=test;if($e('test-results'))$e('test-results').onclick=showAssessment;$e('rs').onclick=resetAsk;
+ mountPageBack('progress-back',progressParent==='main'?'Главная':'Мой профиль',progressBack);
+ $.querySelectorAll('[data-repeat-topic]').forEach(b=>{const i=Number(b.dataset.repeatTopic);if(!L[i])return;b.setAttribute('aria-label','Повторить тему: '+L[i].t);b.onclick=()=>{const parent=progressParent;levels(i,{label:'Прогресс',go:()=>openProgress(parent)});};});
+ $e('tb').onclick=test;if($e('test-results'))$e('test-results').onclick=showAssessment;$e('rs').onclick=resetAsk;
 }
 function appearanceSettings(){let mode='system';try{mode=profileStorage.getItem('math-appearance')||'system'}catch(e){}const paths={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dark:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7v7" stroke-width="1.5"/><path d="M12 7a3.5 3.5 0 0 1 0 7z" fill="currentColor"/><path d="M12 7a3.5 3.5 0 0 0 0 7"/>'};return '<div class="card"><b>Оформление</b><div class="appearance-grid" role="group" aria-label="Оформление">'+[['light','Светлый'],['dark','Тёмный'],['system','Как в системе']].map(([v,t])=>'<button type="button" class="appearance-choice'+(mode===v?' selected':'')+'" data-appearance="'+v+'" aria-label="'+t+'" title="'+t+'" aria-pressed="'+(mode===v)+'"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[v]+'</svg><span class="appearance-check" aria-hidden="true">'+(mode===v?'✓':'')+'</span></button>').join('')+'</div></div>';}
 function bindAppearance(){const buttons=[...$.querySelectorAll('[data-appearance]')];buttons.forEach(b=>b.onclick=()=>{const v=b.dataset.appearance;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{profileStorage.setItem('math-appearance',v)}catch(err){}buttons.forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));x.querySelector('.appearance-check').textContent=on?'✓':'';});});}
@@ -2026,7 +2039,7 @@ if(!pickAtStartup&&!directProfileOpen)showStartupResume();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.90';
+const APP_VERSION = '1.91';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
