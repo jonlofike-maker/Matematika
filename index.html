@@ -255,7 +255,7 @@ body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(-
 #app>.practice-header .practice-title{min-width:0}
 #app>.grade-catalog .iconbtn,#app>.lesson-sticky .iconbtn,#app>.practice-header .iconbtn,#app>.page-context .iconbtn,#app>.dashhead:has(>h1) .iconbtn{flex:none;min-width:44px;min-height:44px;box-sizing:border-box}
 
-.practice-card,.review-help-card{position:relative;padding-top:50px}
+.practice-card,.review-help-card{position:relative}
 .topic-help-button{position:absolute;top:9px;right:10px;display:grid;place-items:center;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid color-mix(in srgb,var(--area-tint,#648BA6) 55%,var(--line) 45%);border-radius:50%;background:var(--card);color:var(--ink);font:inherit;font-size:21px;font-weight:600;cursor:pointer;touch-action:manipulation}
 .topic-help-button:active{transform:scale(.96)}
 .topic-help-dialog{width:calc(100% - 32px);max-width:520px;max-height:80vh;max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;padding:18px;border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--card);box-shadow:0 10px 40px #00000030}
@@ -313,6 +313,33 @@ body[data-area="main"] #app .home-raised.settings-raised>button{min-width:44px;m
 #app .screen-back-arrow{display:grid;place-items:center;width:46px;height:46px;min-width:46px;min-height:46px;flex:none;padding:10px;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;cursor:pointer}
 #app .screen-back-arrow:active{transform:scale(.96)}
 body[data-area="book"] .lesson-sticky .unified-back-row{margin:0}
+
+/* Compact question row: equal side columns keep the condition truly centered. */
+.practice-card,.review-help-card{
+ display:grid;grid-template-columns:36px minmax(0,1fr) 36px;
+ align-items:center;justify-content:stretch;gap:12px 6px;
+ min-height:0;padding:14px 10px;
+}
+.practice-card>.q,.practice-card.numeric>.q,.review-help-card>.q{
+ grid-column:2;grid-row:1;min-width:0;margin:0;text-align:center;
+ line-height:1.35;overflow-wrap:break-word;text-wrap:balance;
+}
+.practice-card>.topic-help-button,.review-help-card>.topic-help-button{
+ position:static;grid-column:3;grid-row:1;justify-self:end;align-self:center;
+}
+.practice-card>.opts,.review-help-card>:not(.q):not(.topic-help-button){
+ grid-column:1/-1;min-width:0;margin-block:0;
+}
+.practice-card>.opts,.review-help-card>.opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.review-help-card>#review-feedback:empty{display:none}
+/* Diagrams, vertical arithmetic and fractions need the full width. */
+.practice-card:has(>.q :is(svg,img,pre,table,canvas,.math-frac))>.q,
+.review-help-card:has(>.q :is(svg,img,pre,table,canvas,.math-frac))>.q{
+ grid-column:1/-1;grid-row:2;text-wrap:wrap;
+}
+.practice-card:has(>.q :is(svg,img,pre,table,canvas,.math-frac)),
+.review-help-card:has(>.q :is(svg,img,pre,table,canvas,.math-frac)){row-gap:4px}
+
 </style>
 </head>
 <body>
@@ -1397,7 +1424,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.50';
+const APP_VERSION = '1.51';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
