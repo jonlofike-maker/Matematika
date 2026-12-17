@@ -609,6 +609,13 @@ body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 .draft-tools button[aria-pressed="true"]{background:var(--area-accent);color:#1B2B4B;border-color:var(--area-tint)}
 .draft-tools button:disabled{opacity:.45}
 .draft-canvas{display:block;margin:0 auto;width:100%;height:auto;max-width:400px;aspect-ratio:600/680;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line);border-radius:9px;color:var(--ink);background-color:var(--card);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:20px 20px;cursor:crosshair}
+.draft-viewport{display:block;margin:0 auto;width:100%;max-width:400px;overflow:auto;overscroll-behavior:contain;touch-action:none;border:1px solid var(--line);border-radius:9px;scrollbar-width:none;box-sizing:border-box}
+.draft-viewport::-webkit-scrollbar{display:none}
+.draft-viewport .draft-canvas{margin:0;max-width:none;border:0;border-radius:0;flex:none}
+.draft-zoom-tools{grid-template-columns:minmax(36px,1fr) minmax(54px,1.2fr) minmax(36px,1fr) minmax(96px,2fr)}
+.draft-zoom-tools button:first-child,.draft-zoom-tools button:nth-child(3){font-size:21px;line-height:1}
+.draft-zoom-tools button:nth-child(2){font-variant-numeric:tabular-nums}
+
 .draft-dialog .draft-return{margin-top:9px}
 
 </style>
@@ -2052,20 +2059,30 @@ function bindDraft(card,question,inline=false){
  const trigger=document.createElement('button');trigger.type='button';trigger.className=inline?'draft-trigger draft-inline':'draft-trigger';trigger.setAttribute('aria-label','Черновик');trigger.setAttribute('aria-haspopup','dialog');trigger.title='Черновик';
  trigger.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16v4zm10-14 4 4M12 20h8"/></svg>'+(inline?'<span>Черновик</span>':'');
  if(inline)card.insertBefore(trigger,card.children[1]||null);else{card.classList.add('has-draft');card.prepend(trigger);}
- const strokes=[];let tool='pen';
+ const strokes=[];let tool='pen',zoom=1,savedX=0,savedY=0;
+ const W=600,H=680,MAX=4;
  trigger.onclick=()=>{
   const d=studyDialog('Черновик',trigger,'draft-dialog');
   const condition=document.createElement('div');condition.className='draft-condition';condition.innerHTML=String(question);d.append(condition);
   const toolbar=document.createElement('div');toolbar.className='draft-tools';
-  const make=(name,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;toolbar.append(b);return b;};
-  const pen=make('Ручка',()=>choose('pen')),erase=make('Ластик',()=>choose('erase')),undo=make('Отменить',()=>{strokes.pop();redraw();}),clear=make('Очистить',()=>{strokes.length=0;redraw();});
-  const canvas=document.createElement('canvas');canvas.width=600;canvas.height=680;canvas.className='draft-canvas';canvas.setAttribute('aria-label','Лист в клетку для черновика');d.append(toolbar,canvas);
+  const zoomBar=document.createElement('div');zoomBar.className='draft-tools draft-zoom-tools';
+  const make=(row,name,fn,label=name)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-label',label);b.onclick=fn;row.append(b);return b;};
+  const pen=make(toolbar,'Ручка',()=>choose('pen')),erase=make(toolbar,'Ластик',()=>choose('erase')),undo=make(toolbar,'Отменить',()=>{strokes.pop();redraw();}),clear=make(toolbar,'Очистить',()=>{strokes.length=0;redraw();});
+  const minus=make(zoomBar,'−',()=>setZoom(Math.round((zoom-.25)*4)/4),'Уменьшить масштаб');
+  const percent=make(zoomBar,'100%',()=>setZoom(1),'Сбросить масштаб');
+  const plus=make(zoomBar,'+',()=>setZoom(Math.round((zoom+.25)*4)/4),'Увеличить масштаб');
+  const pan=make(zoomBar,'Перемещать',()=>choose(tool==='pan'?'pen':'pan'),'Перемещать лист');
+  const viewport=document.createElement('div');viewport.className='draft-viewport';
+  const canvas=document.createElement('canvas');canvas.width=W*3;canvas.height=H*3;canvas.className='draft-canvas';canvas.setAttribute('aria-label','Лист в клетку для черновика');viewport.append(canvas);d.append(toolbar,zoomBar,viewport);
   const footer=document.createElement('button');footer.type='button';footer.className='btn draft-return';footer.textContent='К заданию';footer.onclick=()=>d.close();d.append(footer);
-  const ctx=canvas.getContext('2d');if(!ctx){const p=document.createElement('p');p.textContent='Рисование недоступно в этом браузере.';canvas.replaceWith(p);showStudyDialog(d);return;}
-  let active=null,pointer=null;
-  function choose(t){tool=t;pen.setAttribute('aria-pressed',String(t==='pen'));erase.setAttribute('aria-pressed',String(t==='erase'));}
+  const ctx=canvas.getContext('2d');if(!ctx){const p=document.createElement('p');p.textContent='Рисование недоступно в этом браузере.';viewport.replaceWith(p);for(const b of [...toolbar.children,...zoomBar.children])b.disabled=true;showStudyDialog(d);return;}
+  ctx.setTransform(3,0,0,3,0,0);
+  let active=null,drag=null,pinch=null,blocked=false,base=0;
+  const contacts=new Map();
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  function choose(t){tool=t;pen.setAttribute('aria-pressed',String(t==='pen'));erase.setAttribute('aria-pressed',String(t==='erase'));pan.setAttribute('aria-pressed',String(t==='pan'));canvas.style.cursor=t==='pan'?'grab':'crosshair';}
   function redraw(){
-   ctx.clearRect(0,0,canvas.width,canvas.height);
+   ctx.clearRect(0,0,W,H);
    const ink=getComputedStyle(canvas).color;
    for(const s of strokes){
     ctx.globalCompositeOperation=s.tool==='erase'?'destination-out':'source-over';ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=s.tool==='erase'?30:4;ctx.lineJoin='round';ctx.lineCap='round';
@@ -2073,21 +2090,58 @@ function bindDraft(card,question,inline=false){
     if(s.points.length>1){ctx.beginPath();ctx.moveTo(p.x,p.y);for(const n of s.points.slice(1))ctx.lineTo(n.x,n.y);ctx.stroke();}
    }ctx.globalCompositeOperation='source-over';undo.disabled=clear.disabled=strokes.length===0;
   }
-  function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
-  function start(e,id){if(active)return;pointer=id;active={tool,points:[point(e)]};strokes.push(active);redraw();}
-  function move(e,id){if(!active||pointer!==id)return;active.points.push(point(e));redraw();}
-  function end(id){if(pointer!==id)return;active=null;pointer=null;}
-  if(window.PointerEvent){
-   canvas.addEventListener('pointerdown',e=>{if(e.button!==0||active)return;e.preventDefault();start(e,e.pointerId);try{canvas.setPointerCapture(e.pointerId);}catch(err){}});
-   canvas.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;e.preventDefault();move(e,e.pointerId);});
-   for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>end(e.pointerId));
-  }else{
-   canvas.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];if(t)start(t,t.identifier);},{passive:false});
-   canvas.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)move(t,t.identifier);},{passive:false});
-   for(const event of ['touchend','touchcancel'])canvas.addEventListener(event,e=>{for(const t of e.changedTouches)end(t.identifier);});
-   canvas.addEventListener('mousedown',e=>{e.preventDefault();start(e,'mouse');});canvas.addEventListener('mousemove',e=>move(e,'mouse'));canvas.addEventListener('mouseup',()=>end('mouse'));canvas.addEventListener('mouseleave',()=>end('mouse'));
+  function remember(){savedX=viewport.scrollLeft;savedY=viewport.scrollTop;}
+  function scrollTo(x,y){viewport.scrollLeft=x;viewport.scrollTop=y;remember();}
+  function local(p){const r=viewport.getBoundingClientRect();return {x:p.x-r.left-viewport.clientLeft,y:p.y-r.top-viewport.clientTop};}
+  function layout(){if(!base)return;const width=base*zoom;canvas.style.width=width+'px';canvas.style.height=(width*H/W)+'px';canvas.style.backgroundSize=(20*zoom)+'px '+(20*zoom)+'px';viewport.style.height=(base*H/W+2)+'px';percent.textContent=Math.round(zoom*100)+'%';minus.disabled=zoom<=1;plus.disabled=zoom>=MAX;}
+  function setZoom(value,at={x:viewport.clientWidth/2,y:viewport.clientHeight/2},anchor=null){
+   if(!base)return;
+   const z=clamp(value,1,MAX);
+   const p=anchor||{x:(viewport.scrollLeft+at.x)/zoom,y:(viewport.scrollTop+at.y)/zoom};
+   zoom=z;layout();scrollTo(p.x*z-at.x,p.y*z-at.y);
   }
-  choose(tool);showStudyDialog(d);redraw();
+  function resize(){const width=viewport.clientWidth;if(!width||width===base)return;const previous=base;const x=savedX,y=savedY;base=width;layout();scrollTo(previous?x*width/previous:x,previous?y*width/previous:y);}
+  function point(p){const r=canvas.getBoundingClientRect();return {x:clamp((p.x-r.left)*W/r.width,0,W),y:clamp((p.y-r.top)*H/r.height,0,H)};}
+  function cancelStroke(){if(active){const i=strokes.indexOf(active);if(i>=0)strokes.splice(i,1);active=null;redraw();}}
+  function pair(){const a=[...contacts.values()];if(a.length<2)return null;return {mid:local({x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}),distance:Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y))};}
+  function startPinch(){cancelStroke();drag=null;blocked=true;const p=pair();if(p)pinch={zoom,distance:p.distance,anchor:{x:(viewport.scrollLeft+p.mid.x)/zoom,y:(viewport.scrollTop+p.mid.y)/zoom}};}
+  function start(p,id){
+   if(contacts.has(id))return;contacts.set(id,p);
+   if(contacts.size>=2){startPinch();return;}if(blocked)return;
+   if(tool==='pan'){drag=p;canvas.style.cursor='grabbing';return;}
+   active={tool,points:[point(p)]};strokes.push(active);redraw();
+  }
+  function move(p,id){
+   if(!contacts.has(id))return;contacts.set(id,p);
+   if(pinch&&contacts.size>=2){const q=pair();setZoom(pinch.zoom*q.distance/pinch.distance,q.mid,pinch.anchor);return;}
+   if(blocked)return;
+   if(drag){scrollTo(viewport.scrollLeft+drag.x-p.x,viewport.scrollTop+drag.y-p.y);drag=p;}
+   else if(active){active.points.push(point(p));redraw();}
+  }
+  function end(id,cancel=false){
+   if(!contacts.has(id))return;contacts.delete(id);
+   if(contacts.size>=2){startPinch();return;}
+   if(blocked){pinch=null;if(!contacts.size)blocked=false;}
+   else {if(cancel)cancelStroke();active=null;drag=null;}
+   if(tool==='pan')canvas.style.cursor='grab';
+  }
+  const pos=e=>({x:e.clientX,y:e.clientY});
+  if(window.PointerEvent){
+   canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();start(pos(e),e.pointerId);try{canvas.setPointerCapture(e.pointerId);}catch(err){}});
+   canvas.addEventListener('pointermove',e=>{if(!contacts.has(e.pointerId))return;e.preventDefault();move(pos(e),e.pointerId);});
+   canvas.addEventListener('pointerup',e=>end(e.pointerId));
+   for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>end(e.pointerId,true));
+  }else{
+   canvas.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)start(pos(t),t.identifier);},{passive:false});
+   canvas.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)move(pos(t),t.identifier);},{passive:false});
+   for(const event of ['touchend','touchcancel'])canvas.addEventListener(event,e=>{for(const t of e.changedTouches)end(t.identifier,event==='touchcancel');});
+   canvas.addEventListener('mousedown',e=>{if(e.button!==0)return;e.preventDefault();start(pos(e),'mouse');});canvas.addEventListener('mousemove',e=>move(pos(e),'mouse'));canvas.addEventListener('mouseup',()=>end('mouse'));canvas.addEventListener('mouseleave',()=>end('mouse'));
+  }
+  for(const event of ['gesturestart','gesturechange','gestureend'])viewport.addEventListener(event,e=>e.preventDefault(),{passive:false});
+  viewport.addEventListener('scroll',remember,{passive:true});
+  choose(tool);showStudyDialog(d);resize();redraw();
+  window.addEventListener('resize',resize);
+  d.addEventListener('close',()=>window.removeEventListener('resize',resize),{once:true});
  };
 }
 
@@ -2167,7 +2221,7 @@ if(!pickAtStartup&&!directProfileOpen)showStartupResume();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.92';
+const APP_VERSION = '1.93';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
