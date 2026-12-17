@@ -326,7 +326,7 @@ body[data-area="book"] .lesson-sticky .unified-back-row{margin:0}
  line-height:1.35;overflow-wrap:break-word;text-wrap:balance;
 }
 .practice-card>.topic-help-button,.review-help-card>.topic-help-button{
- position:static;grid-column:3;grid-row:1;justify-self:end;align-self:center;
+ position:absolute;top:9px;right:10px;grid-column:auto;grid-row:auto;justify-self:end;align-self:start;
 }
 .practice-card>.opts,.review-help-card>:not(.q):not(.topic-help-button){
  grid-column:1/-1;min-width:0;margin-block:0;
@@ -339,7 +339,7 @@ body[data-area="book"] .lesson-sticky .unified-back-row{margin:0}
  grid-column:1/-1;grid-row:2;text-wrap:wrap;
 }
 .practice-card:has(>.q :is(svg,img,pre,table,canvas,.math-frac)),
-.review-help-card:has(>.q :is(svg,img,pre,table,canvas,.math-frac)){row-gap:4px}
+.review-help-card:has(>.q :is(svg,img,pre,table,canvas,.math-frac)){row-gap:4px;grid-template-rows:22px auto}
 
 </style>
 </head>
@@ -1463,7 +1463,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.55';
+const APP_VERSION = '1.56';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
