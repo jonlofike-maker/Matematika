@@ -264,6 +264,13 @@ body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(-
 .topic-help-button:active{transform:scale(.96)}
 .topic-help-dialog{width:calc(100% - 32px);max-width:520px;max-height:80vh;max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;padding:18px;border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--card);box-shadow:0 10px 40px #00000030}
 .topic-help-dialog::backdrop{background:#111b3090}
+.startup-resume-dialog{margin:auto;padding:22px}
+.startup-resume-dialog h2{font-size:23px;line-height:1.2;margin:0 0 16px;text-align:center}
+.startup-resume-topic{background:color-mix(in srgb,var(--card) 82%,var(--line) 18%);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 18px;display:grid;gap:7px;text-align:center;overflow-wrap:anywhere}
+.startup-resume-topic small{color:var(--soft);font-size:14px}
+.startup-resume-topic b{font-size:20px;line-height:1.3}
+.startup-resume-dialog .btn{width:100%;margin:0 0 10px;min-height:48px}
+.startup-resume-dialog .btn.alt{margin-bottom:0;background:var(--card);color:var(--ink)}
 .topic-help-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:14px}
 .topic-help-head>div{flex:1;min-width:0}.topic-help-head small{color:var(--soft);font-size:13px}.topic-help-head h2{margin:4px 0 0;font-size:23px;overflow-wrap:anywhere}.topic-help-close{flex:none;width:44px;height:44px;font-size:26px;line-height:1}
 .topic-help-content{font-size:17px;line-height:1.55;overflow-wrap:anywhere}.topic-help-dialog .topic-help-return{width:100%;margin:14px 0 0;min-height:48px}.topic-help-dialog .topic-help-solution-toggle{width:100%;min-height:48px;margin:0 0 16px;border:1px solid var(--learning-edge,var(--line));background:var(--card);color:var(--ink);font-size:17px}.topic-help-content[hidden]{display:none}
@@ -1454,12 +1461,15 @@ function cleanResumeMap(raw){
   if(r.kind==='theory')out[g]={i:r.i,kind:'theory'};
   else if(r.kind==='practice'&&Number.isInteger(r.level)&&r.level>=0&&r.level<=2)out[g]={i:r.i,kind:'practice',level:r.level};
   else if(r.kind==='free'&&FREE_IDS.includes(r.i)&&r.config&&freeOperations(r.i).includes(r.config.op)&&[0,1,2].includes(r.config.difficulty)&&[5,10,20].includes(r.config.count))out[g]={i:r.i,kind:'free',config:{op:r.config.op,difficulty:r.config.difficulty,count:r.config.count}};
- }return out;
+ }
+ if(Number.isInteger(raw.recent)&&L[raw.recent]&&out[L[raw.recent].gr]?.i===raw.recent)out.recent=raw.recent;
+ return out;
 }
 let resumeMap={};
 function loadResumeMap(){resumeMap=cleanResumeMap(readLocalObject(RESUME_KEY));}
 function saveResume(i,kind='theory',level=0,config=null){
  storeTopic(i);resumeMap[L[i].gr]=kind==='free'?{i,kind,config:{...config}}:kind==='practice'?{i,kind,level}:{i,kind:'theory'};
+ resumeMap.recent=i;
  try{localStorage.setItem(RESUME_KEY,JSON.stringify(resumeMap));}catch(e){}
 }
 function hasStudied(i){return startedTopics.has(i)||pg(i).some(v=>v>0)||mistakes.some(x=>x.i===i);}
@@ -1477,6 +1487,29 @@ function openHomeStudy(i,saved,pending){
   const d=lopen(i,saved.level)?saved.level:([0,1,2].find(j=>lopen(i,j)&&pg(i)[j]<2)??0);
   return practice(i,d);
  }return theory(i,returnToAt(goHome),'Главная');
+}
+function startupResumeChoice(){
+ if(!learner)return null;
+ const recent=resumeMap.recent;
+ if(Number.isInteger(recent)&&L[recent]&&resumeMap[L[recent].gr]?.i===recent)return resumeMap[L[recent].gr];
+ if(lastTopic!==null&&L[lastTopic]&&hasStudied(lastTopic)){const r=resumeMap[L[lastTopic].gr];return r?.i===lastTopic?r:{i:lastTopic,kind:'theory'};}
+ return resumeMap[chosenGrade]||null;
+}
+let startupResumeAsked=false;
+function showStartupResume(){
+ if(startupResumeAsked)return;startupResumeAsked=true;
+ const r=startupResumeChoice();if(!r)return;
+ const dialog=document.createElement('dialog');if(typeof dialog.showModal!=='function')return;
+ dialog.id='startup-resume-dialog';dialog.className='topic-help-dialog startup-resume-dialog';
+ dialog.setAttribute('aria-labelledby','startup-resume-title');dialog.setAttribute('aria-describedby','startup-resume-topic');
+ dialog.innerHTML='<h2 id="startup-resume-title">Продолжить обучение?</h2><div class="startup-resume-topic" id="startup-resume-topic"><small id="startup-resume-detail"></small><b id="startup-resume-name"></b></div><button type="button" class="btn" id="startup-resume-yes">Продолжить</button><button type="button" class="btn alt" id="startup-resume-home">На главную</button>';
+ dialog.querySelector('#startup-resume-name').textContent=L[r.i].t;
+ dialog.querySelector('#startup-resume-detail').textContent=L[r.i].gr+' класс · '+(r.kind==='practice'?LV[r.level]+' уровень':r.kind==='free'?'Тренировка':'Учебник');
+ const yes=dialog.querySelector('#startup-resume-yes'),homeButton=dialog.querySelector('#startup-resume-home');
+ yes.onclick=()=>{dialog.close();openHomeStudy(r.i,r,null);};
+ homeButton.onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.appendChild(dialog);dialog.showModal();yes.focus({preventScroll:true});
 }
 function selectGrade(g){chosenGrade=Number(g);try{localStorage.setItem('math-grade',String(g));}catch(e){}}
 function gradePicker(){return '<div class="grade-strip" id="grade-pick"><div class="grade-strip-label">Класс</div><div class="grade-strip-scroll" role="group" aria-label="Выбрать класс">'+COURSE_GRADES.map(g=>'<button type="button" data-grade="'+g+'" aria-label="'+g+' класс" aria-pressed="'+(g===chosenGrade)+'" class="grade-number'+(g===chosenGrade?' chosen':'')+'">'+g+'</button>').join('')+'</div></div>';}
@@ -1772,10 +1805,11 @@ function finish(i,ok,total=5,wrong=[]){pausedPractice=null;nav(0);document.body.
 }
 loadLearner();loadResumeMap();home();
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
+showStartupResume();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.80';
+const APP_VERSION = '1.81';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
