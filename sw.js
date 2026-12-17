@@ -1,5 +1,5 @@
 // Release version must match APP_VERSION in index.html.
-const VERSION = '1.89';
+const VERSION = '1.90';
 const PREFIX = 'math-' + self.registration.scope + '-';
 const CACHE = PREFIX + VERSION;
 const ROOT = new URL(self.registration.scope);
