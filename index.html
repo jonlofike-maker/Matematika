@@ -469,6 +469,12 @@ body[data-area] .practice-card.answer-right,body[data-area] .review-help-card.an
 :root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
 :root[data-motion="off"] #app button:active{transform:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}#app button:active{transform:none!important}}
+.profile-picker-list{display:grid;gap:12px;margin:16px 0}
+.profile-picker-row{display:flex;width:100%;text-align:left;align-items:center;gap:14px;color:var(--ink);font:inherit;margin:0;padding:14px;cursor:pointer;min-width:0}
+.profile-picker-avatar{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:15px;background:color-mix(in srgb,var(--card) 70%,#FFB627 30%);font-size:24px;font-weight:700}
+.profile-picker-name{flex:1;min-width:0;display:grid;gap:5px;overflow-wrap:anywhere}
+.profile-picker-name small{font-size:14px;color:var(--soft)}
+.profile-picker-chevron{flex:none;font-size:30px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -485,21 +491,56 @@ body[data-area] .practice-card.answer-right,body[data-area] .review-help-card.an
 <nav id="tabs"><button data-t="main"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></svg></span>Главная</button><button data-t="book"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg></span>Темы</button><button data-t="profile" aria-label="Мой профиль"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span>Профиль</button><button data-t="ex"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4z"/></svg></span>Упражнения</button><button data-t="settings"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M9 3h6l.6 3 2 .9 2.6-1.5 2 3.5-2.4 2 .1 2.2 2.3 2-2 3.5-2.6-1.5-2 .9-.6 3h-6l-.6-3-2-.9-2.6 1.5-2-3.5 2.4-2-.1-2.2-2.3-2 2-3.5 2.6 1.5 2-.9z"/></svg></span>Настройки</button></nav>
 <script src="config.js"></script>
 <script>
+// Existing first profile keeps its original storage keys; other profiles use isolated namespaces.
+const PROFILE_REGISTRY_KEY='math-profiles-v1';
+const PROFILE_DATA_KEYS=new Set(['mp','ms','math-profile-v1','math-profile-signed-out','math-diagnostic-v1','math-goal','math-study-font','math-started','math-bookmarks','math-mistakes','math-learning-v1','math-grade','math-last-topic','math-resume-v1','math-catalog-layout']);
+const validProfileId=id=>typeof id==='string'&&(id==='legacy'||/^p-[a-z0-9-]{8,80}$/.test(id));
+function readProfileRegistry(){
+ try{const r=JSON.parse(localStorage.getItem(PROFILE_REGISTRY_KEY)||'null');if(r&&Array.isArray(r.ids)){const ids=[...new Set(['legacy',...r.ids.filter(validProfileId)])];return {ids,active:ids.includes(r.active)?r.active:'legacy',openOnce:r.openOnce===true};}}catch(e){}
+ return {ids:['legacy'],active:'legacy',openOnce:false};
+}
+let profileRegistry=readProfileRegistry();
+const activeProfileId=profileRegistry.active;
+const directProfileOpen=profileRegistry.openOnce;
+if(directProfileOpen){profileRegistry.openOnce=false;try{localStorage.setItem(PROFILE_REGISTRY_KEY,JSON.stringify(profileRegistry));}catch(e){}}
+function profileStorageKey(id,key){return id==='legacy'||!PROFILE_DATA_KEYS.has(key)?key:'math-user:'+id+':'+key;}
+const profileStorage={
+ getItem(key){return localStorage.getItem(profileStorageKey(activeProfileId,key));},
+ setItem(key,value){return localStorage.setItem(profileStorageKey(activeProfileId,key),value);},
+ removeItem(key){return localStorage.removeItem(profileStorageKey(activeProfileId,key));}
+};
+function profileInfo(id){
+ try{const p=cleanProfile(JSON.parse(localStorage.getItem(profileStorageKey(id,'math-profile-v1'))||'null'));if(!p)return null;
+ const g=Number(localStorage.getItem(profileStorageKey(id,'math-grade')));return {id,name:p.name,grade:COURSE_GRADES.includes(g)?g:COURSE_GRADES[0]};}catch(e){return null;}
+}
+function savedProfiles(){return profileRegistry.ids.map(profileInfo).filter(Boolean);}
+function chooseProfile(id,ids=profileRegistry.ids){
+ if(!ids.includes(id)||!validProfileId(id))return false;
+ const next={ids,active:id,openOnce:true};
+ try{localStorage.setItem(PROFILE_REGISTRY_KEY,JSON.stringify(next));}catch(e){const message=document.getElementById('profiles-error')||document.getElementById('profile-error');if(message)message.textContent='Не удалось сохранить выбор профиля. Проверь свободное место и настройки хранения.';return false;}
+ window.location.reload();return true;
+}
+function addLocalProfile(){
+ const vacant=profileRegistry.ids.find(id=>!profileInfo(id));
+ const id=vacant||('p-'+(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,13)));
+ return chooseProfile(id,vacant?profileRegistry.ids:[...profileRegistry.ids,id]);
+}
 
-const HAPTIC=(()=>{let enabled=true,last=0;try{enabled=localStorage.getItem('math-haptic')!=='off'}catch(e){}
+
+const HAPTIC=(()=>{let enabled=true,last=0;try{enabled=profileStorage.getItem('math-haptic')!=='off'}catch(e){}
 function pulse(){if(!enabled||typeof navigator.vibrate!=='function')return;const now=Date.now();if(now-last<35)return;last=now;try{navigator.vibrate(8)}catch(e){}}
 function settings(){return '<div class="card"><b>Вибрация</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Виброотклик ползунков</span><input id="haptic-on" type="checkbox" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label>'+ (typeof navigator.vibrate!=='function'?'<p class="sub">Вибрация не поддерживается этим браузером.</p>':'')+'</div>';}
-function bind(){const on=document.getElementById('haptic-on');if(!on)return;on.onchange=()=>{enabled=on.checked;try{localStorage.setItem('math-haptic',enabled?'on':'off')}catch(e){}if(enabled)pulse();};}
+function bind(){const on=document.getElementById('haptic-on');if(!on)return;on.onchange=()=>{enabled=on.checked;try{profileStorage.setItem('math-haptic',enabled?'on':'off')}catch(e){}if(enabled)pulse();};}
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type="range"]'))pulse();},true);
 return {settings,bind};
 })();
 /* Optional, locally generated feedback sounds; no background music. */
 const SFX=(()=>{let enabled=true,volume=55,ctx=null,bus=null,lastTap=0;let active=[];
-try{const p=JSON.parse(localStorage.getItem('math-sfx')||'null');if(p){enabled=p.enabled!==false;if(Number.isFinite(p.volume))volume=Math.max(0,Math.min(100,p.volume));}}catch(e){}
+try{const p=JSON.parse(profileStorage.getItem('math-sfx')||'null');if(p){enabled=p.enabled!==false;if(Number.isFinite(p.volume))volume=Math.max(0,Math.min(100,p.volume));}}catch(e){}
 const patterns={tap:[[520,0,.045,.32]],right:[[660,0,.10,.65],[880,.075,.14,.58]],wrong:[[440,0,.15,.85],[330,.13,.22,.8]],finish:[[523,0,.13,.6],[659,.10,.14,.6],[784,.20,.20,.58]],unlock:[[659,0,.11,.55],[880,.09,.13,.55],[1047,.18,.20,.45]],slider:[[440,0,.035,.23]]};
 function init(){if(!enabled||volume===0)return false;try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ctx=new C();bus=ctx.createGain();bus.gain.value=volume/100*.16;bus.connect(ctx.destination);}if(ctx.state==='suspended'||ctx.state==='interrupted'){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{});}return true;}catch(e){return false;}}
 function play(kind){if(!init()||!patterns[kind])return;try{const now=ctx.currentTime+.012;patterns[kind].forEach(([hz,delay,dur,amp])=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=now+delay;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);active.push(o);o.onended=()=>{active=active.filter(x=>x!==o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+dur+.01);});}catch(e){}}
-function save(){try{localStorage.setItem('math-sfx',JSON.stringify({enabled,volume}));}catch(e){}}
+function save(){try{profileStorage.setItem('math-sfx',JSON.stringify({enabled,volume}));}catch(e){}}
 function set(on,v){enabled=!!on;volume=Math.max(0,Math.min(100,Number(v)||0));if(bus&&ctx)bus.gain.setValueAtTime(enabled?volume/100*.16:0,ctx.currentTime);if(!enabled||!volume){active.slice().forEach(o=>{try{o.stop()}catch(e){}});}save();}
 function settings(){return '<div class="card"><b>Звуки</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Звуковые эффекты</span><input id="sfx-on" type="checkbox" aria-label="Звуковые эффекты" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label><label for="sfx-vol" style="display:flex;justify-content:space-between"><span>Громкость</span><span id="sfx-value">'+volume+'%</span></label><input id="sfx-vol" type="range" min="0" max="100" step="5" value="'+volume+'" '+(!enabled?'disabled':'')+' style="width:100%;padding:0;border:0;accent-color:#648BA6"><button class="btn alt" id="sfx-preview" '+(!enabled?'disabled':'')+'>Проверить звук</button></div>';}
 function bind(){const on=document.getElementById('sfx-on'),v=document.getElementById('sfx-vol'),p=document.getElementById('sfx-preview');if(!on||!v||!p)return;on.onchange=()=>{set(on.checked,v.value);v.disabled=p.disabled=!on.checked;if(on.checked)play('tap');};v.oninput=()=>{set(on.checked,v.value);document.getElementById('sfx-value').textContent=volume+'%';};v.onchange=()=>play('tap');p.onclick=()=>play('right');}
@@ -558,7 +599,7 @@ const H=[
  ()=>{const x=rnd(2,15),a=rnd(2,9),b=rnd(2,9);return rnd(0,1)?[a+' × (x + '+b+') = '+a*(x+b)+'. Чему равен x?',x,'Делим на '+a+': x + '+b+' = '+(x+b)+'. Вычитаем '+b+': x = '+x+'.']:['x ÷ '+a+' + '+b+' = '+(x+b)+'. Чему равен x?',a*x,'Убираем +'+b+': x ÷ '+a+' = '+x+'. Умножаем: x = '+x+' × '+a+' = '+a*x+'.']}]
 ];
 let prog=[];
-try{prog=JSON.parse(localStorage.getItem('mp')||'[]')}catch(e){}
+try{prog=JSON.parse(profileStorage.getItem('mp')||'[]')}catch(e){}
 if(!Array.isArray(prog))prog=[];
 prog=prog.map(v=>Array.isArray(v)?v:[v||0,0,0]);
 const pg=i=>prog[i]||[0,0,0],LV=['Лёгкий','Средний','Сложный'],lopen=(i,j)=>!j||pg(i)[j-1]>=2;let cd=0;
@@ -579,7 +620,7 @@ L[7].g=()=>{const p=rnd(0,2)?rnd(1,99):pick([10,20,25,50,75]);return pcQ(p,pn(p,
 H[7]=[()=>{const p=rnd(1,99);return pcQ(p,pn(p,100,500))},()=>{const p=rnd(1,99);return pcQ(p,pn(p,300,1000))}];
 L[8].g=()=>pt(50,300,1);
 H[8]=[()=>pt(100,600,0),ph];
-const save=()=>{try{localStorage.setItem('mp',JSON.stringify(prog))}catch(e){}};
+const save=()=>{try{profileStorage.setItem('mp',JSON.stringify(prog))}catch(e){}};
 const $=document.getElementById('app');
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const open=()=>true;
@@ -587,12 +628,12 @@ const open=()=>true;
 let GOAL=10,studyScale=1;
 const FONT_MIN=90,FONT_MAX=150,FONT_STEP=5;
 function validStudyScale(n){return typeof n==='number'&&Number.isFinite(n)&&n>=FONT_MIN/100&&n<=FONT_MAX/100&&Math.abs(n*100/FONT_STEP-Math.round(n*100/FONT_STEP))<1e-8;}
-try{const g=Number(localStorage.getItem('math-goal'));if([5,10,20,30].includes(g))GOAL=g;const f=Number(localStorage.getItem('math-study-font'));if(validStudyScale(f))studyScale=f;}catch(e){}
+try{const g=Number(profileStorage.getItem('math-goal'));if([5,10,20,30].includes(g))GOAL=g;const f=Number(profileStorage.getItem('math-study-font'));if(validStudyScale(f))studyScale=f;}catch(e){}
 document.documentElement.style.setProperty('--study-scale',String(studyScale));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let sx={last:'',n:0,day:'',cnt:0};
-try{sx=Object.assign(sx,JSON.parse(localStorage.getItem('ms')||'{}'))}catch(e){}
-const saveSx=()=>{try{localStorage.setItem('ms',JSON.stringify(sx))}catch(e){}};
+try{sx=Object.assign(sx,JSON.parse(profileStorage.getItem('ms')||'{}'))}catch(e){}
+const saveSx=()=>{try{profileStorage.setItem('ms',JSON.stringify(sx))}catch(e){}};
 function tick(){
  const t=ymd(new Date());let hit=false;
  if(sx.day!==t){sx.day=t;sx.cnt=0}
@@ -608,7 +649,7 @@ const streakHtml=()=>{const n=streak(),t=today(),pct=Math.min(t,GOAL)/GOAL*100;
  return '<div class="card sk"><div class="fire">🔥</div><div><b>'+(n?'Серия: '+n+' '+dayw(n):'Начни серию!')+'</b><small>'+line+'</small><div class="bar sm"><i style="width:'+pct+'%"></i></div></div></div>'};
 const $e=id=>document.getElementById(id);
 const MOTION_KEY='math-motion';
-let motionEnabled=true;try{motionEnabled=localStorage.getItem(MOTION_KEY)!=='off';}catch(e){}
+let motionEnabled=true;try{motionEnabled=profileStorage.getItem(MOTION_KEY)!=='off';}catch(e){}
 document.documentElement.dataset.motion=motionEnabled?'on':'off';
 function motionClass(el,name){
  if(!el||!motionEnabled||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
@@ -625,13 +666,13 @@ function animateAnswer(good,card,field,opts=[]){
 }
 function animatedStars(n){return Array.from({length:3},(_,i)=>'<span class="motion-star" style="--star-order:'+i+'">'+(i<n?'★':'☆')+'</span>').join('');}
 function motionSettings(){return '<div class="card"><b>Анимации</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Анимация интерфейса</span><input id="motion-on" type="checkbox" style="width:22px;height:22px;accent-color:#648BA6" '+(motionEnabled?'checked':'')+'></label></div>';}
-function bindMotionSettings(){const el=$e('motion-on');if(!el)return;el.onchange=()=>{motionEnabled=el.checked;document.documentElement.dataset.motion=motionEnabled?'on':'off';try{localStorage.setItem(MOTION_KEY,motionEnabled?'on':'off');}catch(e){}};}
+function bindMotionSettings(){const el=$e('motion-on');if(!el)return;el.onchange=()=>{motionEnabled=el.checked;document.documentElement.dataset.motion=motionEnabled?'on':'off';try{profileStorage.setItem(MOTION_KEY,motionEnabled?'on':'off');}catch(e){}};}
 
 
 
 // Local learner profile and bounded adaptive assessment. No account or server required.
 const PROFILE_KEY='math-profile-v1', DIAG_KEY='math-diagnostic-v1', SIGNED_OUT_KEY='math-profile-signed-out', DIAG_TOTAL=20;
-function readLocalObject(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+function readLocalObject(key){try{return JSON.parse(profileStorage.getItem(key)||'null')}catch(e){return null}}
 function cleanProfile(p){
  if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.trim().length>50)return null;
  return {name:p.name.trim()};
@@ -641,15 +682,23 @@ function cleanAssessment(a){
  return {answers:a.answers.map(x=>({i:x.i,ok:x.ok})),recommended:a.recommended,level:a.level};
 }
 let learner=null,assessment=null,diagnostic=null;
-function loadLearner(){try{localStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}const raw=readLocalObject(PROFILE_KEY);learner=cleanProfile(raw);assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;if(learner&&raw&&(Object.keys(raw).length!==1||raw.name!==learner.name)){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(learner));}catch(e){}}}
-function saveLearner(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(learner));if(assessment)localStorage.setItem(DIAG_KEY,JSON.stringify(assessment));else localStorage.removeItem(DIAG_KEY);return true}catch(e){return false}}
+function loadLearner(){try{profileStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}const raw=readLocalObject(PROFILE_KEY);learner=cleanProfile(raw);assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;if(learner&&raw&&(Object.keys(raw).length!==1||raw.name!==learner.name)){try{profileStorage.setItem(PROFILE_KEY,JSON.stringify(learner));}catch(e){}}}
+function saveLearner(){try{profileStorage.setItem(PROFILE_KEY,JSON.stringify(learner));if(assessment)profileStorage.setItem(DIAG_KEY,JSON.stringify(assessment));else profileStorage.removeItem(DIAG_KEY);return true}catch(e){return false}}
 const safeName=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function recommendedStartGrade(age,grade=null){const requested=grade??(age>=18?5:Math.max(1,Math.min(11,age-6)));return COURSE_GRADES.filter(g=>g<=requested).pop()||COURSE_GRADES[0];}
 function profileStart(){return COURSE_GRADES.includes(chosenGrade)?chosenGrade:COURSE_GRADES[0];}
+function profileChooser(fromProfile=false){
+ nav(0);document.body.dataset.area='profile';setRouteBack(fromProfile?()=>{tab='profile';home();}:null);window.scrollTo(0,0);
+ const profiles=savedProfiles();
+ $.innerHTML='<h1>Выбери профиль</h1><div class="profile-picker-list">'+profiles.map(p=>'<button type="button" class="card profile-picker-row" data-profile-id="'+p.id+'"><span class="profile-picker-avatar">'+safeName(Array.from(p.name)[0].toUpperCase())+'</span><span class="profile-picker-name"><b>'+safeName(p.name)+'</b><small>'+p.grade+' класс</small></span><span aria-hidden="true" class="profile-picker-chevron">›</span></button>').join('')+'</div><button class="btn" id="add-profile">+ Добавить профиль</button><p id="profiles-error" class="sub" aria-live="polite"></p>'+(fromProfile?'<button class="btn alt" id="profiles-back">Назад</button>':'');
+ $.querySelectorAll('[data-profile-id]').forEach(b=>b.onclick=()=>chooseProfile(b.dataset.profileId));
+ $e('add-profile').onclick=addLocalProfile;
+ if(fromProfile)mountPageBack('profiles-back','Мой профиль',()=>{tab='profile';home();});
+}
 function profilePage(edit=false){
  nav(0);document.body.dataset.area='profile';setRouteBack(edit?()=>{tab='profile';home()}:null);window.scrollTo(0,0);
  const onboarding=edit?'':'<label for="learner-age">Сколько тебе лет?</label><input id="learner-age" type="number" inputmode="numeric" min="4" max="120" step="1" required placeholder="Возраст"><label for="learner-grade">В каком классе ты учишься? <small>(необязательно)</small></label><select id="learner-grade"><option value="">Подобрать по возрасту</option>'+Array.from({length:11},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' класс</option>').join('')+'</select><p class="sub" id="profile-suggestion" aria-live="polite"></p>';
- $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя">'+onboarding+'<p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">'+(edit?'Имя сохраняется только на этом устройстве.':'Возраст нужен только для подбора начального класса. Сохраняется имя и выбранный класс обучения.')+' Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':'');
+ $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя">'+onboarding+'<p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">'+(edit?'Имя сохраняется только на этом устройстве.':'Возраст нужен только для подбора начального класса. Сохраняется имя и выбранный класс обучения.')+' Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':savedProfiles().length?'<button class="btn alt" id="profile-cancel">К выбору профиля</button>':'');
  const name=$e('learner-name');if(learner)name.value=learner.name;
  const age=edit?null:$e('learner-age'),grade=edit?null:$e('learner-grade');
  const validAge=n=>Number.isInteger(n)&&n>=4&&n<=120;
@@ -657,7 +706,7 @@ function profilePage(edit=false){
  if(!edit){age.oninput=grade.onchange=suggest;suggest();}
  $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value});if(!p){$e('profile-error').textContent='Введи имя длиной от 1 до 50 символов.';return;}const n=edit?null:Number(age.value);if(!edit&&!validAge(n)){$e('profile-error').textContent='Введи возраст от 4 до 120 лет.';return;}
  const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='profile';home();}else{selectGrade(recommendedStartGrade(n,grade.value?Number(grade.value):null));test();}};
- if(edit)$e('profile-back').onclick=()=>{tab='profile';home()};
+ if(edit)$e('profile-back').onclick=()=>{tab='profile';home()};else if($e('profile-cancel'))$e('profile-cancel').onclick=()=>profileChooser(false);
 }
 
 function diagnosticExit(){diagnostic=null;tab='main';home();}
@@ -731,9 +780,9 @@ function showAssessment(){
  $e('diag-home').onclick=diagnosticExit;$e('diag-learn').onclick=()=>{const id=assessment.recommended;storeTopic(id);theory(id,goHome,'Главная');};
 }
 function profileTab(){
- $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><button class="btn alt" id="edit-learner">Изменить профиль</button></div><button type="button" class="btn alt" id="profile-progress">'+UIIC.chart+'<span>Прогресс</span></button>'+dailyGoalSettings()+'<div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div>';
+ $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="switch-learner">Сменить профиль</button></div><button type="button" class="btn alt" id="profile-progress">'+UIIC.chart+'<span>Прогресс</span></button>'+dailyGoalSettings()+'<div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div>';
  mountPageBack('profile-section-back','Главная',goHome,'Мой профиль');bindDailyGoalSettings();
- $e('profile-progress').onclick=()=>openProgress('profile');$e('edit-learner').onclick=()=>profilePage(true);$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;$e('rs').onclick=resetAsk;
+ $e('profile-progress').onclick=()=>openProgress('profile');$e('edit-learner').onclick=()=>profilePage(true);$e('switch-learner').onclick=()=>profileChooser(true);$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;$e('rs').onclick=resetAsk;
 }
 function recommendedDailyTopic(){
  if(!assessment)return null;
@@ -1423,7 +1472,7 @@ function extendedCourse(){
 extendedCourse();
 
 /* Bookmarks and error review are stored separately from earned levels. */
-function readStudy(key){try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function readStudy(key){try{const a=JSON.parse(profileStorage.getItem(key)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
 
 /* Local study history and spaced repetition. */
 const LEARNING_KEY='math-learning-v1', REVIEW_INTERVALS=[1,3,7,14,30];
@@ -1439,7 +1488,7 @@ function cleanLearning(raw){
  return out;
 }
 let learning=cleanLearning(readLocalObject(LEARNING_KEY));
-function saveLearning(){try{localStorage.setItem(LEARNING_KEY,JSON.stringify(learning));}catch(e){}}
+function saveLearning(){try{profileStorage.setItem(LEARNING_KEY,JSON.stringify(learning));}catch(e){}}
 function recordStudyAnswer(i,credited){
  const date=ymd(new Date()),day=learning.days[date]||(learning.days[date]={total:0,correct:0}),topic=learning.topics[i]||(learning.topics[i]={total:0,correct:0});
  for(const row of [day,topic]){row.total++;if(credited)row.correct++;}
@@ -1481,7 +1530,7 @@ mistakes=mistakes.map(x=>{if(![11,27,40].includes(x.i))return x;const m=x.q[0].m
 mistakes=mistakes.filter((x,j,arr)=>arr.findIndex(y=>y.key===x.key)===j);
 let startedTopics=new Set(readStudy('math-started').filter(i=>Number.isInteger(i)&&L[i]));
 function noteStarted(i){if(!startedTopics.has(i)){startedTopics.add(i);saveStudy();}}
-function saveStudy(){try{localStorage.setItem('math-started',JSON.stringify([...startedTopics]));localStorage.setItem('math-bookmarks',JSON.stringify([...bookmarks]));localStorage.setItem('math-mistakes',JSON.stringify(mistakes));}catch(e){}}
+function saveStudy(){try{profileStorage.setItem('math-started',JSON.stringify([...startedTopics]));profileStorage.setItem('math-bookmarks',JSON.stringify([...bookmarks]));profileStorage.setItem('math-mistakes',JSON.stringify(mistakes));}catch(e){}}
 function mistakeKey(i,q){return JSON.stringify([i,q[0],String(q[1])]);}
 function rememberMistake(i,q){const key=mistakeKey(i,q);const found=mistakes.find(x=>x.key===key);if(found){found.count=(found.count||1)+1;}else{mistakes.push({key,i,q,count:1});}saveStudy();}
 function resolveMistake(i,q){const key=mistakeKey(i,q);if(mistakes.some(x=>x.key===key)){mistakes=mistakes.filter(x=>x.key!==key);saveStudy();}}
@@ -1499,9 +1548,9 @@ function reviewFinish(total,correct,back=mistakesPage){nav(0);document.body.data
 
 const UIIC={"profile":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z\"/></svg>","home":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10 12 3l9 7v11h-6v-7H9v7H3z\"/></svg>","book":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v16M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z\"/></svg>","chart":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10m8 10V4m8 16V13\"/></svg>","settings":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M9 3h6l.6 3 2 .9 2.6-1.5 2 3.5-2.4 2 .1 2.2 2.3 2-2 3.5-2.6-1.5-2 .9-.6 3h-6l-.6-3-2-.9-2.6 1.5-2-3.5 2.4-2-.1-2.2-2.3-2 2-3.5 2.6 1.5 2-.9z\"/></svg>","pencil":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m4 16 12-12 4 4L8 20H4z\"/></svg>","review":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10a9 9 0 1 1 2 8M3 4v6h6\"/></svg>","bookmark":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg>","sliders":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h16M4 18h16\"/><circle cx=\"8\" cy=\"6\" r=\"2\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"10\" cy=\"18\" r=\"2\" fill=\"currentColor\"/></svg>"};
 let chosenGrade=1,lastTopic=null;
-try{chosenGrade=Number(localStorage.getItem('math-grade'))||1;const raw=localStorage.getItem('math-last-topic');if(raw!==null&&L[Number(raw)])lastTopic=Number(raw);}catch(e){}
+try{chosenGrade=Number(profileStorage.getItem('math-grade'))||1;const raw=profileStorage.getItem('math-last-topic');if(raw!==null&&L[Number(raw)])lastTopic=Number(raw);}catch(e){}
 if(!COURSE_GRADES.includes(chosenGrade))chosenGrade=1;
-function storeTopic(i){lastTopic=i;chosenGrade=L[i].gr;try{localStorage.setItem('math-last-topic',String(i));localStorage.setItem('math-grade',String(chosenGrade));}catch(e){}}
+function storeTopic(i){lastTopic=i;chosenGrade=L[i].gr;try{profileStorage.setItem('math-last-topic',String(i));profileStorage.setItem('math-grade',String(chosenGrade));}catch(e){}}
 const RESUME_KEY='math-resume-v1';
 function cleanResumeMap(raw){
  const out={};if(!raw||typeof raw!=='object')return out;
@@ -1518,7 +1567,7 @@ function loadResumeMap(){resumeMap=cleanResumeMap(readLocalObject(RESUME_KEY));}
 function saveResume(i,kind='theory',level=0,config=null){
  storeTopic(i);resumeMap[L[i].gr]=kind==='free'?{i,kind,config:{...config}}:kind==='practice'?{i,kind,level}:{i,kind:'theory'};
  resumeMap.recent=i;
- try{localStorage.setItem(RESUME_KEY,JSON.stringify(resumeMap));}catch(e){}
+ try{profileStorage.setItem(RESUME_KEY,JSON.stringify(resumeMap));}catch(e){}
 }
 function hasStudied(i){return startedTopics.has(i)||pg(i).some(v=>v>0)||mistakes.some(x=>x.i===i);}
 function homeStudyChoice(){
@@ -1559,7 +1608,7 @@ function showStartupResume(){
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  document.body.appendChild(dialog);dialog.showModal();yes.focus({preventScroll:true});
 }
-function selectGrade(g){chosenGrade=Number(g);try{localStorage.setItem('math-grade',String(g));}catch(e){}}
+function selectGrade(g){chosenGrade=Number(g);try{profileStorage.setItem('math-grade',String(g));}catch(e){}}
 function gradePicker(){return '<div class="grade-strip" id="grade-pick"><div class="grade-strip-label">Класс</div><div class="grade-strip-scroll" role="group" aria-label="Выбрать класс">'+COURSE_GRADES.map(g=>'<button type="button" data-grade="'+g+'" aria-label="'+g+' класс" aria-pressed="'+(g===chosenGrade)+'" class="grade-number'+(g===chosenGrade?' chosen':'')+'">'+g+'</button>').join('')+'</div></div>';}
 let gradeStripOffset=0;
 function bindGrade(fn){const el=$e('grade-pick'),strip=el.querySelector('.grade-strip-scroll');strip.scrollLeft=gradeStripOffset;strip.addEventListener('scroll',()=>{if(strip.isConnected)gradeStripOffset=strip.scrollLeft;},{passive:true});strip.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>{const g=Number(b.dataset.grade);if(g!==chosenGrade){gradeStripOffset=strip.scrollLeft;selectGrade(g);fn();}});}
@@ -1580,9 +1629,9 @@ function topicPlural(n){return n%100>=11&&n%100<=14?'тем':n%10===1?'тема'
 function catalogTopicRow(i){const n=pg(i).filter(v=>v>=2).length,started=n>0||startedTopics.has(i)||mistakes.some(x=>x.i===i),status=n===3?'Освоена':started?'Начата':'Не начата';return '<button class="row topic-item'+(n===3?' complete':started?' started':'')+'" data-r="'+i+'" aria-label="'+L[i].t+' — '+status+', '+n+' из 3 уровней"><span class="topic-glyph">'+topicGlyph(i)+'</span><b>'+L[i].t+'</b><small class="topic-count">'+(n===3?'✓':n+'/3')+'</small><span class="chev">›</span></button>';}
 function catalogGroupHtml(group,j,expanded){const open=expanded.has(group.name),total=group.ids.length,done=group.ids.reduce((n,i)=>n+pg(i).filter(v=>v>=2).length,0);return '<section class="catalog-group"><button class="catalog-group-toggle" type="button" data-group="'+j+'" aria-expanded="'+open+'" aria-controls="catalog-group-'+j+'"><span class="topic-glyph">'+topicGlyph(group.ids[0])+'</span><span class="catalog-group-title"><b>'+group.name+'</b><small>'+total+' '+topicPlural(total)+' · '+done+'/'+(total*3)+' уровней</small></span><svg class="catalog-group-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div id="catalog-group-'+j+'" class="catalog-group-body topic-items'+(catalogGrid?' tiles':'')+'" '+(open?'':'hidden')+'>'+group.ids.map(catalogTopicRow).join('')+'</div></section>';}
 function bindCatalogGroups(groups,expanded){$.querySelectorAll('[data-group]').forEach(button=>{button.onclick=()=>{const j=Number(button.dataset.group),group=groups[j],body=$e('catalog-group-'+j),open=!expanded.has(group.name);if(open)expanded.add(group.name);else expanded.delete(group.name);button.setAttribute('aria-expanded',String(open));body.hidden=!open;};});}
-let catalogGrid=true;try{catalogGrid=localStorage.getItem('math-catalog-layout')!=='list'}catch(e){}
+let catalogGrid=true;try{catalogGrid=profileStorage.getItem('math-catalog-layout')!=='list'}catch(e){}
 function topicGlyph(i){const t=L[i].t.toLowerCase();let p='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 15h8"/>';if(/состав|десятк|разряд/.test(t))p='<rect x="9" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="15" y="13" width="6" height="6" rx="1"/><path d="M12 9v2H6v2m6-2h6v2"/>';else if(/сравнен|больше|меньше/.test(t))p='<path d="m8 6 8 6-8 6M3 21h18"/>';else if(/сложен|прибав/.test(t))p='<path d="M12 4v16M4 12h16"/>';else if(/вычит|разност/.test(t))p='<path d="M4 12h16"/>';else if(/умнож/.test(t))p='<path d="m6 6 12 12M18 6 6 18"/>';else if(/делен|дроб/.test(t))p='<path d="M4 12h16"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>';else if(/прям|отрез|измер/.test(t))p='<path d="M3 12h18m-4-4 4 4-4 4M6 9v6m5-6v6"/>';else if(/поряд|счёт|счет/.test(t))p='<path d="M9 5h12M9 12h12M9 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/>';else if(L[i].sec==='geo')p='<circle cx="6" cy="6" r="3"/><rect x="13" y="3" width="7" height="7" rx="1"/><path d="m12 13 5 8H7z"/>';return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
-function catalog(training=false){const groups=catalogSections(chosenGrade),expanded=catalogOpenSet(training),open=i=>{const origin=catalogOrigin(training);if(training)levels(i,origin);else theory(i,origin.go,origin.label);};$.innerHTML='<div class="catalog-head grade-catalog"><div class="dashhead"><h1>'+(training?'Тренировка':'Темы')+'</h1></div>'+gradePicker()+'<div class="catalog-tools"><input id="sq" class="search" type="search" placeholder="Найти тему" autocomplete="off"><button class="iconbtn" id="catalog-layout" aria-label="'+(catalogGrid?'Показать списком':'Показать плитками')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+(catalogGrid?'<path d="M4 5h16M4 12h16M4 19h16"/>':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')+'</svg></button></div></div><div id="res"></div><div class="navtopic" id="lists">'+(groups.length?groups.map((group,j)=>catalogGroupHtml(group,j,expanded)).join(''):'<p class="sub">Темы скоро появятся.</p>')+'</div>';bindGrade(()=>{catalog(training);window.scrollTo(0,0);});$e('catalog-layout').onclick=()=>{const y=window.scrollY,query=$e('sq').value;catalogGrid=!catalogGrid;try{localStorage.setItem('math-catalog-layout',catalogGrid?'tiles':'list')}catch(e){}catalog(training);if(query){$e('sq').value=query;$e('sq').oninput();}restoreScroll(y);};mountPageBack('catalog-back','Главная',goHome);bindCatalogGroups(groups,expanded);$.querySelectorAll('#lists .topic-item').forEach(b=>b.onclick=()=>open(+b.dataset.r));bindSearch(open);}
+function catalog(training=false){const groups=catalogSections(chosenGrade),expanded=catalogOpenSet(training),open=i=>{const origin=catalogOrigin(training);if(training)levels(i,origin);else theory(i,origin.go,origin.label);};$.innerHTML='<div class="catalog-head grade-catalog"><div class="dashhead"><h1>'+(training?'Тренировка':'Темы')+'</h1></div>'+gradePicker()+'<div class="catalog-tools"><input id="sq" class="search" type="search" placeholder="Найти тему" autocomplete="off"><button class="iconbtn" id="catalog-layout" aria-label="'+(catalogGrid?'Показать списком':'Показать плитками')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+(catalogGrid?'<path d="M4 5h16M4 12h16M4 19h16"/>':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')+'</svg></button></div></div><div id="res"></div><div class="navtopic" id="lists">'+(groups.length?groups.map((group,j)=>catalogGroupHtml(group,j,expanded)).join(''):'<p class="sub">Темы скоро появятся.</p>')+'</div>';bindGrade(()=>{catalog(training);window.scrollTo(0,0);});$e('catalog-layout').onclick=()=>{const y=window.scrollY,query=$e('sq').value;catalogGrid=!catalogGrid;try{profileStorage.setItem('math-catalog-layout',catalogGrid?'tiles':'list')}catch(e){}catalog(training);if(query){$e('sq').value=query;$e('sq').oninput();}restoreScroll(y);};mountPageBack('catalog-back','Главная',goHome);bindCatalogGroups(groups,expanded);$.querySelectorAll('#lists .topic-item').forEach(b=>b.onclick=()=>open(+b.dataset.r));bindSearch(open);}
 function bookTab(){catalog(false)}
 function exTab(){catalog(true)}
 function topicPage(i){return theory(i);}
@@ -1592,11 +1641,11 @@ function progTab(){
  $.innerHTML='<h1>Прогресс</h1>'+streakHtml()+weeklyStatsHtml()+'<div class="card"><b>Входной тест</b><p class="sub" style="margin:6px 0 0">Подберёт темы для персонального обучения по твоим ответам. Не изменяет пройденные уровни.</p><button class="btn" id="tb">'+(assessment?'Пройти тест заново':'Пройти тест')+'</button>'+(assessment?'<button class="btn alt" id="test-results">Результат теста</button>':'')+'</div><h2>По классам</h2><div class="card">'+rows+'</div><p class="sub">Всего пройдено уровней: '+done+' из '+tot+'</p><button class="btn alt" id="rs">Сбросить прогресс</button>'+(typeof DONATE_URL==='string'&&DONATE_URL?'<div class="card don"><p>Приложение бесплатное и без рекламы. Если оно помогло, можешь поддержать автора.</p><a class="btn" href="'+DONATE_URL+'" target="_blank" rel="noopener">Поддержать автора</a></div>':'');
  mountPageBack('progress-back',progressParent==='main'?'Главная':'Мой профиль',progressBack);$e('tb').onclick=test;if($e('test-results'))$e('test-results').onclick=showAssessment;$e('rs').onclick=resetAsk;
 }
-function appearanceSettings(){let mode='system';try{mode=localStorage.getItem('math-appearance')||'system'}catch(e){}const paths={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dark:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7v7" stroke-width="1.5"/><path d="M12 7a3.5 3.5 0 0 1 0 7z" fill="currentColor"/><path d="M12 7a3.5 3.5 0 0 0 0 7"/>'};return '<div class="card"><b>Оформление</b><div class="appearance-grid" role="group" aria-label="Оформление">'+[['light','Светлый'],['dark','Тёмный'],['system','Как в системе']].map(([v,t])=>'<button type="button" class="appearance-choice'+(mode===v?' selected':'')+'" data-appearance="'+v+'" aria-label="'+t+'" title="'+t+'" aria-pressed="'+(mode===v)+'"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[v]+'</svg><span class="appearance-check" aria-hidden="true">'+(mode===v?'✓':'')+'</span></button>').join('')+'</div></div>';}
-function bindAppearance(){const buttons=[...$.querySelectorAll('[data-appearance]')];buttons.forEach(b=>b.onclick=()=>{const v=b.dataset.appearance;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{localStorage.setItem('math-appearance',v)}catch(err){}buttons.forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));x.querySelector('.appearance-check').textContent=on?'✓':'';});});}
+function appearanceSettings(){let mode='system';try{mode=profileStorage.getItem('math-appearance')||'system'}catch(e){}const paths={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dark:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7v7" stroke-width="1.5"/><path d="M12 7a3.5 3.5 0 0 1 0 7z" fill="currentColor"/><path d="M12 7a3.5 3.5 0 0 0 0 7"/>'};return '<div class="card"><b>Оформление</b><div class="appearance-grid" role="group" aria-label="Оформление">'+[['light','Светлый'],['dark','Тёмный'],['system','Как в системе']].map(([v,t])=>'<button type="button" class="appearance-choice'+(mode===v?' selected':'')+'" data-appearance="'+v+'" aria-label="'+t+'" title="'+t+'" aria-pressed="'+(mode===v)+'"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[v]+'</svg><span class="appearance-check" aria-hidden="true">'+(mode===v?'✓':'')+'</span></button>').join('')+'</div></div>';}
+function bindAppearance(){const buttons=[...$.querySelectorAll('[data-appearance]')];buttons.forEach(b=>b.onclick=()=>{const v=b.dataset.appearance;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{profileStorage.setItem('math-appearance',v)}catch(err){}buttons.forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));x.querySelector('.appearance-check').textContent=on?'✓':'';});});}
 function dailyGoalSettings(){return '<div class="card"><b>Задачи на сегодня</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div>';}
 function studySettings(){
- return '<div class="card"><label class="study-font-heading" for="study-font-slider"><b>Размер текста</b><output id="study-font-value" for="study-font-slider">'+Math.round(studyScale*100)+'%</output></label><p class="sub">Условия, учебник и объяснения</p><input id="study-font-slider" type="range" min="'+FONT_MIN+'" max="'+FONT_MAX+'" step="'+FONT_STEP+'" value="'+Math.round(studyScale*100)+'" aria-label="Размер текста" aria-valuetext="'+Math.round(studyScale*100)+'%"><div class="study-font-range"><span>Меньше</span><span>Крупнее</span></div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div><div class="card"><b>Резервная копия прогресса</b><p class="sub">Сохраняет пройденные уровни, закладки, ошибки, статистику и расписание повторений в файл. Не сохраняет профиль, результат входного теста и открытое упражнение.</p><button class="btn alt" id="backup-save">Сохранить в файл</button><button class="btn alt" id="backup-load">Восстановить из файла</button><input type="file" id="backup-file" accept="application/json,.json" hidden><p class="sub" id="backup-status" aria-live="polite"></p></div>';
+ return '<div class="card"><label class="study-font-heading" for="study-font-slider"><b>Размер текста</b><output id="study-font-value" for="study-font-slider">'+Math.round(studyScale*100)+'%</output></label><p class="sub">Условия, учебник и объяснения</p><input id="study-font-slider" type="range" min="'+FONT_MIN+'" max="'+FONT_MAX+'" step="'+FONT_STEP+'" value="'+Math.round(studyScale*100)+'" aria-label="Размер текста" aria-valuetext="'+Math.round(studyScale*100)+'%"><div class="study-font-range"><span>Меньше</span><span>Крупнее</span></div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div><div class="card"><b>Резервная копия прогресса</b><p class="sub">Сохраняет пройденные уровни, закладки, ошибки, статистику и расписание повторений текущего профиля в файл. Не сохраняет имя, результат входного теста и открытое упражнение.</p><button class="btn alt" id="backup-save">Сохранить в файл</button><button class="btn alt" id="backup-load">Восстановить из файла</button><input type="file" id="backup-file" accept="application/json,.json" hidden><p class="sub" id="backup-status" aria-live="polite"></p></div>';
 }
 function backupData(){return {format:'matematika-progress',version:1,progress:prog,bookmarks:[...bookmarks],mistakes,started:[...startedTopics],streak:sx,grade:chosenGrade,lastTopic,goal:GOAL,font:studyScale,learning,resume:resumeMap};}
 function validateStudyBackup(b){
@@ -1632,20 +1681,20 @@ function validateStudyBackup(b){
 }
 function applyStudyBackup(b){
  const writes={'mp':JSON.stringify(b.progress),'math-bookmarks':JSON.stringify(b.bookmarks),'math-started':JSON.stringify(b.started),'math-mistakes':JSON.stringify(b.mistakes),'ms':JSON.stringify(b.streak),'math-grade':String(b.grade),'math-last-topic':b.lastTopic===null?null:String(b.lastTopic),'math-goal':String(b.goal),'math-study-font':String(b.font),[LEARNING_KEY]:JSON.stringify(b.learning||blankLearning()),[RESUME_KEY]:JSON.stringify(b.resume||{})};
- const old={};Object.keys(writes).forEach(k=>old[k]=localStorage.getItem(k));
- try{for(const [k,v] of Object.entries(writes))v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(err){for(const [k,v] of Object.entries(old)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}}throw Error('Не удалось сохранить данные на устройстве.');}
+ const old={};Object.keys(writes).forEach(k=>old[k]=profileStorage.getItem(k));
+ try{for(const [k,v] of Object.entries(writes))v===null?profileStorage.removeItem(k):profileStorage.setItem(k,v);}catch(err){for(const [k,v] of Object.entries(old)){try{v===null?profileStorage.removeItem(k):profileStorage.setItem(k,v);}catch(e){}}throw Error('Не удалось сохранить данные на устройстве.');}
  prog=b.progress;bookmarks=new Set(b.bookmarks);startedTopics=new Set(b.started);mistakes=b.mistakes.map(neutralMistake);sx=b.streak;learning=b.learning||blankLearning();resumeMap=b.resume||{};chosenGrade=b.grade;lastTopic=b.lastTopic;GOAL=b.goal;studyScale=b.font;pausedPractice=null;document.documentElement.style.setProperty('--study-scale',String(studyScale));
 }
 function bindDailyGoalSettings(){
  const setButtons=(selector,active)=>$.querySelectorAll(selector).forEach(el=>{const is=Number(el.dataset.studyFont||el.dataset.dailyGoal)===active;el.classList.toggle('selected',is);el.setAttribute('aria-pressed',String(is));});
- $.querySelectorAll('[data-daily-goal]').forEach(b=>b.onclick=()=>{GOAL=Number(b.dataset.dailyGoal);try{localStorage.setItem('math-goal',String(GOAL));}catch(e){}const t=ymd(new Date());if(today()>=GOAL&&sx.last!==t){const y=new Date();y.setDate(y.getDate()-1);sx.n=sx.last===ymd(y)?sx.n+1:1;sx.last=t;saveSx();}setButtons('[data-daily-goal]',GOAL);$e('goal-status').textContent='Сегодня: '+today()+' / '+GOAL;});
+ $.querySelectorAll('[data-daily-goal]').forEach(b=>b.onclick=()=>{GOAL=Number(b.dataset.dailyGoal);try{profileStorage.setItem('math-goal',String(GOAL));}catch(e){}const t=ymd(new Date());if(today()>=GOAL&&sx.last!==t){const y=new Date();y.setDate(y.getDate()-1);sx.n=sx.last===ymd(y)?sx.n+1:1;sx.last=t;saveSx();}setButtons('[data-daily-goal]',GOAL);$e('goal-status').textContent='Сегодня: '+today()+' / '+GOAL;});
 }
 function bindStudySettings(){
 
- const slider=$e('study-font-slider');slider.oninput=()=>{const value=Number(slider.value);if(!validStudyScale(value/100))return;studyScale=value/100;document.documentElement.style.setProperty('--study-scale',String(studyScale));$e('study-font-value').textContent=value+'%';slider.setAttribute('aria-valuetext',value+'%');try{localStorage.setItem('math-study-font',String(studyScale));}catch(e){}};
+ const slider=$e('study-font-slider');slider.oninput=()=>{const value=Number(slider.value);if(!validStudyScale(value/100))return;studyScale=value/100;document.documentElement.style.setProperty('--study-scale',String(studyScale));$e('study-font-value').textContent=value+'%';slider.setAttribute('aria-valuetext',value+'%');try{profileStorage.setItem('math-study-font',String(studyScale));}catch(e){}};
 
  $e('backup-save').onclick=()=>{try{const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Matematika_progress_'+ymd(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);$e('backup-status').textContent='Файл резервной копии подготовлен.';}catch(e){$e('backup-status').textContent='Не удалось подготовить файл.';}};
- const input=$e('backup-file');$e('backup-load').onclick=()=>input.click();input.onchange=async()=>{const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>10000000)throw Error('Файл слишком большой.');const data=validateStudyBackup(JSON.parse(await file.text()));if(!confirm('Заменить текущий прогресс данными из резервной копии?'))return;applyStudyBackup(data);settingsTab();$e('backup-status').textContent='Прогресс восстановлен.';}catch(e){const status=$e('backup-status');if(status)status.textContent='Не удалось восстановить: '+(e.message||'неверный файл');}};
+ const input=$e('backup-file');$e('backup-load').onclick=()=>input.click();input.onchange=async()=>{const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>10000000)throw Error('Файл слишком большой.');const data=validateStudyBackup(JSON.parse(await file.text()));if(!confirm('Заменить прогресс выбранного профиля данными из резервной копии?'))return;applyStudyBackup(data);settingsTab();$e('backup-status').textContent='Прогресс восстановлен.';}catch(e){const status=$e('backup-status');if(status)status.textContent='Не удалось восстановить: '+(e.message||'неверный файл');}};
 }
 function settingsTab(){
  $.innerHTML='<h1>Настройки</h1>'+appearanceSettings()+SFX.settings()+HAPTIC.settings()+motionSettings()+studySettings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
@@ -1655,8 +1704,8 @@ function settingsTab(){
 function resetLearningProgress(){
  const keys=['mp','ms','math-mistakes','math-started','math-last-topic',DIAG_KEY,'math-grade',LEARNING_KEY,RESUME_KEY];
  const prior={};const grade=profileStart();
- try{for(const k of keys)prior[k]=localStorage.getItem(k);for(const k of keys)if(k!=='math-grade')localStorage.removeItem(k);localStorage.setItem('math-grade',String(grade));}
- catch(e){for(const k of Object.keys(prior)){try{prior[k]===null?localStorage.removeItem(k):localStorage.setItem(k,prior[k]);}catch(err){}}return false;}
+ try{for(const k of keys)prior[k]=profileStorage.getItem(k);for(const k of keys)if(k!=='math-grade')profileStorage.removeItem(k);profileStorage.setItem('math-grade',String(grade));}
+ catch(e){for(const k of Object.keys(prior)){try{prior[k]===null?profileStorage.removeItem(k):profileStorage.setItem(k,prior[k]);}catch(err){}}return false;}
  prog=[];mistakes=[];startedTopics.clear();sx={last:'',n:0,day:'',cnt:0};learning=blankLearning();resumeMap={};assessment=null;diagnostic=null;lastTopic=null;chosenGrade=grade;pausedPractice=null;trainingOrigin=null;return true;
 }
 function resetAsk(){
@@ -1858,13 +1907,13 @@ function finish(i,ok,total=5,wrong=[]){pausedPractice=null;nav(0);document.body.
  if($b('r'))$b('r').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');
  mountPageBack('result-back','Выбор уровня',exitResult);$b('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');$b('a').onclick=()=>practice(i,level);$b('h').onclick=()=>{tab='main';home()};
 }
-loadLearner();loadResumeMap();home();
+loadLearner();loadResumeMap();const savedAtStartup=savedProfiles();const pickAtStartup=!directProfileOpen&&(savedAtStartup.length>1||(!learner&&savedAtStartup.length>0));if(pickAtStartup)profileChooser(false);else home();
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
-showStartupResume();
+if(!pickAtStartup)showStartupResume();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.85';
+const APP_VERSION = '1.86';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
