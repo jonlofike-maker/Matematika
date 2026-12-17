@@ -68,7 +68,7 @@ body.noTabs #tabs{display:none}
 #tabs button{flex:1;min-width:0;font:inherit;background:none;border:0;color:var(--soft);padding:8px 2px 10px;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 #tabs button span{font-size:22px;line-height:1;padding:3px 16px;border-radius:12px}
 #tabs button.on{color:var(--ink);font-weight:600}
-#tabs button.on span{background:var(--gold)}
+#tabs button.on span{background:#1B2B4B;color:#fff}
 .row{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px 12px;margin:0 0 10px;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .row b{flex:1;font-size:17px;font-weight:500}
 .ic.sm{width:38px;height:38px;font-size:20px}
@@ -110,7 +110,7 @@ details.sub>summary span{font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 #update-banner{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 24px));z-index:1000;background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:12px;color:var(--ink)}
 #update-banner[hidden]{display:none} #update-banner .btn{margin:8px 0 0} #update-banner p{margin:4px 0;font-size:14px}
-.dashhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;display:grid;place-items:center;cursor:pointer}.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.dashitem{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;font:inherit;cursor:pointer}.dashitem small,.actionrow small{color:var(--soft);font-size:14px}.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}.hero .sub{margin-bottom:8px}.gradepick{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;max-width:100%}.actionrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0;font:inherit;cursor:pointer}.actionrow>span{flex:1}.actionrow small{display:block;margin-top:4px}.stagebar{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:4px;margin:14px 0}.stagebar button{flex:1;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;padding:10px 3px;cursor:pointer}.stagebar button.on{background:var(--card);font-weight:600}.stagepanel[hidden]{display:none}.card,.row{border-width:1px;border-color:var(--line)}.btn,.node,.opt{box-shadow:none}#tabs button span{display:grid;place-items:center}.back{display:block;margin-bottom:8px}#tabs button.on span{color:#1B2B4B}.navtopic .row{margin-bottom:8px}.navtopic .ic{background:transparent;color:var(--soft)}
+.dashhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;display:grid;place-items:center;cursor:pointer}.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.dashitem{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;font:inherit;cursor:pointer}.dashitem small,.actionrow small{color:var(--soft);font-size:14px}.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}.hero .sub{margin-bottom:8px}.gradepick{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;max-width:100%}.actionrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0;font:inherit;cursor:pointer}.actionrow>span{flex:1}.actionrow small{display:block;margin-top:4px}.stagebar{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:4px;margin:14px 0}.stagebar button{flex:1;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;padding:10px 3px;cursor:pointer}.stagebar button.on{background:var(--card);font-weight:600}.stagepanel[hidden]{display:none}.card,.row{border-width:1px;border-color:var(--line)}.btn,.node,.opt{box-shadow:none}#tabs button span{display:grid;place-items:center}.back{display:block;margin-bottom:8px}#tabs button.on span{color:#fff}.navtopic .row{margin-bottom:8px}.navtopic .ic{background:transparent;color:var(--soft)}
 .appearance-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.appearance-choice.selected{background:var(--gold);color:#1B2B4B;border-color:var(--gold);font-weight:600}.appearance-check{min-width:20px;text-align:center}
 .appearance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.appearance-grid .appearance-choice{position:relative;justify-content:center;min-height:66px;padding:12px}.appearance-grid .appearance-check{position:absolute;right:5px;top:4px;font-size:12px;min-width:12px}
 html,body{touch-action:manipulation}button,a,input,select,summary{touch-action:manipulation}
@@ -125,9 +125,6 @@ body[data-area="pr"]{--area-accent:#D4C3E9;--area-tint:#9C82C1}
 body[data-area="settings"]{--area-accent:#C9D3DF;--area-tint:#94A3B8}
 body{background-color:var(--area-paper)}
 .catalog-head{background:var(--area-paper)}
-#tabs button[data-t="book"].on span{background:#A5CBE3}
-#tabs button[data-t="pr"].on span{background:#D4C3E9}
-#tabs button[data-t="main"].on span{background:#FFB627}
 body[data-area="book"] .btn:not(.alt),body[data-area="ex"] .btn:not(.alt),body[data-area="pr"] .btn:not(.alt),body[data-area="settings"] .btn:not(.alt){background:var(--area-accent);color:#1B2B4B;border-color:color-mix(in srgb,var(--area-accent) 75%,#1B2B4B 25%)}
 .catalog-head .gradepick{background:#FFB627;color:#1B2B4B;border:1px solid #D49B22;font-size:18px;font-weight:600;min-height:48px;min-width:112px;padding:10px 12px;color-scheme:light}
 #all-topics{background:color-mix(in srgb,var(--card) 87%,#648BA6 13%)}
@@ -185,7 +182,6 @@ body[data-area="ex"] .btn:not(.alt){background:#38834B;color:#fff;border:1px sol
 /* Compact catalog cards and four equally spaced navigation destinations. */
 #tabs button{font-size:11px;padding:7px 1px 9px;gap:3px}
 #tabs button span{padding:4px 12px}
-#tabs button[data-t="ex"].on span{background:#B4D9B8}
 body[data-area="book"] #app,body[data-area="ex"] #app{padding-inline:14px}
 .catalog-tools{margin:8px 0 12px;gap:8px}
 .catalog-tools .search,.catalog-tools .iconbtn{min-height:42px}
@@ -409,7 +405,9 @@ body[data-area="diagnostic"] .practice-card>.opts{width:100%;margin:0;position:s
 
 #tabs button[data-t="profile"]{color:var(--ink);font-weight:600}
 #tabs button[data-t="profile"] span{background:#FFB627;color:#1B2B4B;border:1px solid #D49B22}
-#tabs button[data-t="profile"].on span{box-shadow:0 0 0 2px color-mix(in srgb,#FFB627 36%,transparent)}
+#tabs button span{border:1px solid transparent;box-sizing:border-box}
+#tabs button.on span{background:#1B2B4B;color:#fff;border-color:#7893B3}
+#tabs button[data-t="profile"].on span{background:#1B2B4B;color:#fff;border-color:#FFB627;box-shadow:0 0 0 2px #FFB627}
 #tabs button{white-space:nowrap}
 #app .home-profile-button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px;font:inherit;font-weight:600;border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer}
 #app .home-profile-raised{margin:16px 0 0;--home-radius:14px}
@@ -1121,7 +1119,7 @@ function catalogOrigin(training){const grade=chosenGrade,query=$e('sq')?.value||
 function returnLevels(i){levels(i,trainingOrigin?.i===i?trainingOrigin.origin:null);}
 function returnToExerciseView(i,backFn){const nodes=Array.from($.childNodes),y=window.scrollY,origin=trainingOrigin,level=cd;return ()=>{trainingOrigin=origin;cd=level;storeTopic(i);tab='ex';mark();nav(0);$.replaceChildren(...nodes);setRouteBack(backFn);restoreScroll(y);};}
 function levelBack(i){return trainingOrigin?.i===i&&trainingOrigin.origin?trainingOrigin.origin:{label:'Все упражнения',go:()=>{selectGrade(L[i].gr);tab='ex';home();}};}
-const mark=()=>{document.body.dataset.area=tab;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===(tab==='settings'?'main':tab)));};
+const mark=()=>{document.body.dataset.area=tab;document.querySelectorAll('#tabs button').forEach(x=>{const active=x.dataset.t===(tab==='settings'?'main':tab);x.classList.toggle('on',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});};
 const OG={book:new Set(),ex:new Set()};
 const bindGr=()=>$.querySelectorAll('details.gr,details.sub').forEach(d=>d.ontoggle=()=>{const g=d.dataset.k||+d.dataset.g;d.open?OG[tab].add(g):OG[tab].delete(g)});
 const gradesHtml=(fn,showProg)=>{return COURSE_GRADES.map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const dn=ix.filter(i=>pg(i)[0]>=2).length;return '<details class="gr" data-g="'+g+'"'+(OG[tab].has(g)?' open':'')+'><summary><b>'+g+' класс</b><span>'+(showProg?dn+' из '+ix.length+' тем':ix.length+' тем')+'</span></summary>'+subHtml(ix,fn)+'</details>'}).join('')};
@@ -1659,7 +1657,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.63';
+const APP_VERSION = '1.64';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
