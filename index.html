@@ -634,6 +634,16 @@ body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 .guide-section summary{font-weight:600;font-size:16px;cursor:pointer;min-height:48px;padding:12px 0;box-sizing:border-box}
 .guide-section p{font-size:14px;line-height:1.55;margin:0 0 14px;color:var(--ink)}
 
+
+.glossary-search-wrap{position:relative;margin:0 0 10px}
+.glossary-dialog .glossary-search-wrap .search{margin:0;padding-right:48px}
+.glossary-search-wrap .search::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.glossary-search-wrap .search::-ms-clear{display:none}
+.glossary-clear{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.glossary-clear[hidden]{display:none}
+.glossary-group-heading{font-size:14px;line-height:1.3;font-weight:600;color:var(--ink);margin:15px 0 8px;text-align:left}
+.glossary-group-heading:first-child{margin-top:4px}
+
 </style>
 </head>
 <body>
@@ -1806,7 +1816,7 @@ function appearanceSettings(){let mode='system';try{mode=profileStorage.getItem(
 function bindAppearance(){const buttons=[...$.querySelectorAll('[data-appearance]')];buttons.forEach(b=>b.onclick=()=>{const v=b.dataset.appearance;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{profileStorage.setItem('math-appearance',v)}catch(err){}buttons.forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));x.querySelector('.appearance-check').textContent=on?'✓':'';});});}
 function dailyGoalSettings(){return '<div class="card"><b>Задачи на сегодня</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div>';}
 function studySettings(){
- return '<div class="card"><label class="study-font-heading" for="study-font-slider"><b>Размер текста</b><output id="study-font-value" for="study-font-slider">'+Math.round(studyScale*100)+'%</output></label><p class="sub">Условия, учебник и объяснения</p><input id="study-font-slider" type="range" min="'+FONT_MIN+'" max="'+FONT_MAX+'" step="'+FONT_STEP+'" value="'+Math.round(studyScale*100)+'" aria-label="Размер текста" aria-valuetext="'+Math.round(studyScale*100)+'%"><div class="study-font-range"><span>Меньше</span><span>Крупнее</span></div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div><div class="card"><b>Резервная копия прогресса</b><p class="sub">Сохраняет пройденные уровни, закладки, ошибки, статистику и расписание повторений текущего профиля в файл. Не сохраняет имя, результат входного теста и открытое упражнение.</p><button class="btn alt" id="backup-save">Сохранить в файл</button><button class="btn alt" id="backup-load">Восстановить из файла</button><input type="file" id="backup-file" accept="application/json,.json" hidden><p class="sub" id="backup-status" aria-live="polite"></p></div>';
+ return '<div class="card"><label class="study-font-heading" for="study-font-slider"><b>Размер текста</b><output id="study-font-value" for="study-font-slider">'+Math.round(studyScale*100)+'%</output></label><p class="sub">Условия, учебник и объяснения</p><input id="study-font-slider" type="range" min="'+FONT_MIN+'" max="'+FONT_MAX+'" step="'+FONT_STEP+'" value="'+Math.round(studyScale*100)+'" aria-label="Размер текста" aria-valuetext="'+Math.round(studyScale*100)+'%"><div class="study-font-range"><span>Меньше</span><span>Крупнее</span></div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div>';
 }
 function backupData(){return {format:'matematika-progress',version:1,progress:prog,bookmarks:[...bookmarks],mistakes,started:[...startedTopics],streak:sx,grade:chosenGrade,lastTopic,goal:GOAL,font:studyScale,learning,resume:resumeMap};}
 function validateStudyBackup(b){
@@ -1854,8 +1864,7 @@ function bindStudySettings(){
 
  const slider=$e('study-font-slider');slider.oninput=()=>{const value=Number(slider.value);if(!validStudyScale(value/100))return;studyScale=value/100;document.documentElement.style.setProperty('--study-scale',String(studyScale));$e('study-font-value').textContent=value+'%';slider.setAttribute('aria-valuetext',value+'%');try{profileStorage.setItem('math-study-font',String(studyScale));}catch(e){}};
 
- $e('backup-save').onclick=()=>{try{const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Matematika_progress_'+ymd(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);$e('backup-status').textContent='Файл резервной копии подготовлен.';}catch(e){$e('backup-status').textContent='Не удалось подготовить файл.';}};
- const input=$e('backup-file');$e('backup-load').onclick=()=>input.click();input.onchange=async()=>{const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>10000000)throw Error('Файл слишком большой.');const data=validateStudyBackup(JSON.parse(await file.text()));if(!confirm('Заменить прогресс выбранного профиля данными из резервной копии?'))return;applyStudyBackup(data);settingsTab();$e('backup-status').textContent='Прогресс восстановлен.';}catch(e){const status=$e('backup-status');if(status)status.textContent='Не удалось восстановить: '+(e.message||'неверный файл');}};
+
 }
 
 /* First-use guidance is local to the active learner, not part of learning progress. */
@@ -2156,22 +2165,39 @@ function highlightMathTerms(root){
   }n.replaceWith(frag);
  }
 }
+// Learning order is independent of the matching order used for inline terms.
+const GLOSSARY_GROUPS=[[11,0,13,14,12,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,7,8,33,68,67,58,59,60,64,45,39,96,97,98,99,100,101,102,103,104,105,106,111,112,122,123,124,125,130,131,132,133,134,135,136,137,138,139,140,151,154,155,156,157,152,153,158,159,160,161,162,150],[9,10,30,31,32,34,40,41,37,36,44,42,43,35,46,47,48,49,50,51,54,6,5,52,1,2,55,53,56,57,88,89,91,92,93,94,107,108,109,113,114,115,129,141,142],[3,4,38,61,69,70,71,72,73,74,75,76,63,66,65,62,77,78,79,80,81,83,82,84,87,85,86,95,110,90,116,117,118,119,120,121,126,127,128,143,144,145,146,147,148,149]];
+const GLOSSARY_LABELS=['Базовые термины','Средней сложности','Продвинутые термины'];
+const GLOSSARY_ORDER=new Map(GLOSSARY_GROUPS.flat().map((id,index)=>[id,index]));
+const GLOSSARY_LEVEL=new Map(GLOSSARY_GROUPS.flatMap((ids,level)=>ids.map(id=>[id,level])));
 function glossaryMatches(query){
  const q=query.trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
- return TERM_MATCHERS.filter(t=>!q||t.title.toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q)||t.re.test(query.trim())).sort((a,b)=>a.title.localeCompare(b.title,'ru'));
+ return TERM_MATCHERS.filter(t=>!q||t.title.toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q)||t.re.test(query.trim())).sort((a,b)=>(GLOSSARY_ORDER.get(a.id)??Infinity)-(GLOSSARY_ORDER.get(b.id)??Infinity)||a.title.localeCompare(b.title,'ru'));
 }
 function openMathGlossary(trigger){
  const d=studyDialog('Словарь',trigger,'glossary-dialog');
- const input=document.createElement('input');input.type='search';input.className='search';input.placeholder='Найти термин';input.setAttribute('aria-label','Найти термин');
- const result=document.createElement('div');result.className='glossary-list';d.append(input,result);
+ const searchWrap=document.createElement('div');searchWrap.className='glossary-search-wrap';
+ const input=document.createElement('input');input.type='search';input.className='search';input.placeholder='Найти термин';input.setAttribute('aria-label','Найти термин');input.autocomplete='off';
+ const clear=document.createElement('button');clear.type='button';clear.className='glossary-clear';clear.setAttribute('aria-label','Очистить поиск');clear.title='Очистить поиск';clear.hidden=true;
+ clear.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+ searchWrap.append(input,clear);
+ const result=document.createElement('div');result.className='glossary-list';d.append(searchWrap,result);
  function render(){
-  result.replaceChildren();
+  clear.hidden=input.value.length===0;result.replaceChildren();
   const matches=glossaryMatches(input.value);
   if(!matches.length){const p=document.createElement('p');p.className='sub';p.textContent='Ничего не найдено.';result.append(p);return;}
-  for(const t of matches){const b=document.createElement('button');b.type='button';b.className='row glossary-row';const name=document.createElement('b');name.textContent=t.title;const arrow=document.createElement('span');arrow.className='chev';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');b.append(name,arrow);b.onclick=()=>showTerm(t.id,b);result.append(b);}
+  const levels=new Set(matches.map(t=>GLOSSARY_LEVEL.get(t.id)??2));
+  const showGroups=!input.value.trim()||levels.size>1;let last=-1;
+  for(const t of matches){
+   const level=GLOSSARY_LEVEL.get(t.id)??2;
+   if(showGroups&&level!==last){const heading=document.createElement('h3');heading.className='glossary-group-heading';heading.textContent=GLOSSARY_LABELS[level];result.append(heading);last=level;}
+   const b=document.createElement('button');b.type='button';b.className='row glossary-row';const name=document.createElement('b');name.textContent=t.title;const arrow=document.createElement('span');arrow.className='chev';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');b.append(name,arrow);b.onclick=()=>showTerm(t.id,b);result.append(b);
+  }
  }
+ clear.onclick=()=>{input.value='';render();input.focus({preventScroll:true});};
  input.oninput=render;render();showStudyDialog(d);
 }
+
 function bindDraft(card,question,inline=false){
  if(!card)return;
  const trigger=document.createElement('button');trigger.type='button';trigger.className=inline?'draft-trigger draft-inline':'draft-trigger';trigger.setAttribute('aria-label','Черновик');trigger.setAttribute('aria-haspopup','dialog');trigger.title='Черновик';
@@ -2340,7 +2366,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.96';
+const APP_VERSION = '1.97';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
