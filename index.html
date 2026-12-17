@@ -406,6 +406,19 @@ body[data-area="diagnostic"] .practice-card>.opts{width:100%;margin:0;position:s
 .study-font-range{display:flex;justify-content:space-between;color:var(--soft);font-size:13px}
 #study-font-value{font-variant-numeric:tabular-nums;color:var(--soft)}
 
+
+#tabs button[data-t="profile"]{color:var(--ink);font-weight:600}
+#tabs button[data-t="profile"] span{background:#FFB627;color:#1B2B4B;border:1px solid #D49B22}
+#tabs button[data-t="profile"].on span{box-shadow:0 0 0 2px color-mix(in srgb,#FFB627 36%,transparent)}
+#tabs button{white-space:nowrap}
+#app .home-profile-button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px;font:inherit;font-weight:600;border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer}
+#app .home-profile-raised{margin:16px 0 0;--home-radius:14px}
+#app .profile-summary{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#app .profile-avatar{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#FFB627;color:#1B2B4B}
+#app .profile-avatar svg{width:36px;height:36px}
+#app .profile-summary h2{margin:0;overflow-wrap:anywhere;max-width:100%}
+.reset-confirm{margin:12px 0}.reset-confirm p{line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -419,7 +432,7 @@ body[data-area="diagnostic"] .practice-card>.opts{width:100%;margin:0;position:s
 </script>
 <div id="update-banner" hidden role="status"><b>Доступна новая версия</b><p>Обновление сохранит учебный прогресс. Лучше завершить текущее упражнение.</p><button class="btn" id="update-now">Обновить приложение</button><button class="btn alt" id="update-later">Позже</button></div>
 <div id="app"></div>
-<nav id="tabs"><button data-t="main"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></svg></span>Главная</button><button data-t="book"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg></span>Темы</button><button data-t="ex"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4z"/></svg></span>Упражнения</button><button data-t="pr"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16V13"/></svg></span>Прогресс</button></nav>
+<nav id="tabs"><button data-t="main"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></svg></span>Главная</button><button data-t="book"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg></span>Темы</button><button data-t="profile" aria-label="Мой профиль"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span>Профиль</button><button data-t="ex"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4z"/></svg></span>Упражнения</button><button data-t="pr"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16V13"/></svg></span>Прогресс</button></nav>
 <script src="config.js"></script>
 <script>
 
@@ -558,31 +571,20 @@ function cleanAssessment(a){
  return {answers:a.answers.map(x=>({i:x.i,ok:x.ok})),recommended:a.recommended,level:a.level};
 }
 let learner=null,assessment=null,diagnostic=null;
-function isSignedOut(){try{return localStorage.getItem(SIGNED_OUT_KEY)==='1'}catch(e){return false}}
-function loadLearner(){learner=isSignedOut()?null:cleanProfile(readLocalObject(PROFILE_KEY));assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;}
-function signOut(){
- try{localStorage.setItem(SIGNED_OUT_KEY,'1')}catch(e){const status=$e('profile-session-error');if(status)status.textContent='Не удалось выйти из профиля. Проверь настройки хранения данных.';return;}
- learner=null;assessment=null;diagnostic=null;pausedPractice=null;trainingOrigin=null;tab='main';signedOutPage();
-}
-function signedOutPage(){
- const saved=cleanProfile(readLocalObject(PROFILE_KEY));if(!saved)return profilePage();
- nav(0);document.body.dataset.area='profile';setRouteBack(null);window.scrollTo(0,0);
- $.innerHTML='<h1>Математика</h1><div class="card"><h2 class="mid">Вход в профиль</h2><p class="mid">'+safeName(saved.name)+'</p><p class="sub">Твой профиль и учебный прогресс сохранены на этом устройстве.</p><button class="btn" id="sign-in">Войти в профиль</button><p class="sub" id="sign-in-error" role="alert"></p></div>';
- $e('sign-in').onclick=()=>{try{localStorage.removeItem(SIGNED_OUT_KEY)}catch(e){$e('sign-in-error').textContent='Не удалось войти в профиль.';return;}loadLearner();tab='main';home();};
-}
+function loadLearner(){try{localStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}learner=cleanProfile(readLocalObject(PROFILE_KEY));assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;}
 function saveLearner(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(learner));if(assessment)localStorage.setItem(DIAG_KEY,JSON.stringify(assessment));else localStorage.removeItem(DIAG_KEY);return true}catch(e){return false}}
 const safeName=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function suggestedGrade(age){return age>=18?5:Math.max(1,Math.min(11,age-6));}
 function profileStart(p=learner){const requested=p?.grade??suggestedGrade(p?.age??7);return COURSE_GRADES.filter(g=>g<=requested).pop()||COURSE_GRADES[0];}
 function profilePage(edit=false){
- nav(0);document.body.dataset.area='profile';setRouteBack(edit?()=>{tab='settings';home()}:null);window.scrollTo(0,0);
+ nav(0);document.body.dataset.area='profile';setRouteBack(edit?()=>{tab='profile';home()}:null);window.scrollTo(0,0);
  $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><p class="sub">'+(edit?'Настрой данные для обучения.':'Подберём задания под твой уровень.')+'</p><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя"><label for="learner-age">Сколько тебе лет?</label><input id="learner-age" type="number" inputmode="numeric" min="4" max="120" step="1" required placeholder="Возраст"><label for="learner-grade">В каком классе ты учишься? <small>(необязательно)</small></label><select id="learner-grade"><option value="">Не указывать</option>'+Array.from({length:11},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' класс</option>').join('')+'</select><p class="sub" id="profile-suggestion"></p><p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">Имя и возраст сохраняются только на этом устройстве. Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':'');
  const name=$e('learner-name'),age=$e('learner-age'),grade=$e('learner-grade');
  if(learner){name.value=learner.name;age.value=learner.age;grade.value=learner.grade??''}
  const suggest=()=>{const n=Number(age.value),g=Number(grade.value);$e('profile-suggestion').textContent=Number.isInteger(n)&&n>=4&&n<=120?'Начало теста: '+(g||suggestedGrade(n))+' класс.'+(g>9||!g&&suggestedGrade(n)>9?' Пока доступны задания до 9 класса.':''):'';};
  age.oninput=grade.onchange=suggest;suggest();
- $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value,age:Number(age.value),grade:grade.value?Number(grade.value):null});if(!p){$e('profile-error').textContent='Введи имя и возраст от 4 до 120 лет.';return;}const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='settings';home()}else{try{localStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}selectGrade(profileStart());test();}};
- if(edit)$e('profile-back').onclick=()=>{tab='settings';home()};
+ $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value,age:Number(age.value),grade:grade.value?Number(grade.value):null});if(!p){$e('profile-error').textContent='Введи имя и возраст от 4 до 120 лет.';return;}const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='profile';home()}else{selectGrade(profileStart());test();}};
+ if(edit)$e('profile-back').onclick=()=>{tab='profile';home()};
 }
 function diagnosticExit(){diagnostic=null;tab='main';home();}
 function test(){
@@ -654,10 +656,11 @@ function showAssessment(){
  $.innerHTML='<h1>Результат теста</h1>'+assessmentCard()+'<button class="btn" id="diag-learn">Начать обучение</button><button class="btn alt" id="diag-home">На главную</button>';
  $e('diag-home').onclick=diagnosticExit;$e('diag-learn').onclick=()=>{const id=assessment.recommended;storeTopic(id);theory(id,goHome,'Главная');};
 }
-function profileSettings(){
- return learner?'<div class="card"><b>Мой профиль</b><p class="sub">'+safeName(learner.name)+' · '+learner.age+' лет'+(learner.grade?' · '+learner.grade+' класс':'')+'</p><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'<button class="btn alt" id="sign-out">Выйти из профиля</button><p class="sub" id="profile-session-error" role="alert"></p></div>':'';
+function profileTab(){
+ $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><p class="sub">'+learner.age+' лет'+(learner.grade?' · '+learner.grade+' класс':'')+'</p><button class="btn alt" id="edit-learner">Изменить профиль</button></div><div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div>';
+ mountPageBack('profile-section-back','Главная',goHome,'Мой профиль');
+ $e('edit-learner').onclick=()=>profilePage(true);$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;$e('rs').onclick=resetAsk;
 }
-function bindProfileSettings(){if($e('edit-learner'))$e('edit-learner').onclick=()=>profilePage(true);if($e('repeat-diagnostic'))$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;if($e('sign-out'))$e('sign-out').onclick=signOut;}
 function dailyTopic(){
  if(!assessment)return null;
  const weak=assessmentWeak().filter(i=>pg(i)[0]<2),grade=assessment.level;
@@ -1368,9 +1371,9 @@ function bindGrade(fn){const el=$e('grade-pick'),strip=el.querySelector('.grade-
 function tile(id,k,title,desc){return '<button class="dashitem" id="'+id+'">'+UIIC[k]+'<b>'+title+'</b><small>'+desc+'</small></button>';}
 function action(id,k,title,desc){return '<button class="actionrow" id="'+id+'">'+UIIC[k]+'<span><b>'+title+'</b><small>'+desc+'</small></span><span style="flex:none" class="chev">›</span></button>';}
 function dailyPractice(){if(resumePractice())return;if(dailyReview())return reviewQuestion(mistakes.slice(0,5),0,0,goHome);const personal=dailyTopic();if(personal!==null){const d=[0,1,2].find(j=>lopen(personal,j)&&pg(personal)[j]<2)??0;trainingOrigin={i:personal,origin:{label:'Главная',go:goHome}};storeTopic(personal);return practice(personal,d);}const ids=catalogOrder().filter(i=>L[i].gr===chosenGrade);const i=lastTopic!==null&&ids.includes(lastTopic)&&pg(lastTopic).some(v=>v<2)?lastTopic:ids.find(i=>pg(i).some(v=>v<2))??ids[0];if(i===undefined)return;const d=[0,1,2].find(j=>lopen(i,j)&&pg(i)[j]<2)??0;trainingOrigin={i,origin:{label:'Главная',go:goHome}};storeTopic(i);practice(i,d);}
-function mainTab(){const ids=catalogOrder().filter(i=>L[i].gr===chosenGrade);const pending=pausedPractice;const i=pending?pending.i:assessment&&lastTopic===null?assessment.recommended:lastTopic!==null&&L[lastTopic].gr===chosenGrade?lastTopic:ids.find(i=>pg(i).some(v=>v<2))??ids[0];$.innerHTML='<div class="dashhead"><h1>Математика</h1><button class="iconbtn" id="open-settings" aria-label="Настройки">'+UIIC.settings+'</button></div><div class="sub" style="margin:6px 0">'+(learner?'Привет, '+safeName(learner.name)+'!':'')+'</div>'+(learner&&!assessment?'<div class="card"><b>Персональный план</b><p class="sub">Пройди входной тест, чтобы подобрать ежедневные задания.</p><button class="btn" id="home-diagnostic">Пройти тест</button></div>':'')+'<div style="margin:12px 0">'+gradePicker()+'</div>'+(i===undefined?'<div class="hero">Темы скоро появятся.</div>':'<div class="hero"><p class="sub">'+(pending?'Продолжить тренировку':i===lastTopic?'Продолжить обучение':'Начать обучение')+'</p><h2>'+L[i].t+'</h2>'+(pending?'<p class="sub">Задание '+(pending.n+1)+' из '+pending.total+'</p>':'')+'<button class="btn" id="resume">Продолжить</button></div>')+'<div class="dashgrid">'+tile('all-topics','book','Все темы','Учебник')+tile('training','pencil','Тренировка','Решать задачи')+tile('my-errors','review','Мои ошибки',mistakes.length+' заданий')+tile('my-bookmarks','bookmark','Закладки',bookmarks.size+' тем')+'</div><button type="button" class="hero daily-hero" id="daily-practice"><div class="dashhead"><b>Задачи на сегодня</b><span>'+Math.min(today(),GOAL)+' / '+GOAL+'</span></div><div class="bar sm"><i style="width:'+Math.min(100,today()/GOAL*100)+'%"></i></div><small>'+(today()>=GOAL?'Цель выполнена · Продолжить тренировку':dailyReview()?'Работа над ошибками':assessment?'Рекомендация: '+L[dailyTopic()].t:'Начать тренировку')+'</small></button>';
-$.querySelectorAll('#resume, #open-settings, .dashgrid > .dashitem').forEach(button=>{const wrap=document.createElement('div');wrap.className='home-raised'+(button.id==='resume'?' resume-raised':button.id==='open-settings'?' settings-raised':'');button.before(wrap);wrap.appendChild(button);});
-bindGrade(mainTab);if($e('home-diagnostic'))$e('home-diagnostic').onclick=test;$e('open-settings').onclick=()=>{tab='settings';home()};if($e('resume'))$e('resume').onclick=()=>{if(!resumePractice())theory(i,returnToAt(goHome),'Главная');};$e('daily-practice').onclick=dailyPractice;$e('all-topics').onclick=()=>{tab='book';home()};$e('training').onclick=()=>{tab='ex';home()};$e('my-errors').onclick=mistakesPage;$e('my-bookmarks').onclick=bookmarkList;}
+function mainTab(){const ids=catalogOrder().filter(i=>L[i].gr===chosenGrade);const pending=pausedPractice;const i=pending?pending.i:assessment&&lastTopic===null?assessment.recommended:lastTopic!==null&&L[lastTopic].gr===chosenGrade?lastTopic:ids.find(i=>pg(i).some(v=>v<2))??ids[0];$.innerHTML='<div class="dashhead"><h1>Математика</h1><button class="iconbtn" id="open-settings" aria-label="Настройки">'+UIIC.settings+'</button></div><div class="sub" style="margin:6px 0">'+(learner?'Привет, '+safeName(learner.name)+'!':'')+'</div>'+(learner&&!assessment?'<div class="card"><b>Персональный план</b><p class="sub">Пройди входной тест, чтобы подобрать ежедневные задания.</p><button class="btn" id="home-diagnostic">Пройти тест</button></div>':'')+'<div style="margin:12px 0">'+gradePicker()+'</div>'+(i===undefined?'<div class="hero">Темы скоро появятся.</div>':'<div class="hero"><p class="sub">'+(pending?'Продолжить тренировку':i===lastTopic?'Продолжить обучение':'Начать обучение')+'</p><h2>'+L[i].t+'</h2>'+(pending?'<p class="sub">Задание '+(pending.n+1)+' из '+pending.total+'</p>':'')+'<button class="btn" id="resume">Продолжить</button></div>')+'<button type="button" class="home-profile-button" id="my-profile"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg><span>Мой профиль</span></button><div class="dashgrid">'+tile('all-topics','book','Все темы','Учебник')+tile('training','pencil','Тренировка','Решать задачи')+tile('my-errors','review','Мои ошибки',mistakes.length+' заданий')+tile('my-bookmarks','bookmark','Закладки',bookmarks.size+' тем')+'</div><button type="button" class="hero daily-hero" id="daily-practice"><div class="dashhead"><b>Задачи на сегодня</b><span>'+Math.min(today(),GOAL)+' / '+GOAL+'</span></div><div class="bar sm"><i style="width:'+Math.min(100,today()/GOAL*100)+'%"></i></div><small>'+(today()>=GOAL?'Цель выполнена · Продолжить тренировку':dailyReview()?'Работа над ошибками':assessment?'Рекомендация: '+L[dailyTopic()].t:'Начать тренировку')+'</small></button>';
+$.querySelectorAll('#resume, #open-settings, #my-profile, .dashgrid > .dashitem').forEach(button=>{const wrap=document.createElement('div');wrap.className='home-raised'+(button.id==='resume'?' resume-raised':button.id==='open-settings'?' settings-raised':button.id==='my-profile'?' home-profile-raised':'');button.before(wrap);wrap.appendChild(button);});
+bindGrade(mainTab);if($e('home-diagnostic'))$e('home-diagnostic').onclick=test;$e('open-settings').onclick=()=>{tab='settings';home()};if($e('resume'))$e('resume').onclick=()=>{if(!resumePractice())theory(i,returnToAt(goHome),'Главная');};$e('my-profile').onclick=()=>{tab='profile';home()};$e('daily-practice').onclick=dailyPractice;$e('all-topics').onclick=()=>{tab='book';home()};$e('training').onclick=()=>{tab='ex';home()};$e('my-errors').onclick=mistakesPage;$e('my-bookmarks').onclick=bookmarkList;}
 // The catalogue is grouped without changing stable lesson IDs or stored progress.
 const CATALOG_GROUPS={"1":[["Числа и счёт",[50,10,16,51,52,11,12,14,19,64,66]],["Сложение и вычитание",[53,54,13,17,55,56,15,18,57]],["Текстовые задачи",[20]],["Величины и измерения",[21,58,59,60,61,65]],["Логика и данные",[24,25]],["Геометрия и ориентация",[23,62,22,63]]],"2":[["Числа и разряды",[0,26,67,27]],["Сложение и вычитание",[1,2,68,28,29,30]],["Умножение и деление",[3,69,4,70]],["Доли",[71]],["Текстовые задачи",[36,35]],["Величины и измерения",[31,32,72,33,34]],["Закономерности и данные",[74,73]],["Геометрия",[37,38,75]]],"3":[["Натуральные числа",[39,40]],["Арифметические действия",[41,42,43,44,5]],["Доли",[45]],["Величины и измерения",[46,47,48]],["Геометрия",[49]]],"4":[["Натуральные числа",[76,112]],["Арифметические действия",[113,77,78,114]],["Дроби",[6]],["Величины и измерения",[79]],["Текстовые задачи",[80,115]],["Геометрия",[81,116]]],"5":[["Натуральные числа",[82,83]],["Дроби",[84,117,118,119,85,120,86]],["Проценты и средние значения",[7,121]],["Уравнения",[9]],["Геометрия",[87]]],"6":[["Рациональные числа",[88,89,122]],["Отношения, пропорции и проценты",[8,90,123,124]],["Выражения и уравнения",[91,92]],["Статистика",[126]],["Геометрия и координаты",[93,125]]],"7":[["Степени и многочлены",[94,95,96,127]],["Уравнения и системы",[98,128]],["Функции",[97]],["Геометрия",[99,129,130,131]]],"8":[["Корни и алгебраические выражения",[100,103,132]],["Уравнения и неравенства",[101,102,133,134]],["Геометрия",[104,105,135,136]]],"9":[["Прогрессии",[106,107]],["Функции и уравнения",[108,137,138]],["Вероятность и комбинаторика",[109,139]],["Тригонометрия",[140,111]],["Геометрия и векторы",[110,141]]]};
 const catalogExpanded=new Map();
@@ -1444,16 +1447,22 @@ function bindStudySettings(){
  const input=$e('backup-file');$e('backup-load').onclick=()=>input.click();input.onchange=async()=>{const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>10000000)throw Error('Файл слишком большой.');const data=validateStudyBackup(JSON.parse(await file.text()));if(!confirm('Заменить текущий прогресс данными из резервной копии?'))return;applyStudyBackup(data);settingsTab();$e('backup-status').textContent='Прогресс восстановлен.';}catch(e){const status=$e('backup-status');if(status)status.textContent='Не удалось восстановить: '+(e.message||'неверный файл');}};
 }
 function settingsTab(){
- $.innerHTML='<h1>Настройки</h1>'+profileSettings()+appearanceSettings()+SFX.settings()+HAPTIC.settings()+studySettings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
- mountPageBack('settings-back','Главная',goHome,'Настройки',true);SFX.bind(); HAPTIC.bind(); bindAppearance();bindStudySettings();bindProfileSettings();
+ $.innerHTML='<h1>Настройки</h1>'+appearanceSettings()+SFX.settings()+HAPTIC.settings()+studySettings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
+ mountPageBack('settings-back','Главная',goHome,'Настройки',true);SFX.bind(); HAPTIC.bind(); bindAppearance();bindStudySettings();
  if(window.mathUpdates) window.mathUpdates.render();
 }
-function resetAsk(){
- $e('rs').outerHTML='<div class="card"><p class="mid">Точно сбросить весь прогресс, ошибки и серию? Это нельзя отменить.</p><button class="btn" id="ry">Да, сбросить</button><button class="btn alt" id="rn">Отмена</button></div>';
- $e('ry').onclick=()=>{prog=[];mistakes=[];startedTopics.clear();pausedPractice=null;saveStudy();sx={last:'',n:0,day:'',cnt:0};try{localStorage.removeItem('mp');localStorage.removeItem('ms')}catch(e){}home()};
- $e('rn').onclick=home;
+function resetLearningProgress(){
+ const keys=['mp','ms','math-mistakes','math-started','math-last-topic',DIAG_KEY,'math-grade'];
+ const prior={};const grade=profileStart();
+ try{for(const k of keys)prior[k]=localStorage.getItem(k);for(const k of keys)if(k!=='math-grade')localStorage.removeItem(k);localStorage.setItem('math-grade',String(grade));}
+ catch(e){for(const k of Object.keys(prior)){try{prior[k]===null?localStorage.removeItem(k):localStorage.setItem(k,prior[k]);}catch(err){}}return false;}
+ prog=[];mistakes=[];startedTopics.clear();sx={last:'',n:0,day:'',cnt:0};assessment=null;diagnostic=null;lastTopic=null;chosenGrade=grade;pausedPractice=null;trainingOrigin=null;return true;
 }
-function home(){if(!learner)return isSignedOut()?signedOutPage():profilePage();nav(1);mark();setRouteBack(tab==='main'?null:goHome);({main:mainTab,book:bookTab,ex:exTab,pr:progTab,settings:settingsTab})[tab]();window.scrollTo(0,0);}
+function resetAsk(){
+ $e('rs').outerHTML='<div class="reset-confirm"><p>Сбросить пройденные уровни, ошибки, серию, дневной прогресс и результат входного теста? Профиль, закладки и настройки сохранятся. Это действие нельзя отменить.</p><button class="btn" id="ry">Да, сбросить</button><button class="btn alt" id="rn">Отмена</button><p class="sub" id="reset-error" role="alert"></p></div>';
+ $e('ry').onclick=()=>{if(!resetLearningProgress()){$e('reset-error').textContent='Не удалось сбросить прогресс. Попробуй ещё раз.';return;}home();};$e('rn').onclick=home;
+}
+function home(){if(!learner)return profilePage();nav(1);mark();setRouteBack(tab==='main'?null:goHome);({main:mainTab,book:bookTab,ex:exTab,pr:progTab,profile:profileTab,settings:settingsTab})[tab]();window.scrollTo(0,0);}
 function addLessonContents(){
  const panel=$.querySelector('.stagepanel[data-panel="0"]>.card.th');if(!panel||panel.textContent.length<650)return;
  const candidates=Array.from(panel.querySelectorAll(':scope>h2,:scope>h3,:scope>h4,:scope>p>b:first-child,:scope>.percent-example>p:first-child>b,:scope>.rec>b:first-child'));
@@ -1650,7 +1659,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.62';
+const APP_VERSION = '1.63';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
