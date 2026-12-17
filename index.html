@@ -178,7 +178,7 @@ body[data-area="ex"] .node.lv .ic{background:color-mix(in srgb,var(--card) 55%,#
 body[data-area="ex"] .btn:not(.alt){background:#38834B;color:#fff;border:1px solid #38834B}
 .practice-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--learning-bg);display:flex;align-items:center;gap:10px;padding:10px 0}.practice-header .iconbtn{min-width:44px;min-height:44px}.practice-title{flex:1;min-width:0}.practice-title small{display:block;color:var(--soft);font-size:13px}.practice-title b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
 .practice-progress{display:flex;gap:12px;align-items:center;margin:14px 0 20px;font-size:14px;font-weight:600}.practice-segments{display:flex;flex:1;gap:3px}.practice-segments i{flex:1;height:9px;background:var(--line);border-radius:5px}.practice-segments i.filled{background:#38834B}
-.practice-card{padding:22px 16px;min-height:180px;display:flex;flex-direction:column;justify-content:center}.practice-card .q{text-align:center;font-size:clamp(17px,4.67vw,23px);overflow-wrap:anywhere;margin:8px 0 20px}.practice-card.numeric .q{margin:0}.practice-card.numeric{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.practice-card{padding:22px 16px;min-height:180px;display:flex;flex-direction:column;justify-content:center}.practice-card .q{text-align:center;font-size:clamp(18.7px,5.137vw,25.3px);overflow-wrap:anywhere;margin:8px 0 20px}.practice-card.numeric .q{margin:0}.practice-card.numeric{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
 .practice-card .opts{gap:12px}.practice-card .opt{border:1px solid var(--learning-edge);min-height:56px;box-shadow:0 2px 4px #0000000b;font-size:24px}.practice-card .opt.sel{background:var(--okbg);color:var(--ok);border-color:#69AA78}
 .practice-answer{font-size:28px;text-align:center;border:1px solid var(--learning-edge);min-height:54px;margin:4px 0 12px}.number-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.number-pad button{border:1px solid var(--learning-edge);background:var(--card);color:var(--ink);border-radius:13px;min-height:49px;font:inherit;font-size:24px;box-shadow:0 2px 4px #0000000b;cursor:pointer}.number-pad button:last-child{grid-column:1/-1;min-height:38px;font-size:18px}.number-pad button:disabled{opacity:.45}.practice-check{min-height:52px;margin-top:18px}.practice-footer{display:flex;justify-content:space-between;gap:12px;margin:12px 0}
 
@@ -318,8 +318,9 @@ body[data-area="book"] .lesson-sticky .unified-back-row{margin:0}
 .practice-card,.review-help-card{
  display:grid;grid-template-columns:36px minmax(0,1fr) 36px;
  align-items:center;justify-content:stretch;gap:12px 6px;
- min-height:0;padding:14px 10px;
+ min-height:0;padding:22px 12px;
 }
+.review-help-card>.q{font-size:20.9px}
 .practice-card>.q,.practice-card.numeric>.q,.review-help-card>.q{
  grid-column:2;grid-row:1;min-width:0;margin:0;text-align:center;
  line-height:1.35;overflow-wrap:break-word;text-wrap:balance;
@@ -1424,7 +1425,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.51';
+const APP_VERSION = '1.52';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
