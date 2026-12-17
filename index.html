@@ -710,7 +710,12 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .work-meter span{margin-left:7px;white-space:nowrap}
 .work-options label{display:flex;align-items:center;min-height:44px;gap:10px;line-height:1.3}
 .work-options input[type=checkbox]{flex:none;accent-color:#37834c;width:21px;height:21px;margin:0}
-.work-options select{width:100%;border-radius:12px;background:var(--card);color:var(--ink);padding:10px;font-size:16px;border:1px solid var(--soft)}
+.mix-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:7px 0 12px}
+.mix-levels button{min-height:44px;padding:3px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:clamp(13px,3.7vw,16px);font-weight:600}
+.mix-levels button[aria-pressed=true]{background:#B4D9B8;color:#192B49;border:2px solid #42835A}
+.work-options .mix-label{display:flex;align-items:center;justify-content:space-between;min-height:0;margin-top:14px;font-size:13px;font-weight:600;color:var(--soft)}
+#mix-count{display:block;width:100%;margin:0;height:44px;accent-color:#38834E}
+#mix-value{font-size:17px;color:var(--ink);font-weight:700}
 .work-options summary{cursor:pointer;font-weight:700;padding:10px 0}
 @media(max-width:370px){.work-modes button{grid-template-columns:1fr;gap:4px;font-size:14px}.work-modes svg{width:22px;height:22px}.work-heading{font-size:17px}}
 </style></head>
@@ -1903,21 +1908,20 @@ function workErrors(){mistakesPage(workHome)}
 function mixOptions(c={}){
  nav(1);tab='ex';mark();setRouteBack(workHome);window.scrollTo(0,0);
  const groups=catalogSections(chosenGrade);
- $.innerHTML='<h1>Своя тренировка</h1><form class="work-options"><div class="card"><label for="mix-grade">Класс</label><select id="mix-grade">'+COURSE_GRADES.map(g=>'<option value="'+g+'">'+g+' класс</option>').join('')+'</select><label for="mix-d">Уровень</label><select id="mix-d">'+LV.map((s,d)=>'<option value="'+d+'">'+s+'</option>').join('')+'</select><label for="mix-count">Количество заданий</label><select id="mix-count"><option>5</option><option>10</option><option>20</option></select><p class="sub">Ответы попадут в статистику. Для прохождения уровней выбери тренировку по теме.</p></div><div class="card"><b>Выбери темы</b>'+
+ $.innerHTML='<h1>Своя тренировка</h1><form class="work-options"><div class="card">'+gradePicker()+'<div class="mix-label" id="mix-level-label">Уровень</div><div class="mix-levels" role="group" aria-labelledby="mix-level-label">'+LV.map((s,d)=>'<button type="button" data-mix-level="'+d+'" aria-pressed="'+(d===(c.difficulty??0))+'">'+s+'</button>').join('')+'</div><label class="mix-label" for="mix-count">Количество заданий<output id="mix-value" for="mix-count"></output></label><input id="mix-count" type="range" min="1" max="30" step="1" value="'+(c.count??5)+'"><p class="sub">Ответы попадут в статистику. Для прохождения уровней выбери тренировку по теме.</p></div><div class="card"><b>Выбери темы</b>'+
  groups.map((g,j)=>'<details '+(!j||g.ids.some(i=>c.ids?.includes(i))?'open':'')+'><summary>'+g.name+'</summary>'+g.ids.map(i=>'<label><input type="checkbox" value="'+i+'" '+(c.ids?.includes(i)?'checked':'')+'>'+L[i].t+'</label>').join('')+'</details>').join('')+'</div><button class="btn" id="mix-go" disabled>Начать</button></form>';
  mountPageBack('mix-back','Упражнения',workHome);
  const form=$.querySelector('form'),ids=()=>Array.from(form.querySelectorAll('input:checked'),x=>+x.value);
- $e('mix-d').value=c.difficulty??0;$e('mix-count').value=c.count??5;
- const grade=$e('mix-grade');grade.value=chosenGrade;
- form.onchange=e=>{
-  if(e?.target===grade&&+grade.value!==chosenGrade){
-   selectGrade(+grade.value);
-   mixOptions({difficulty:+$e('mix-d').value,count:+$e('mix-count').value});
-   return;
-  }
-  $e('mix-go').disabled=!ids().length;
- };form.onchange();
- form.onsubmit=e=>{e.preventDefault();if(ids().length)beginMix({grade:chosenGrade,ids:ids(),count:+$e('mix-count').value,difficulty:+$e('mix-d').value})};
+ let difficulty=c.difficulty??0;
+ const count=$e('mix-count'),buttons=form.querySelectorAll('[data-mix-level]');
+ count.oninput=()=>{$e('mix-value').textContent=count.value};count.oninput();
+ buttons.forEach(b=>b.onclick=()=>{
+  difficulty=Number(b.dataset.mixLevel);
+  buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ });
+ bindGrade(()=>mixOptions({difficulty,count:+count.value}));
+ form.onchange=()=>{$e('mix-go').disabled=!ids().length};form.onchange();
+ form.onsubmit=e=>{e.preventDefault();if(ids().length)beginMix({grade:chosenGrade,ids:ids(),count:+count.value,difficulty})};
 }
 
 function beginMix(settings){
@@ -2521,7 +2525,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.1.2';
+const APP_VERSION = '2.1.3';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
