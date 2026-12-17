@@ -1,12 +1,12 @@
 // Release version must match APP_VERSION in index.html.
-const VERSION = '1.73';
+const VERSION = '1.74';
 const PREFIX = 'math-' + self.registration.scope + '-';
 const CACHE = PREFIX + VERSION;
 const ROOT = new URL(self.registration.scope);
 const INDEX = new URL('index.html', ROOT).href;
 const CORE = ['index.html','config.js'];
 const OPTIONAL = ['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
-const ASSETS = OPTIONAL.concat(OPTIONAL.map(p=>p+'?v=19'),['manifest.webmanifest?v=21']);
+const ASSETS = OPTIONAL.concat(OPTIONAL.map(p=>p+'?v=19'),['manifest.webmanifest?v=22']);
 const SHELL = CORE.concat(ASSETS).map(p=>new URL(p,ROOT).href);
 self.addEventListener('install', e => {
   e.waitUntil((async()=>{
