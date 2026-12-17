@@ -590,36 +590,33 @@ const $e=id=>document.getElementById(id);
 const PROFILE_KEY='math-profile-v1', DIAG_KEY='math-diagnostic-v1', SIGNED_OUT_KEY='math-profile-signed-out', DIAG_TOTAL=20;
 function readLocalObject(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
 function cleanProfile(p){
- if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.trim().length>50||!Number.isInteger(p.age)||p.age<4||p.age>120||!(p.grade===null||Number.isInteger(p.grade)&&p.grade>=1&&p.grade<=11))return null;
- return {name:p.name.trim(),age:p.age,grade:p.grade};
+ if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.trim().length>50)return null;
+ return {name:p.name.trim()};
 }
 function cleanAssessment(a){
  if(!a||!Array.isArray(a.answers)||![18,DIAG_TOTAL].includes(a.answers.length)||!a.answers.every(x=>x&&Number.isInteger(x.i)&&L[x.i]&&typeof x.ok==='boolean')||!Number.isInteger(a.recommended)||!L[a.recommended]||!Number.isInteger(a.level)||!COURSE_GRADES.includes(a.level))return null;
  return {answers:a.answers.map(x=>({i:x.i,ok:x.ok})),recommended:a.recommended,level:a.level};
 }
 let learner=null,assessment=null,diagnostic=null;
-function loadLearner(){try{localStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}learner=cleanProfile(readLocalObject(PROFILE_KEY));assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;}
+function loadLearner(){try{localStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}const raw=readLocalObject(PROFILE_KEY);learner=cleanProfile(raw);assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;if(learner&&raw&&(Object.keys(raw).length!==1||raw.name!==learner.name)){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(learner));}catch(e){}}}
 function saveLearner(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(learner));if(assessment)localStorage.setItem(DIAG_KEY,JSON.stringify(assessment));else localStorage.removeItem(DIAG_KEY);return true}catch(e){return false}}
 const safeName=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function suggestedGrade(age){return age>=18?5:Math.max(1,Math.min(11,age-6));}
-function profileStart(p=learner){const requested=p?.grade??suggestedGrade(p?.age??7);return COURSE_GRADES.filter(g=>g<=requested).pop()||COURSE_GRADES[0];}
+function profileStart(){return COURSE_GRADES.includes(chosenGrade)?chosenGrade:COURSE_GRADES[0];}
 function profilePage(edit=false){
  nav(0);document.body.dataset.area='profile';setRouteBack(edit?()=>{tab='profile';home()}:null);window.scrollTo(0,0);
- $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><p class="sub">'+(edit?'Настрой данные для обучения.':'Подберём задания под твой уровень.')+'</p><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя"><label for="learner-age">Сколько тебе лет?</label><input id="learner-age" type="number" inputmode="numeric" min="4" max="120" step="1" required placeholder="Возраст"><label for="learner-grade">В каком классе ты учишься? <small>(необязательно)</small></label><select id="learner-grade"><option value="">Не указывать</option>'+Array.from({length:11},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' класс</option>').join('')+'</select><p class="sub" id="profile-suggestion"></p><p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">Имя и возраст сохраняются только на этом устройстве. Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':'');
- const name=$e('learner-name'),age=$e('learner-age'),grade=$e('learner-grade');
- if(learner){name.value=learner.name;age.value=learner.age;grade.value=learner.grade??''}
- const suggest=()=>{const n=Number(age.value),g=Number(grade.value);$e('profile-suggestion').textContent=Number.isInteger(n)&&n>=4&&n<=120?'Начало теста: '+(g||suggestedGrade(n))+' класс.'+(g>9||!g&&suggestedGrade(n)>9?' Пока доступны задания до 9 класса.':''):'';};
- age.oninput=grade.onchange=suggest;suggest();
- $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value,age:Number(age.value),grade:grade.value?Number(grade.value):null});if(!p){$e('profile-error').textContent='Введи имя и возраст от 4 до 120 лет.';return;}const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='profile';home()}else{selectGrade(profileStart());test();}};
+ $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя"><p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">Имя сохраняется только на этом устройстве. Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':'');
+ const name=$e('learner-name');if(learner)name.value=learner.name;
+ $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value});if(!p){$e('profile-error').textContent='Введи имя длиной от 1 до 50 символов.';return;}const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}tab=edit?'profile':'main';home();};
  if(edit)$e('profile-back').onclick=()=>{tab='profile';home()};
 }
+
 function diagnosticExit(){diagnostic=null;tab='main';home();}
 function test(){
  if(!learner)return home();
  diagnostic=null;nav(0);document.body.dataset.area='diagnostic';setRouteBack(diagnosticExit);window.scrollTo(0,0);
  const g=profileStart();
- $.innerHTML='<h1>Входной тест</h1><div class="card"><h2>Определим твой уровень</h2><p>Начнём с '+g+' класса. Сложность будет меняться в зависимости от ответов.</p><p class="sub">'+DIAG_TOTAL+' заданий · без подсказок и ограничения по времени.</p><p>Если не знаешь ответ, пропусти задание. Результат поможет подобрать темы на каждый день.</p><button class="btn" id="diag-start">Начать тест</button><button class="btn alt" id="diag-zero">Начать с 1 класса</button></div><button class="btn alt" id="diag-skip">'+(assessment?'На главную':'Пройти позже')+'</button>';
- $e('diag-start').onclick=()=>startDiagnostic(g);$e('diag-zero').onclick=()=>startDiagnostic(1);$e('diag-skip').onclick=diagnosticExit;
+ $.innerHTML='<h1>Входной тест</h1><div class="card"><h2>Определим твой уровень</h2><p>Начнём с '+g+' класса. Сложность будет меняться в зависимости от ответов.</p><p class="sub">'+DIAG_TOTAL+' заданий · без подсказок и ограничения по времени.</p><p>Если не знаешь ответ, пропусти задание. Результат поможет подобрать темы на каждый день.</p><button class="btn" id="diag-start">Начать тест</button>'+(g!==1?'<button class="btn alt" id="diag-zero">Начать с 1 класса</button>':'')+'</div><button class="btn alt" id="diag-skip">'+(assessment?'На главную':'Пройти позже')+'</button>';
+ $e('diag-start').onclick=()=>startDiagnostic(g);if($e('diag-zero'))$e('diag-zero').onclick=()=>startDiagnostic(1);$e('diag-skip').onclick=diagnosticExit;
 }
 const DIAG_GROUPS=['Арифметика','Дроби','Проценты и пропорции','Алгебра','Геометрия','Задачи, данные и величины'];
 function diagGroup(i){
@@ -684,7 +681,7 @@ function showAssessment(){
  $e('diag-home').onclick=diagnosticExit;$e('diag-learn').onclick=()=>{const id=assessment.recommended;storeTopic(id);theory(id,goHome,'Главная');};
 }
 function profileTab(){
- $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><p class="sub">'+learner.age+' лет'+(learner.grade?' · '+learner.grade+' класс':'')+'</p><button class="btn alt" id="edit-learner">Изменить профиль</button></div><button type="button" class="btn alt" id="profile-progress">'+UIIC.chart+'<span>Прогресс</span></button><div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div>';
+ $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><button class="btn alt" id="edit-learner">Изменить профиль</button></div><button type="button" class="btn alt" id="profile-progress">'+UIIC.chart+'<span>Прогресс</span></button><div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div>';
  mountPageBack('profile-section-back','Главная',goHome,'Мой профиль');
  $e('profile-progress').onclick=()=>openProgress('profile');$e('edit-learner').onclick=()=>profilePage(true);$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;$e('rs').onclick=resetAsk;
 }
@@ -1809,7 +1806,7 @@ showStartupResume();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.81';
+const APP_VERSION = '1.82';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
