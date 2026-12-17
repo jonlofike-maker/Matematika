@@ -278,7 +278,8 @@ body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(-
 /* Bookmarks use the same warm tint as their home-screen tile. */
 :root body[data-area="bookmarks"]{--area-accent:#D5AA56;--area-tint:#D5AA56;--area-paper:color-mix(in srgb,var(--card) 88%,#D5AA56 12%);--area-grid:color-mix(in srgb,var(--area-paper) 76%,var(--area-tint) 24%)}
 
-.logical-back small{display:block;font-size:13px;font-weight:400;color:var(--soft);margin-top:2px}
+#lesson-back.logical-back{width:100%;min-height:58px;flex-direction:column;gap:3px;padding:9px 14px;text-align:center;line-height:1.2;white-space:normal}
+#lesson-back.logical-back small{display:block;max-width:100%;font-size:13px;font-weight:400;color:var(--soft);line-height:1.25;overflow-wrap:anywhere}
 /* White paper on the home screen only, with a subtle neutral grid. */
 :root[data-theme="light"] body[data-area="main"]{--area-paper:#FFFFFF;--area-grid:#E5EAF0}
 @media(prefers-color-scheme:light){:root:not([data-theme="dark"]) body[data-area="main"]{--area-paper:#FFFFFF;--area-grid:#E5EAF0}}
@@ -1363,7 +1364,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.44';
+const APP_VERSION = '1.45';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
