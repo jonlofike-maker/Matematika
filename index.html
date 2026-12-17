@@ -381,6 +381,31 @@ body[data-area="diagnostic"] .practice-card>.opts{width:100%;margin:0;position:s
 .diag-stat{margin:14px 0}
 .diag-stat>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .diag-stat span{color:var(--soft);white-space:nowrap}
+
+/* Same-width side columns keep section titles centered on the screen. */
+#app>h1,#app>h2,#app>.page-context:not(.unified-back-row){text-align:center;overflow-wrap:anywhere}
+#app>.dashhead:has(>h1),#app>.dashhead:has(>h2),#app>.grade-catalog>.dashhead,
+#app>.unified-back-row,#app>.lesson-sticky>.unified-back-row,#app>.practice-header{
+ display:grid;grid-template-columns:50px minmax(0,1fr) 50px;align-items:center;gap:8px;
+}
+#app>.dashhead>h1,#app>.dashhead>h2,#app>.grade-catalog>.dashhead>h1,
+#app>.unified-back-row>:is(h1,h2,span),#app>.lesson-sticky>.unified-back-row>span,
+#app>.practice-header>.practice-title{
+ grid-column:2;grid-row:1;text-align:center;min-width:0;margin:0;overflow-wrap:anywhere;text-wrap:balance;
+}
+#app .unified-back-row>.screen-back-arrow,#app>.practice-header>:first-child{
+ grid-column:1;grid-row:1;justify-self:start;
+}
+#app>.dashhead>.iconbtn:not(.screen-back-arrow),#app>.dashhead>.settings-raised,
+#app .unified-back-row>.quick-sound,#app>.practice-header>.quick-sound{
+ grid-column:3;grid-row:1;justify-self:end;
+}
+#app>.dashhead>.settings-raised{width:50px}
+.study-font-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#study-font-slider{display:block;width:100%;padding:0;border:0;background:transparent;accent-color:#648BA6;height:44px;margin:4px 0 0;cursor:pointer}
+.study-font-range{display:flex;justify-content:space-between;color:var(--soft);font-size:13px}
+#study-font-value{font-variant-numeric:tabular-nums;color:var(--soft)}
+
 </style>
 </head>
 <body>
@@ -497,7 +522,9 @@ const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const open=()=>true;
 
 let GOAL=10,studyScale=1;
-try{const g=Number(localStorage.getItem('math-goal'));if([5,10,20,30].includes(g))GOAL=g;const f=Number(localStorage.getItem('math-study-font'));if([.9,1,1.1,1.2].includes(f))studyScale=f;}catch(e){}
+const FONT_MIN=90,FONT_MAX=150,FONT_STEP=5;
+function validStudyScale(n){return typeof n==='number'&&Number.isFinite(n)&&n>=FONT_MIN/100&&n<=FONT_MAX/100&&Math.abs(n*100/FONT_STEP-Math.round(n*100/FONT_STEP))<1e-8;}
+try{const g=Number(localStorage.getItem('math-goal'));if([5,10,20,30].includes(g))GOAL=g;const f=Number(localStorage.getItem('math-study-font'));if(validStudyScale(f))studyScale=f;}catch(e){}
 document.documentElement.style.setProperty('--study-scale',String(studyScale));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let sx={last:'',n:0,day:'',cnt:0};
@@ -520,7 +547,7 @@ const $e=id=>document.getElementById(id);
 
 
 // Local learner profile and bounded adaptive assessment. No account or server required.
-const PROFILE_KEY='math-profile-v1', DIAG_KEY='math-diagnostic-v1', DIAG_TOTAL=20;
+const PROFILE_KEY='math-profile-v1', DIAG_KEY='math-diagnostic-v1', SIGNED_OUT_KEY='math-profile-signed-out', DIAG_TOTAL=20;
 function readLocalObject(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
 function cleanProfile(p){
  if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.trim().length>50||!Number.isInteger(p.age)||p.age<4||p.age>120||!(p.grade===null||Number.isInteger(p.grade)&&p.grade>=1&&p.grade<=11))return null;
@@ -531,7 +558,18 @@ function cleanAssessment(a){
  return {answers:a.answers.map(x=>({i:x.i,ok:x.ok})),recommended:a.recommended,level:a.level};
 }
 let learner=null,assessment=null,diagnostic=null;
-function loadLearner(){learner=cleanProfile(readLocalObject(PROFILE_KEY));assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;}
+function isSignedOut(){try{return localStorage.getItem(SIGNED_OUT_KEY)==='1'}catch(e){return false}}
+function loadLearner(){learner=isSignedOut()?null:cleanProfile(readLocalObject(PROFILE_KEY));assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;}
+function signOut(){
+ try{localStorage.setItem(SIGNED_OUT_KEY,'1')}catch(e){const status=$e('profile-session-error');if(status)status.textContent='Не удалось выйти из профиля. Проверь настройки хранения данных.';return;}
+ learner=null;assessment=null;diagnostic=null;pausedPractice=null;trainingOrigin=null;tab='main';signedOutPage();
+}
+function signedOutPage(){
+ const saved=cleanProfile(readLocalObject(PROFILE_KEY));if(!saved)return profilePage();
+ nav(0);document.body.dataset.area='profile';setRouteBack(null);window.scrollTo(0,0);
+ $.innerHTML='<h1>Математика</h1><div class="card"><h2 class="mid">Вход в профиль</h2><p class="mid">'+safeName(saved.name)+'</p><p class="sub">Твой профиль и учебный прогресс сохранены на этом устройстве.</p><button class="btn" id="sign-in">Войти в профиль</button><p class="sub" id="sign-in-error" role="alert"></p></div>';
+ $e('sign-in').onclick=()=>{try{localStorage.removeItem(SIGNED_OUT_KEY)}catch(e){$e('sign-in-error').textContent='Не удалось войти в профиль.';return;}loadLearner();tab='main';home();};
+}
 function saveLearner(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(learner));if(assessment)localStorage.setItem(DIAG_KEY,JSON.stringify(assessment));else localStorage.removeItem(DIAG_KEY);return true}catch(e){return false}}
 const safeName=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function suggestedGrade(age){return age>=18?5:Math.max(1,Math.min(11,age-6));}
@@ -543,12 +581,12 @@ function profilePage(edit=false){
  if(learner){name.value=learner.name;age.value=learner.age;grade.value=learner.grade??''}
  const suggest=()=>{const n=Number(age.value),g=Number(grade.value);$e('profile-suggestion').textContent=Number.isInteger(n)&&n>=4&&n<=120?'Начало теста: '+(g||suggestedGrade(n))+' класс.'+(g>9||!g&&suggestedGrade(n)>9?' Пока доступны задания до 9 класса.':''):'';};
  age.oninput=grade.onchange=suggest;suggest();
- $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value,age:Number(age.value),grade:grade.value?Number(grade.value):null});if(!p){$e('profile-error').textContent='Введи имя и возраст от 4 до 120 лет.';return;}const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='settings';home()}else{selectGrade(profileStart());test();}};
+ $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value,age:Number(age.value),grade:grade.value?Number(grade.value):null});if(!p){$e('profile-error').textContent='Введи имя и возраст от 4 до 120 лет.';return;}const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='settings';home()}else{try{localStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}selectGrade(profileStart());test();}};
  if(edit)$e('profile-back').onclick=()=>{tab='settings';home()};
 }
 function diagnosticExit(){diagnostic=null;tab='main';home();}
 function test(){
- if(!learner)return profilePage();
+ if(!learner)return home();
  diagnostic=null;nav(0);document.body.dataset.area='diagnostic';setRouteBack(diagnosticExit);window.scrollTo(0,0);
  const g=profileStart();
  $.innerHTML='<h1>Входной тест</h1><div class="card"><h2>Определим твой уровень</h2><p>Начнём с '+g+' класса. Сложность будет меняться в зависимости от ответов.</p><p class="sub">'+DIAG_TOTAL+' заданий · без подсказок и ограничения по времени.</p><p>Если не знаешь ответ, пропусти задание. Результат поможет подобрать темы на каждый день.</p><button class="btn" id="diag-start">Начать тест</button><button class="btn alt" id="diag-zero">Начать с 1 класса</button></div><button class="btn alt" id="diag-skip">'+(assessment?'На главную':'Пройти позже')+'</button>';
@@ -617,9 +655,9 @@ function showAssessment(){
  $e('diag-home').onclick=diagnosticExit;$e('diag-learn').onclick=()=>{const id=assessment.recommended;storeTopic(id);theory(id,goHome,'Главная');};
 }
 function profileSettings(){
- return learner?'<div class="card"><b>Мой профиль</b><p class="sub">'+safeName(learner.name)+' · '+learner.age+' лет'+(learner.grade?' · '+learner.grade+' класс':'')+'</p><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div>':'';
+ return learner?'<div class="card"><b>Мой профиль</b><p class="sub">'+safeName(learner.name)+' · '+learner.age+' лет'+(learner.grade?' · '+learner.grade+' класс':'')+'</p><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'<button class="btn alt" id="sign-out">Выйти из профиля</button><p class="sub" id="profile-session-error" role="alert"></p></div>':'';
 }
-function bindProfileSettings(){if($e('edit-learner'))$e('edit-learner').onclick=()=>profilePage(true);if($e('repeat-diagnostic'))$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;}
+function bindProfileSettings(){if($e('edit-learner'))$e('edit-learner').onclick=()=>profilePage(true);if($e('repeat-diagnostic'))$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;if($e('sign-out'))$e('sign-out').onclick=signOut;}
 function dailyTopic(){
  if(!assessment)return null;
  const weak=assessmentWeak().filter(i=>pg(i)[0]<2),grade=assessment.level;
@@ -1358,7 +1396,7 @@ function progTab(){
 function appearanceSettings(){let mode='system';try{mode=localStorage.getItem('math-appearance')||'system'}catch(e){}const paths={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dark:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7v7" stroke-width="1.5"/><path d="M12 7a3.5 3.5 0 0 1 0 7z" fill="currentColor"/><path d="M12 7a3.5 3.5 0 0 0 0 7"/>'};return '<div class="card"><b>Оформление</b><div class="appearance-grid" role="group" aria-label="Оформление">'+[['light','Светлый'],['dark','Тёмный'],['system','Как в системе']].map(([v,t])=>'<button type="button" class="appearance-choice'+(mode===v?' selected':'')+'" data-appearance="'+v+'" aria-label="'+t+'" title="'+t+'" aria-pressed="'+(mode===v)+'"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[v]+'</svg><span class="appearance-check" aria-hidden="true">'+(mode===v?'✓':'')+'</span></button>').join('')+'</div></div>';}
 function bindAppearance(){const buttons=[...$.querySelectorAll('[data-appearance]')];buttons.forEach(b=>b.onclick=()=>{const v=b.dataset.appearance;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{localStorage.setItem('math-appearance',v)}catch(err){}buttons.forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));x.querySelector('.appearance-check').textContent=on?'✓':'';});});}
 function studySettings(){
- return '<div class="card"><b>Размер текста</b><p class="sub">Условия, учебник и объяснения</p><div class="study-setting-options">'+[[.9,'Меньше'],[1,'Обычный'],[1.1,'Крупнее'],[1.2,'Очень крупный']].map(([v,t])=>'<button type="button" data-study-font="'+v+'" aria-pressed="'+(v===studyScale)+'" class="'+(v===studyScale?' selected':'')+'">'+t+'</button>').join('')+'</div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div><div class="card"><b>Задачи на сегодня</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div><div class="card"><b>Резервная копия прогресса</b><p class="sub">Сохраняет пройденные уровни, закладки, ошибки и серию в файл. Не сохраняет профиль, результат входного теста и открытое упражнение.</p><button class="btn alt" id="backup-save">Сохранить в файл</button><button class="btn alt" id="backup-load">Восстановить из файла</button><input type="file" id="backup-file" accept="application/json,.json" hidden><p class="sub" id="backup-status" aria-live="polite"></p></div>';
+ return '<div class="card"><label class="study-font-heading" for="study-font-slider"><b>Размер текста</b><output id="study-font-value" for="study-font-slider">'+Math.round(studyScale*100)+'%</output></label><p class="sub">Условия, учебник и объяснения</p><input id="study-font-slider" type="range" min="'+FONT_MIN+'" max="'+FONT_MAX+'" step="'+FONT_STEP+'" value="'+Math.round(studyScale*100)+'" aria-label="Размер текста" aria-valuetext="'+Math.round(studyScale*100)+'%"><div class="study-font-range"><span>Меньше</span><span>Крупнее</span></div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div><div class="card"><b>Задачи на сегодня</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div><div class="card"><b>Резервная копия прогресса</b><p class="sub">Сохраняет пройденные уровни, закладки, ошибки и серию в файл. Не сохраняет профиль, результат входного теста и открытое упражнение.</p><button class="btn alt" id="backup-save">Сохранить в файл</button><button class="btn alt" id="backup-load">Восстановить из файла</button><input type="file" id="backup-file" accept="application/json,.json" hidden><p class="sub" id="backup-status" aria-live="polite"></p></div>';
 }
 function backupData(){return {format:'matematika-progress',version:1,progress:prog,bookmarks:[...bookmarks],mistakes,started:[...startedTopics],streak:sx,grade:chosenGrade,lastTopic,goal:GOAL,font:studyScale};}
 function validateStudyBackup(b){
@@ -1389,7 +1427,7 @@ function validateStudyBackup(b){
   return {i:x.i,q,key:mistakeKey(x.i,q),count:Number.isSafeInteger(x.count)&&x.count>0?x.count:1};
  });
  const st=b.streak,date=v=>typeof v==='string'&&(!v||/^\d{4}-\d{2}-\d{2}$/.test(v));
- if(!st||!date(st.last)||!date(st.day)||!Number.isSafeInteger(st.n)||st.n<0||!Number.isSafeInteger(st.cnt)||st.cnt<0||![5,10,20,30].includes(b.goal)||![.9,1,1.1,1.2].includes(b.font)||!COURSE_GRADES.includes(b.grade)||!(b.lastTopic===null||validId(b.lastTopic)))fail();
+ if(!st||!date(st.last)||!date(st.day)||!Number.isSafeInteger(st.n)||st.n<0||!Number.isSafeInteger(st.cnt)||st.cnt<0||![5,10,20,30].includes(b.goal)||!validStudyScale(b.font)||!COURSE_GRADES.includes(b.grade)||!(b.lastTopic===null||validId(b.lastTopic)))fail();
  return {progress,bookmarks:[...new Set(b.bookmarks)],started:[...new Set(b.started)],mistakes:restored.filter((x,j,a)=>a.findIndex(y=>y.key===x.key)===j),streak:{last:st.last,day:st.day,n:st.n,cnt:st.cnt},grade:b.grade,lastTopic:b.lastTopic,goal:b.goal,font:b.font};
 }
 function applyStudyBackup(b){
@@ -1400,7 +1438,7 @@ function applyStudyBackup(b){
 }
 function bindStudySettings(){
  const setButtons=(selector,active)=>$.querySelectorAll(selector).forEach(el=>{const is=Number(el.dataset.studyFont||el.dataset.dailyGoal)===active;el.classList.toggle('selected',is);el.setAttribute('aria-pressed',String(is));});
- $.querySelectorAll('[data-study-font]').forEach(b=>b.onclick=()=>{studyScale=Number(b.dataset.studyFont);document.documentElement.style.setProperty('--study-scale',String(studyScale));try{localStorage.setItem('math-study-font',String(studyScale));}catch(e){}setButtons('[data-study-font]',studyScale);});
+ const slider=$e('study-font-slider');slider.oninput=()=>{const value=Number(slider.value);if(!validStudyScale(value/100))return;studyScale=value/100;document.documentElement.style.setProperty('--study-scale',String(studyScale));$e('study-font-value').textContent=value+'%';slider.setAttribute('aria-valuetext',value+'%');try{localStorage.setItem('math-study-font',String(studyScale));}catch(e){}};
  $.querySelectorAll('[data-daily-goal]').forEach(b=>b.onclick=()=>{GOAL=Number(b.dataset.dailyGoal);try{localStorage.setItem('math-goal',String(GOAL));}catch(e){}const t=ymd(new Date());if(today()>=GOAL&&sx.last!==t){const y=new Date();y.setDate(y.getDate()-1);sx.n=sx.last===ymd(y)?sx.n+1:1;sx.last=t;saveSx();}setButtons('[data-daily-goal]',GOAL);$e('goal-status').textContent='Сегодня: '+today()+' / '+GOAL;});
  $e('backup-save').onclick=()=>{try{const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Matematika_progress_'+ymd(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);$e('backup-status').textContent='Файл резервной копии подготовлен.';}catch(e){$e('backup-status').textContent='Не удалось подготовить файл.';}};
  const input=$e('backup-file');$e('backup-load').onclick=()=>input.click();input.onchange=async()=>{const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>10000000)throw Error('Файл слишком большой.');const data=validateStudyBackup(JSON.parse(await file.text()));if(!confirm('Заменить текущий прогресс данными из резервной копии?'))return;applyStudyBackup(data);settingsTab();$e('backup-status').textContent='Прогресс восстановлен.';}catch(e){const status=$e('backup-status');if(status)status.textContent='Не удалось восстановить: '+(e.message||'неверный файл');}};
@@ -1415,7 +1453,7 @@ function resetAsk(){
  $e('ry').onclick=()=>{prog=[];mistakes=[];startedTopics.clear();pausedPractice=null;saveStudy();sx={last:'',n:0,day:'',cnt:0};try{localStorage.removeItem('mp');localStorage.removeItem('ms')}catch(e){}home()};
  $e('rn').onclick=home;
 }
-function home(){if(!learner)return profilePage();nav(1);mark();setRouteBack(tab==='main'?null:goHome);({main:mainTab,book:bookTab,ex:exTab,pr:progTab,settings:settingsTab})[tab]();window.scrollTo(0,0);}
+function home(){if(!learner)return isSignedOut()?signedOutPage():profilePage();nav(1);mark();setRouteBack(tab==='main'?null:goHome);({main:mainTab,book:bookTab,ex:exTab,pr:progTab,settings:settingsTab})[tab]();window.scrollTo(0,0);}
 function addLessonContents(){
  const panel=$.querySelector('.stagepanel[data-panel="0"]>.card.th');if(!panel||panel.textContent.length<650)return;
  const candidates=Array.from(panel.querySelectorAll(':scope>h2,:scope>h3,:scope>h4,:scope>p>b:first-child,:scope>.percent-example>p:first-child>b,:scope>.rec>b:first-child'));
@@ -1612,7 +1650,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.61';
+const APP_VERSION = '1.62';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
