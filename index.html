@@ -365,6 +365,15 @@ body[data-area="book"] .lesson-sticky .unified-back-row{margin:0}
 .study-font-preview{font-size:calc(19px * var(--study-scale));text-align:center;margin:8px 0 0}
 #backup-file[hidden]{display:none}
 
+
+.profile-form label{display:block;font-weight:600;font-size:17px;margin:14px 0 6px}
+.profile-form label:first-child{margin-top:0}
+.profile-form label small{font-weight:400;color:var(--soft)}
+.profile-form input,.profile-form select{font:inherit;font-size:20px;width:100%;padding:12px 14px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:14px}
+.profile-form .sub{margin:9px 0 0}
+.diag-stat{margin:14px 0}
+.diag-stat>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.diag-stat span{color:var(--soft);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -502,84 +511,117 @@ const streakHtml=()=>{const n=streak(),t=today(),pct=Math.min(t,GOAL)/GOAL*100;
  return '<div class="card sk"><div class="fire">🔥</div><div><b>'+(n?'Серия: '+n+' '+dayw(n):'Начни серию!')+'</b><small>'+line+'</small><div class="bar sm"><i style="width:'+pct+'%"></i></div></div></div>'};
 const $e=id=>document.getElementById(id);
 
-// Age is only a starting-point suggestion, never proof of mastery.
-let diagnostic=null;
-function diagnosticRecommendation(age){
- const available=COURSE_GRADES.filter(g=>L.some(l=>l.gr===g));
- const target=Math.max(1,Math.min(9,age-6));
- const grade=available.filter(g=>g<=target).pop()||available[0];
- const order=NAV();
- let index=order.findIndex(i=>L[i].gr===grade);
- if(index<0)index=0;
- return {grade:L[order[index]].gr,index,id:order[index],order};
+
+// Local learner profile and bounded adaptive assessment. No account or server required.
+const PROFILE_KEY='math-profile-v1', DIAG_KEY='math-diagnostic-v1', DIAG_TOTAL=18;
+function readLocalObject(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+function cleanProfile(p){
+ if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.trim().length>50||!Number.isInteger(p.age)||p.age<4||p.age>120||!(p.grade===null||Number.isInteger(p.grade)&&p.grade>=1&&p.grade<=11))return null;
+ return {name:p.name.trim(),age:p.age,grade:p.grade};
 }
-function diagnosticExit(){diagnostic=null;tab='pr';home();}
-function test(){nav(0);setRouteBack(diagnosticExit);window.scrollTo(0,0);
- diagnostic=null;
- $.innerHTML='<h2>Входной тест</h2><div class="card th"><p>Подберём подходящий тема для начала. Возраст нужен только для рекомендации, а уровень знаний определят твои ответы.</p><label for="diag-age"><b>Сколько тебе лет?</b></label><input id="diag-age" type="number" inputmode="numeric" min="4" max="120" step="1" placeholder="Например, 9" style="margin-top:12px"><p id="diag-error" class="sub" aria-live="polite"></p><button class="btn" id="go">Подобрать тема</button></div><button class="btn alt" id="zero">Начать тест с нуля</button><button class="btn alt" id="b">На главную</button>';
- mountPageBack('b','Прогресс',diagnosticExit);$e('zero').onclick=()=>startDiagnostic(0);
- const input=$e('diag-age');
- $e('go').onclick=()=>{const age=Number(input.value);if(!input.value.trim()||!Number.isInteger(age)||age<4||age>120){$e('diag-error').textContent='Введи возраст от 4 до 120 лет.';return;}diagnosticChoice(age);};
- input.onkeydown=e=>{if(e.key==='Enter')$e('go').click()};
+function cleanAssessment(a){
+ if(!a||!Array.isArray(a.answers)||a.answers.length!==DIAG_TOTAL||!a.answers.every(x=>x&&Number.isInteger(x.i)&&L[x.i]&&typeof x.ok==='boolean')||!Number.isInteger(a.recommended)||!L[a.recommended]||!Number.isInteger(a.level)||!COURSE_GRADES.includes(a.level))return null;
+ return {answers:a.answers.map(x=>({i:x.i,ok:x.ok})),recommended:a.recommended,level:a.level};
 }
-function diagnosticChoice(age){setRouteBack(test);window.scrollTo(0,0);
- const r=diagnosticRecommendation(age);
- $.innerHTML='<h2>С чего начнём?</h2><div class="card th"><p class="sub">Возраст: '+age+' лет</p><p>Предлагаем начать тест с темы:</p><h2>'+L[r.id].t+'</h2><p>'+r.grade+' класс · рекомендуемый уровень</p><p>Если задания окажутся трудными, проверим более ранние темы. Если всё получится, перейдём к следующим.</p><p class="sub">Это не оценка твоих способностей и не строгая привязка к школьному классу.</p><button class="btn" id="go">Согласен, начать с этой темы</button><button class="btn alt" id="zero">Начать тест с нуля</button></div><button class="btn alt" id="b">← Изменить возраст</button>';
- $e('go').onclick=()=>startDiagnostic(r.index);$e('zero').onclick=()=>startDiagnostic(0);mountPageBack('b','Изменить возраст',test);
+let learner=null,assessment=null,diagnostic=null;
+function loadLearner(){learner=cleanProfile(readLocalObject(PROFILE_KEY));assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;}
+function saveLearner(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(learner));if(assessment)localStorage.setItem(DIAG_KEY,JSON.stringify(assessment));else localStorage.removeItem(DIAG_KEY);return true}catch(e){return false}}
+const safeName=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function suggestedGrade(age){return age>=18?5:Math.max(1,Math.min(11,age-6));}
+function profileStart(p=learner){const requested=p?.grade??suggestedGrade(p?.age??7);return COURSE_GRADES.filter(g=>g<=requested).pop()||COURSE_GRADES[0];}
+function profilePage(edit=false){
+ nav(0);document.body.dataset.area='profile';setRouteBack(edit?()=>{tab='settings';home()}:null);window.scrollTo(0,0);
+ $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><p class="sub">'+(edit?'Настрой данные для обучения.':'Подберём задания под твой уровень.')+'</p><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя"><label for="learner-age">Сколько тебе лет?</label><input id="learner-age" type="number" inputmode="numeric" min="4" max="120" step="1" required placeholder="Возраст"><label for="learner-grade">В каком классе ты учишься? <small>(необязательно)</small></label><select id="learner-grade"><option value="">Не указывать</option>'+Array.from({length:11},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' класс</option>').join('')+'</select><p class="sub" id="profile-suggestion"></p><p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">Имя и возраст сохраняются только на этом устройстве. Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':'');
+ const name=$e('learner-name'),age=$e('learner-age'),grade=$e('learner-grade');
+ if(learner){name.value=learner.name;age.value=learner.age;grade.value=learner.grade??''}
+ const suggest=()=>{const n=Number(age.value),g=Number(grade.value);$e('profile-suggestion').textContent=Number.isInteger(n)&&n>=4&&n<=120?'Начало теста: '+(g||suggestedGrade(n))+' класс.'+(g>9||!g&&suggestedGrade(n)>9?' Пока доступны задания до 9 класса.':''):'';};
+ age.oninput=grade.onchange=suggest;suggest();
+ $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value,age:Number(age.value),grade:grade.value?Number(grade.value):null});if(!p){$e('profile-error').textContent='Введи имя и возраст от 4 до 120 лет.';return;}const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='settings';home()}else{selectGrade(profileStart());test();}};
+ if(edit)$e('profile-back').onclick=()=>{tab='settings';home()};
 }
-function startDiagnostic(start){
- const order=NAV();
- diagnostic={order,start,passed:new Set(),direction:'forward',first:true,lastFailed:null,backFailed:null,questions:0};
- tq(start,0);
+function diagnosticExit(){diagnostic=null;tab='main';home();}
+function test(){
+ if(!learner)return profilePage();
+ diagnostic=null;nav(0);document.body.dataset.area='diagnostic';setRouteBack(diagnosticExit);window.scrollTo(0,0);
+ const g=profileStart();
+ $.innerHTML='<h1>Входной тест</h1><div class="card"><h2>Определим твой уровень</h2><p>Начнём с '+g+' класса. Сложность будет меняться в зависимости от ответов.</p><p class="sub">'+DIAG_TOTAL+' заданий · без подсказок и ограничения по времени.</p><p>Если не знаешь ответ, пропусти задание. Результат поможет подобрать темы на каждый день.</p><button class="btn" id="diag-start">Начать тест</button><button class="btn alt" id="diag-zero">Начать с 1 класса</button></div><button class="btn alt" id="diag-skip">'+(assessment?'На главную':'Пройти позже')+'</button>';
+ $e('diag-start').onclick=()=>startDiagnostic(g);$e('diag-zero').onclick=()=>startDiagnostic(1);$e('diag-skip').onclick=diagnosticExit;
 }
-function diagnosticQuestions(id){
- const q=[],seen=new Set();
- for(let t=0;t<80&&q.length<2;t++){const v=L[id].g();if(Array.isArray(v)&&v.length>=3&&!seen.has(v[0])){seen.add(v[0]);q.push(v)}}
- // If a generator cannot supply two unique tasks, one result is insufficient.
- return q;
+const DIAG_GROUPS=['Арифметика','Дроби','Проценты и пропорции','Алгебра','Геометрия','Задачи, данные и величины'];
+function diagGroup(i){
+ const l=L[i],group=catalogSections(l.gr).find(s=>s.ids.includes(i))?.name||'',t=(group+' '+l.t).toLowerCase();
+ if(l.sec==='geo'||/геометр|фигур|периметр|площад|треуголь|вектор|координат|тригонометр|симметр/.test(t))return DIAG_GROUPS[4];
+ if(/процент|пропорци|отношени/.test(t))return DIAG_GROUPS[2];
+ if(/дроб|доли|дол[яюе]|половин|четверт/.test(t))return DIAG_GROUPS[1];
+ if(/уравнен|неравен|многочлен|функци|алгебр|степен|корни|прогресси|выражени/.test(t)&&l.gr>=5)return DIAG_GROUPS[3];
+ if(/задач|величин|измерени|данных|данные|диаграм|статист|вероятност|комбинатор|логик|врем|календар/.test(t))return DIAG_GROUPS[5];
+ return DIAG_GROUPS[0];
 }
-function tq(li,k,qs,w){nav(0);setRouteBack(diagnosticExit);
- const d=diagnostic;if(!d)return test();
- if(li<0)return tres(d.lastFailed===null?0:d.lastFailed);
- if(li>=d.order.length)return tres(d.order.length);
- if(!qs){qs=diagnosticQuestions(d.order[li]);w=0;if(qs.length<2)return tres(li,true)}
- const q=qs[k],mc=q[3];let sel=null,answered=false;
- $.innerHTML='<p class="sub">Проверено заданий: '+d.questions+' · '+(d.direction==='backward'?'Проверяем основы':'Проверяем знания')+'</p><p class="sub">Тема: '+L[d.order[li]].t+'</p><div class="card"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-di="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="in" inputmode="decimal" autocomplete="off" placeholder="Твой ответ">')+'<button class="btn" id="go">Ответить</button><button class="btn alt" id="dk">Не знаю</button></div><button class="btn alt" id="b">← Выйти</button>';
- mountPageBack('b','Прогресс',diagnosticExit);
- const next=okk=>{if(answered)return;answered=true;d.questions++;tick();if(!okk)w++;if(k===0)tq(li,1,qs,w);else diagnosticAdvance(li,w===0);};
- const opts=[...$.querySelectorAll('.opt')],field=$e('in');
- opts.forEach(o=>o.onclick=()=>{sel=mc[+o.dataset.di];opts.forEach(x=>x.classList.toggle('sel',x===o))});
- $e('go').onclick=()=>{let v;if(mc){if(sel===null)return;v=sel}else{const raw=field.value.trim().replace(',','.');if(!raw||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)){field.focus();return;}v=Number(raw);if(!Number.isFinite(v))return;}next(String(v)===String(q[1]))};
- $e('dk').onclick=()=>next(false);
- if(field){field.onkeydown=e=>{if(e.key==='Enter')$e('go').onclick()};field.focus()}
+function startDiagnostic(grade){
+ diagnostic={grade,streak:0,answers:[],seen:new Set()};diagnosticQuestion();
 }
-function diagnosticAdvance(li,passed){
- const d=diagnostic;
- if(passed)d.passed.add(li);
- if(d.direction==='backward'){
-   if(!passed){d.backFailed=li;d.lastFailed=li;}
-   // Check a second earlier topic rather than assuming all preceding knowledge.
-   if(li===0)return tres(d.lastFailed);
-   if(passed&&d.passed.has(li+1))return tres(d.lastFailed);
-   return tq(li-1,0);
+function pickDiagnosticQuestion(d){
+ const count=i=>d.answers.filter(x=>x.i===i).length,groupCount=i=>d.answers.filter(x=>diagGroup(x.i)===diagGroup(i)).length;
+ const pool=catalogOrder().filter(i=>L[i].gr===d.grade);
+ const ranked=pool.map(i=>({i,rank:count(i)*100+groupCount(i)*10+Math.random()})).sort((a,b)=>a.rank-b.rank);
+ for(const {i} of ranked)for(let j=0;j<8;j++){
+  let q;try{q=L[i].g()}catch(e){continue}
+  if(!Array.isArray(q)||q.length<3||d.seen.has(q[0]))continue;
+  if(q[3]?(!Array.isArray(q[3])||!q[3].some(o=>String(o)===String(q[1]))):!Number.isFinite(Number(q[1])))continue;
+  d.seen.add(q[0]);return {i,q};
  }
- if(passed){d.first=false;return tq(li+1,0);}
- d.lastFailed=li;
- if(d.first&&li>0){d.direction='backward';d.first=false;return tq(li-1,0);}
- return tres(li);
+ return null;
 }
-function tres(li,incomplete=false){nav(0);setRouteBack(diagnosticExit);window.scrollTo(0,0);
- const d=diagnostic;if(!d)return test();
- const all=li>=d.order.length;
- // Mark only topics actually answered correctly; never grant progress on skipped material.
- d.passed.forEach(j=>{const id=d.order[j],a=pg(id).slice();if(a[0]<2)a[0]=2;prog[id]=a;});
- save();
- const skipped=d.order.length-d.passed.size;
- const id=all?null:d.order[Math.max(0,li)];
- $.innerHTML='<div class="card"><div class="big">'+(all?'✓':'🎯')+'</div><h2 class="mid">'+(all?'Проверка завершена':incomplete?'Продолжим с этого урока':'Рекомендуем начать с '+L[id].gr+' класса')+'</h2><p class="mid">'+(all?'Ты справился со всеми разделами на выбранном участке теста.':(incomplete?'Не удалось подобрать два разных задания для темы. ':'')+'Тема «'+L[id].t+'» — подходящая точка для продолжения.')+'</p><p class="sub">Подтверждено тем: '+d.passed.size+'. Остальные темы не засчитываются автоматически.</p>'+(d.start>0?'<p class="sub">Если хочешь проверить все основы, можно отдельно пройти тест с нуля.</p>':'')+'</div>'+(all?'':'<button class="btn" id="ts">Начать с этого урока</button>')+'<button class="btn alt" id="again">Пройти тест с нуля</button><button class="btn alt" id="th">Закрыть</button>';
- if(!all)$e('ts').onclick=()=>{diagnostic=null;theory(id,diagnosticExit,'Прогресс')};
- $e('again').onclick=()=>startDiagnostic(0);mountPageBack('th','Прогресс',diagnosticExit,'Результат теста');
+function diagnosticQuestion(){
+ const d=diagnostic;if(!d)return test();if(d.answers.length>=DIAG_TOTAL)return diagnosticFinish();
+ nav(0);document.body.dataset.area='diagnostic';setRouteBack(diagnosticExit);window.scrollTo(0,0);
+ const item=pickDiagnosticQuestion(d);
+ if(!item){$.innerHTML='<div class="card"><h2>Не удалось подобрать задание</h2><p>Попробуй начать тест заново. Предыдущий результат и учебный прогресс не изменились.</p><button class="btn" id="diag-again">Повторить</button><button class="btn alt" id="diag-exit">На главную</button></div>';$e('diag-again').onclick=test;$e('diag-exit').onclick=diagnosticExit;return;}
+ const {i,q}=item,mc=q[3];let sel=null,done=false,n=d.answers.length;
+ $.innerHTML='<div class="practice-header"><button class="iconbtn" id="diag-exit" aria-label="Выйти из теста">←</button><div class="practice-title"><b>Входной тест</b><small>Задание '+(n+1)+' из '+DIAG_TOTAL+'</small></div></div><div class="bar"><i style="width:'+n/DIAG_TOTAL*100+'%"></i></div><div class="card practice-card'+(mc?'':' numeric')+'"><div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-di="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="diag-answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml():'')+'<button class="btn" id="diag-check">Ответить</button><button class="btn alt" id="diag-unknown">Не знаю</button>';
+ const opts=[...$.querySelectorAll('[data-di]')],field=$e('diag-answer');
+ opts.forEach(o=>o.onclick=()=>{sel=Number(o.dataset.di);opts.forEach(x=>x.classList.toggle('sel',x===o));});
+ const next=ok=>{if(done)return;done=true;d.answers.push({i,ok});d.streak=ok?Math.max(0,d.streak)+1:Math.min(0,d.streak)-1;if(Math.abs(d.streak)>=2){const g=Math.max(1,Math.min(COURSE_GRADES.at(-1),d.grade+Math.sign(d.streak)));if(g!==d.grade)d.grade=g;d.streak=0;}diagnosticQuestion();};
+ $e('diag-check').onclick=()=>{if(mc){if(sel===null)return;next(String(mc[sel])===String(q[1]));return;}const raw=field.value.trim().replace(',','.').replace('−','-');if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)){field.focus();return;}next(Number(raw)===Number(q[1]));};
+ $e('diag-unknown').onclick=()=>next(false);$e('diag-exit').onclick=diagnosticExit;
+ bindNumberPad(field,()=>done,()=>$e('diag-check').click());
 }
+function assessmentWeak(a=assessment){
+ if(!a)return [];
+ const wrong=a.answers.filter(x=>!x.ok).map(x=>x.i);
+ return [...new Set(wrong)].sort((i,j)=>L[i].gr-L[j].gr||wrong.filter(x=>x===j).length-wrong.filter(x=>x===i).length);
+}
+function diagnosticFinish(){
+ const d=diagnostic,answers=d.answers;
+ const provisional={answers},weak=assessmentWeak(provisional);
+ const recommended=weak.find(i=>pg(i)[0]<2)??weak[0]??catalogOrder().find(i=>L[i].gr===d.grade&&pg(i).some(x=>x<2))??catalogOrder().find(i=>L[i].gr===d.grade);
+ const old=assessment;assessment={answers,recommended,level:d.grade};
+ if(!saveLearner()){assessment=old;diagnostic=null;$.innerHTML='<div class="card"><h2>Результат не сохранился</h2><p>Проверь доступность памяти устройства.</p><button class="btn" id="diag-exit">На главную</button></div>';$e('diag-exit').onclick=diagnosticExit;return;}
+ diagnostic=null;selectGrade(L[recommended].gr);showAssessment();
+}
+function assessmentCard(){
+ if(!assessment)return '';
+ const answers=assessment.answers,groups=DIAG_GROUPS.map(name=>{const rows=answers.filter(x=>diagGroup(x.i)===name),correct=rows.filter(x=>x.ok).length;return {name,total:rows.length,correct}}).filter(x=>x.total);
+ return '<div class="card"><h2>Твой уровень знаний</h2><p class="sub">'+answers.filter(x=>x.ok).length+' из '+answers.length+' правильных ответов</p>'+groups.map(x=>'<div class="diag-stat"><div><b>'+x.name+'</b><span>'+x.correct+' / '+x.total+'</span></div><div class="bar sm"><i style="width:'+x.correct/x.total*100+'%;background:'+(x.correct===x.total?'var(--ok)':x.correct===0?'var(--bad)':'var(--gold)')+'"></i></div></div>').join('')+'<p class="sub" style="margin-top:14px">Проверены только отдельные задания — это ориентир, а не оценка всех тем класса.</p><b>Рекомендуем: '+L[assessment.recommended].t+'</b><p class="sub">'+L[assessment.recommended].gr+' класс</p></div>';
+}
+function showAssessment(){
+ if(!assessment)return test();nav(0);document.body.dataset.area='diagnostic';setRouteBack(diagnosticExit);window.scrollTo(0,0);
+ $.innerHTML='<h1>Результат теста</h1>'+assessmentCard()+'<button class="btn" id="diag-learn">Начать обучение</button><button class="btn alt" id="diag-home">На главную</button>';
+ $e('diag-home').onclick=diagnosticExit;$e('diag-learn').onclick=()=>{const id=assessment.recommended;storeTopic(id);theory(id,goHome,'Главная');};
+}
+function profileSettings(){
+ return learner?'<div class="card"><b>Мой профиль</b><p class="sub">'+safeName(learner.name)+' · '+learner.age+' лет'+(learner.grade?' · '+learner.grade+' класс':'')+'</p><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div>':'';
+}
+function bindProfileSettings(){if($e('edit-learner'))$e('edit-learner').onclick=()=>profilePage(true);if($e('repeat-diagnostic'))$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;}
+function dailyTopic(){
+ if(!assessment)return null;
+ const weak=assessmentWeak().filter(i=>pg(i)[0]<2),grade=assessment.level;
+ const ids=catalogOrder().filter(i=>L[i].gr===grade),unfinished=ids.filter(i=>pg(i).some(v=>v<2)),repeat=[...new Set(assessment.answers.filter(x=>x.ok).map(x=>x.i))];
+ const round=Math.floor(today()/5);
+ const pool=round%3===2&&repeat.length?repeat:weak.length?weak:unfinished.length?unfinished:ids;
+ return pool[round%pool.length]??assessment.recommended;
+}
+function dailyReview(){return assessment&&mistakes.length&&Math.floor(today()/5)%3===1;}
 
 const em=['🍎','⭐','🐟','🚗','🌸','🍪','🎈'];
 L.push(
@@ -1275,10 +1317,10 @@ function bindGrade(fn){const el=$e('grade-pick'),strip=el.querySelector('.grade-
 
 function tile(id,k,title,desc){return '<button class="dashitem" id="'+id+'">'+UIIC[k]+'<b>'+title+'</b><small>'+desc+'</small></button>';}
 function action(id,k,title,desc){return '<button class="actionrow" id="'+id+'">'+UIIC[k]+'<span><b>'+title+'</b><small>'+desc+'</small></span><span style="flex:none" class="chev">›</span></button>';}
-function dailyPractice(){if(resumePractice())return;const ids=catalogOrder().filter(i=>L[i].gr===chosenGrade);const i=lastTopic!==null&&ids.includes(lastTopic)&&pg(lastTopic).some(v=>v<2)?lastTopic:ids.find(i=>pg(i).some(v=>v<2))??ids[0];if(i===undefined)return;const d=[0,1,2].find(j=>lopen(i,j)&&pg(i)[j]<2)??0;trainingOrigin={i,origin:{label:'Главная',go:goHome}};storeTopic(i);practice(i,d);}
-function mainTab(){const ids=catalogOrder().filter(i=>L[i].gr===chosenGrade);const pending=pausedPractice;const i=pending?pending.i:lastTopic!==null&&L[lastTopic].gr===chosenGrade?lastTopic:ids.find(i=>pg(i).some(v=>v<2))??ids[0];$.innerHTML='<div class="dashhead"><h1>Математика</h1><button class="iconbtn" id="open-settings" aria-label="Настройки">'+UIIC.settings+'</button></div><div style="margin:12px 0">'+gradePicker()+'</div>'+(i===undefined?'<div class="hero">Темы скоро появятся.</div>':'<div class="hero"><p class="sub">'+(pending?'Продолжить тренировку':i===lastTopic?'Продолжить обучение':'Начать обучение')+'</p><h2>'+L[i].t+'</h2>'+(pending?'<p class="sub">Задание '+(pending.n+1)+' из '+pending.total+'</p>':'')+'<button class="btn" id="resume">Продолжить</button></div>')+'<div class="dashgrid">'+tile('all-topics','book','Все темы','Учебник')+tile('training','pencil','Тренировка','Решать задачи')+tile('my-errors','review','Мои ошибки',mistakes.length+' заданий')+tile('my-bookmarks','bookmark','Закладки',bookmarks.size+' тем')+'</div><button type="button" class="hero daily-hero" id="daily-practice"><div class="dashhead"><b>Задачи на сегодня</b><span>'+Math.min(today(),GOAL)+' / '+GOAL+'</span></div><div class="bar sm"><i style="width:'+Math.min(100,today()/GOAL*100)+'%"></i></div><small>'+(today()>=GOAL?'Цель выполнена · Продолжить тренировку':'Начать тренировку')+'</small></button>';
+function dailyPractice(){if(resumePractice())return;if(dailyReview())return reviewQuestion(mistakes.slice(0,5),0,0,goHome);const personal=dailyTopic();if(personal!==null){const d=[0,1,2].find(j=>lopen(personal,j)&&pg(personal)[j]<2)??0;trainingOrigin={i:personal,origin:{label:'Главная',go:goHome}};storeTopic(personal);return practice(personal,d);}const ids=catalogOrder().filter(i=>L[i].gr===chosenGrade);const i=lastTopic!==null&&ids.includes(lastTopic)&&pg(lastTopic).some(v=>v<2)?lastTopic:ids.find(i=>pg(i).some(v=>v<2))??ids[0];if(i===undefined)return;const d=[0,1,2].find(j=>lopen(i,j)&&pg(i)[j]<2)??0;trainingOrigin={i,origin:{label:'Главная',go:goHome}};storeTopic(i);practice(i,d);}
+function mainTab(){const ids=catalogOrder().filter(i=>L[i].gr===chosenGrade);const pending=pausedPractice;const i=pending?pending.i:assessment&&lastTopic===null?assessment.recommended:lastTopic!==null&&L[lastTopic].gr===chosenGrade?lastTopic:ids.find(i=>pg(i).some(v=>v<2))??ids[0];$.innerHTML='<div class="dashhead"><h1>Математика</h1><button class="iconbtn" id="open-settings" aria-label="Настройки">'+UIIC.settings+'</button></div><div class="sub" style="margin:6px 0">'+(learner?'Привет, '+safeName(learner.name)+'!':'')+'</div>'+(learner&&!assessment?'<div class="card"><b>Персональный план</b><p class="sub">Пройди входной тест, чтобы подобрать ежедневные задания.</p><button class="btn" id="home-diagnostic">Пройти тест</button></div>':'')+'<div style="margin:12px 0">'+gradePicker()+'</div>'+(i===undefined?'<div class="hero">Темы скоро появятся.</div>':'<div class="hero"><p class="sub">'+(pending?'Продолжить тренировку':i===lastTopic?'Продолжить обучение':'Начать обучение')+'</p><h2>'+L[i].t+'</h2>'+(pending?'<p class="sub">Задание '+(pending.n+1)+' из '+pending.total+'</p>':'')+'<button class="btn" id="resume">Продолжить</button></div>')+'<div class="dashgrid">'+tile('all-topics','book','Все темы','Учебник')+tile('training','pencil','Тренировка','Решать задачи')+tile('my-errors','review','Мои ошибки',mistakes.length+' заданий')+tile('my-bookmarks','bookmark','Закладки',bookmarks.size+' тем')+'</div><button type="button" class="hero daily-hero" id="daily-practice"><div class="dashhead"><b>Задачи на сегодня</b><span>'+Math.min(today(),GOAL)+' / '+GOAL+'</span></div><div class="bar sm"><i style="width:'+Math.min(100,today()/GOAL*100)+'%"></i></div><small>'+(today()>=GOAL?'Цель выполнена · Продолжить тренировку':dailyReview()?'Работа над ошибками':assessment?'Рекомендация: '+L[dailyTopic()].t:'Начать тренировку')+'</small></button>';
 $.querySelectorAll('#resume, #open-settings, .dashgrid > .dashitem').forEach(button=>{const wrap=document.createElement('div');wrap.className='home-raised'+(button.id==='resume'?' resume-raised':button.id==='open-settings'?' settings-raised':'');button.before(wrap);wrap.appendChild(button);});
-bindGrade(mainTab);$e('open-settings').onclick=()=>{tab='settings';home()};if($e('resume'))$e('resume').onclick=()=>{if(!resumePractice())theory(i,returnToAt(goHome),'Главная');};$e('daily-practice').onclick=dailyPractice;$e('all-topics').onclick=()=>{tab='book';home()};$e('training').onclick=()=>{tab='ex';home()};$e('my-errors').onclick=mistakesPage;$e('my-bookmarks').onclick=bookmarkList;}
+bindGrade(mainTab);if($e('home-diagnostic'))$e('home-diagnostic').onclick=test;$e('open-settings').onclick=()=>{tab='settings';home()};if($e('resume'))$e('resume').onclick=()=>{if(!resumePractice())theory(i,returnToAt(goHome),'Главная');};$e('daily-practice').onclick=dailyPractice;$e('all-topics').onclick=()=>{tab='book';home()};$e('training').onclick=()=>{tab='ex';home()};$e('my-errors').onclick=mistakesPage;$e('my-bookmarks').onclick=bookmarkList;}
 // The catalogue is grouped without changing stable lesson IDs or stored progress.
 const CATALOG_GROUPS={"1":[["Числа и счёт",[50,10,16,51,52,11,12,14,19,64,66]],["Сложение и вычитание",[53,54,13,17,55,56,15,18,57]],["Текстовые задачи",[20]],["Величины и измерения",[21,58,59,60,61,65]],["Логика и данные",[24,25]],["Геометрия и ориентация",[23,62,22,63]]],"2":[["Числа и разряды",[0,26,67,27]],["Сложение и вычитание",[1,2,68,28,29,30]],["Умножение и деление",[3,69,4,70]],["Доли",[71]],["Текстовые задачи",[36,35]],["Величины и измерения",[31,32,72,33,34]],["Закономерности и данные",[74,73]],["Геометрия",[37,38,75]]],"3":[["Натуральные числа",[39,40]],["Арифметические действия",[41,42,43,44,5]],["Доли",[45]],["Величины и измерения",[46,47,48]],["Геометрия",[49]]],"4":[["Натуральные числа",[76,112]],["Арифметические действия",[113,77,78,114]],["Дроби",[6]],["Величины и измерения",[79]],["Текстовые задачи",[80,115]],["Геометрия",[81,116]]],"5":[["Натуральные числа",[82,83]],["Дроби",[84,117,118,119,85,120,86]],["Проценты и средние значения",[7,121]],["Уравнения",[9]],["Геометрия",[87]]],"6":[["Рациональные числа",[88,89,122]],["Отношения, пропорции и проценты",[8,90,123,124]],["Выражения и уравнения",[91,92]],["Статистика",[126]],["Геометрия и координаты",[93,125]]],"7":[["Степени и многочлены",[94,95,96,127]],["Уравнения и системы",[98,128]],["Функции",[97]],["Геометрия",[99,129,130,131]]],"8":[["Корни и алгебраические выражения",[100,103,132]],["Уравнения и неравенства",[101,102,133,134]],["Геометрия",[104,105,135,136]]],"9":[["Прогрессии",[106,107]],["Функции и уравнения",[108,137,138]],["Вероятность и комбинаторика",[109,139]],["Тригонометрия",[140,111]],["Геометрия и векторы",[110,141]]]};
 const catalogExpanded=new Map();
@@ -1298,13 +1340,13 @@ function topicPage(i){return theory(i);}
 function progTab(){
  const done=L.reduce((s,_,i)=>s+pg(i).filter(v=>v>=2).length,0),tot=L.length*3;
  const rows=COURSE_GRADES.map(g=>{const ix=ORD.filter(i=>L[i].gr==g);if(!ix.length)return'';const p=ix.reduce((s,i)=>s+pg(i).filter(v=>v>=2).length,0),t=ix.length*3;return '<div class="pr"><div><b>'+g+' класс</b><span>'+p+' из '+t+' уровней</span></div><div class="bar sm"><i style="width:'+p/t*100+'%"></i></div></div>'}).join('');
- $.innerHTML='<h1>Прогресс</h1>'+streakHtml()+'<div class="card"><b>Входной тест</b><p class="sub" style="margin:6px 0 0">Подскажет, с какого класса и темы начать, и откроет средний уровень в разделах, которые ты уже знаешь.</p><button class="btn" id="tb">Пройти тест</button></div><h2>По классам</h2><div class="card">'+rows+'</div><p class="sub">Всего пройдено уровней: '+done+' из '+tot+'</p><button class="btn alt" id="rs">Сбросить прогресс</button>'+(typeof DONATE_URL==='string'&&DONATE_URL?'<div class="card don"><p>Приложение бесплатное и без рекламы. Если оно помогло, можешь поддержать автора.</p><a class="btn" href="'+DONATE_URL+'" target="_blank" rel="noopener">Поддержать автора</a></div>':'');
- mountPageBack('progress-back','Главная',goHome);$e('tb').onclick=test;$e('rs').onclick=resetAsk;
+ $.innerHTML='<h1>Прогресс</h1>'+streakHtml()+'<div class="card"><b>Входной тест</b><p class="sub" style="margin:6px 0 0">Подберёт темы для персонального обучения по твоим ответам. Не изменяет пройденные уровни.</p><button class="btn" id="tb">'+(assessment?'Пройти тест заново':'Пройти тест')+'</button>'+(assessment?'<button class="btn alt" id="test-results">Результат теста</button>':'')+'</div><h2>По классам</h2><div class="card">'+rows+'</div><p class="sub">Всего пройдено уровней: '+done+' из '+tot+'</p><button class="btn alt" id="rs">Сбросить прогресс</button>'+(typeof DONATE_URL==='string'&&DONATE_URL?'<div class="card don"><p>Приложение бесплатное и без рекламы. Если оно помогло, можешь поддержать автора.</p><a class="btn" href="'+DONATE_URL+'" target="_blank" rel="noopener">Поддержать автора</a></div>':'');
+ mountPageBack('progress-back','Главная',goHome);$e('tb').onclick=test;if($e('test-results'))$e('test-results').onclick=showAssessment;$e('rs').onclick=resetAsk;
 }
 function appearanceSettings(){let mode='system';try{mode=localStorage.getItem('math-appearance')||'system'}catch(e){}const paths={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dark:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7v7" stroke-width="1.5"/><path d="M12 7a3.5 3.5 0 0 1 0 7z" fill="currentColor"/><path d="M12 7a3.5 3.5 0 0 0 0 7"/>'};return '<div class="card"><b>Оформление</b><div class="appearance-grid" role="group" aria-label="Оформление">'+[['light','Светлый'],['dark','Тёмный'],['system','Как в системе']].map(([v,t])=>'<button type="button" class="appearance-choice'+(mode===v?' selected':'')+'" data-appearance="'+v+'" aria-label="'+t+'" title="'+t+'" aria-pressed="'+(mode===v)+'"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[v]+'</svg><span class="appearance-check" aria-hidden="true">'+(mode===v?'✓':'')+'</span></button>').join('')+'</div></div>';}
 function bindAppearance(){const buttons=[...$.querySelectorAll('[data-appearance]')];buttons.forEach(b=>b.onclick=()=>{const v=b.dataset.appearance;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{localStorage.setItem('math-appearance',v)}catch(err){}buttons.forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));x.querySelector('.appearance-check').textContent=on?'✓':'';});});}
 function studySettings(){
- return '<div class="card"><b>Размер текста</b><p class="sub">Условия, учебник и объяснения</p><div class="study-setting-options">'+[[.9,'Меньше'],[1,'Обычный'],[1.1,'Крупнее'],[1.2,'Очень крупный']].map(([v,t])=>'<button type="button" data-study-font="'+v+'" aria-pressed="'+(v===studyScale)+'" class="'+(v===studyScale?' selected':'')+'">'+t+'</button>').join('')+'</div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div><div class="card"><b>Задачи на сегодня</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div><div class="card"><b>Резервная копия прогресса</b><p class="sub">Сохраняет пройденные уровни, закладки, ошибки и серию в файл. Не сохраняет открытое упражнение.</p><button class="btn alt" id="backup-save">Сохранить в файл</button><button class="btn alt" id="backup-load">Восстановить из файла</button><input type="file" id="backup-file" accept="application/json,.json" hidden><p class="sub" id="backup-status" aria-live="polite"></p></div>';
+ return '<div class="card"><b>Размер текста</b><p class="sub">Условия, учебник и объяснения</p><div class="study-setting-options">'+[[.9,'Меньше'],[1,'Обычный'],[1.1,'Крупнее'],[1.2,'Очень крупный']].map(([v,t])=>'<button type="button" data-study-font="'+v+'" aria-pressed="'+(v===studyScale)+'" class="'+(v===studyScale?' selected':'')+'">'+t+'</button>').join('')+'</div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div><div class="card"><b>Задачи на сегодня</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div><div class="card"><b>Резервная копия прогресса</b><p class="sub">Сохраняет пройденные уровни, закладки, ошибки и серию в файл. Не сохраняет профиль, результат входного теста и открытое упражнение.</p><button class="btn alt" id="backup-save">Сохранить в файл</button><button class="btn alt" id="backup-load">Восстановить из файла</button><input type="file" id="backup-file" accept="application/json,.json" hidden><p class="sub" id="backup-status" aria-live="polite"></p></div>';
 }
 function backupData(){return {format:'matematika-progress',version:1,progress:prog,bookmarks:[...bookmarks],mistakes,started:[...startedTopics],streak:sx,grade:chosenGrade,lastTopic,goal:GOAL,font:studyScale};}
 function validateStudyBackup(b){
@@ -1352,8 +1394,8 @@ function bindStudySettings(){
  const input=$e('backup-file');$e('backup-load').onclick=()=>input.click();input.onchange=async()=>{const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>10000000)throw Error('Файл слишком большой.');const data=validateStudyBackup(JSON.parse(await file.text()));if(!confirm('Заменить текущий прогресс данными из резервной копии?'))return;applyStudyBackup(data);settingsTab();$e('backup-status').textContent='Прогресс восстановлен.';}catch(e){const status=$e('backup-status');if(status)status.textContent='Не удалось восстановить: '+(e.message||'неверный файл');}};
 }
 function settingsTab(){
- $.innerHTML='<h1>Настройки</h1>'+appearanceSettings()+SFX.settings()+HAPTIC.settings()+studySettings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
- mountPageBack('settings-back','Главная',goHome,'Настройки',true);SFX.bind(); HAPTIC.bind(); bindAppearance();bindStudySettings();
+ $.innerHTML='<h1>Настройки</h1>'+profileSettings()+appearanceSettings()+SFX.settings()+HAPTIC.settings()+studySettings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
+ mountPageBack('settings-back','Главная',goHome,'Настройки',true);SFX.bind(); HAPTIC.bind(); bindAppearance();bindStudySettings();bindProfileSettings();
  if(window.mathUpdates) window.mathUpdates.render();
 }
 function resetAsk(){
@@ -1361,7 +1403,7 @@ function resetAsk(){
  $e('ry').onclick=()=>{prog=[];mistakes=[];startedTopics.clear();pausedPractice=null;saveStudy();sx={last:'',n:0,day:'',cnt:0};try{localStorage.removeItem('mp');localStorage.removeItem('ms')}catch(e){}home()};
  $e('rn').onclick=home;
 }
-function home(){nav(1);mark();setRouteBack(tab==='main'?null:goHome);({main:mainTab,book:bookTab,ex:exTab,pr:progTab,settings:settingsTab})[tab]();window.scrollTo(0,0);}
+function home(){if(!learner)return profilePage();nav(1);mark();setRouteBack(tab==='main'?null:goHome);({main:mainTab,book:bookTab,ex:exTab,pr:progTab,settings:settingsTab})[tab]();window.scrollTo(0,0);}
 function addLessonContents(){
  const panel=$.querySelector('.stagepanel[data-panel="0"]>.card.th');if(!panel||panel.textContent.length<650)return;
  const candidates=Array.from(panel.querySelectorAll(':scope>h2,:scope>h3,:scope>h4,:scope>p>b:first-child,:scope>.percent-example>p:first-child>b,:scope>.rec>b:first-child'));
@@ -1553,12 +1595,12 @@ function finish(i,ok,total=5,wrong=[]){pausedPractice=null;nav(0);document.body.
  if($b('r'))$b('r').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');
  mountPageBack('result-back','Выбор уровня',exitResult);$b('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');$b('a').onclick=()=>practice(i,level);$b('h').onclick=()=>{tab='main';home()};
 }
-home();
+loadLearner();home();
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.58';
+const APP_VERSION = '1.59';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
