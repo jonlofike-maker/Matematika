@@ -644,12 +644,19 @@ let learner=null,assessment=null,diagnostic=null;
 function loadLearner(){try{localStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}const raw=readLocalObject(PROFILE_KEY);learner=cleanProfile(raw);assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;if(learner&&raw&&(Object.keys(raw).length!==1||raw.name!==learner.name)){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(learner));}catch(e){}}}
 function saveLearner(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(learner));if(assessment)localStorage.setItem(DIAG_KEY,JSON.stringify(assessment));else localStorage.removeItem(DIAG_KEY);return true}catch(e){return false}}
 const safeName=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function recommendedStartGrade(age,grade=null){const requested=grade??(age>=18?5:Math.max(1,Math.min(11,age-6)));return COURSE_GRADES.filter(g=>g<=requested).pop()||COURSE_GRADES[0];}
 function profileStart(){return COURSE_GRADES.includes(chosenGrade)?chosenGrade:COURSE_GRADES[0];}
 function profilePage(edit=false){
  nav(0);document.body.dataset.area='profile';setRouteBack(edit?()=>{tab='profile';home()}:null);window.scrollTo(0,0);
- $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя"><p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">Имя сохраняется только на этом устройстве. Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':'');
+ const onboarding=edit?'':'<label for="learner-age">Сколько тебе лет?</label><input id="learner-age" type="number" inputmode="numeric" min="4" max="120" step="1" required placeholder="Возраст"><label for="learner-grade">В каком классе ты учишься? <small>(необязательно)</small></label><select id="learner-grade"><option value="">Подобрать по возрасту</option>'+Array.from({length:11},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' класс</option>').join('')+'</select><p class="sub" id="profile-suggestion" aria-live="polite"></p>';
+ $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя">'+onboarding+'<p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">'+(edit?'Имя сохраняется только на этом устройстве.':'Возраст нужен только для подбора начального класса. Сохраняется имя и выбранный класс обучения.')+' Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':'');
  const name=$e('learner-name');if(learner)name.value=learner.name;
- $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value});if(!p){$e('profile-error').textContent='Введи имя длиной от 1 до 50 символов.';return;}const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}tab=edit?'profile':'main';home();};
+ const age=edit?null:$e('learner-age'),grade=edit?null:$e('learner-grade');
+ const validAge=n=>Number.isInteger(n)&&n>=4&&n<=120;
+ const suggest=()=>{const n=Number(age.value),g=grade.value?Number(grade.value):null;const hint=$e('profile-suggestion');hint.textContent=validAge(n)?'Рекомендуем начать с '+recommendedStartGrade(n,g)+' класса.':'Введите возраст, чтобы подобрать класс.';};
+ if(!edit){age.oninput=grade.onchange=suggest;suggest();}
+ $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value});if(!p){$e('profile-error').textContent='Введи имя длиной от 1 до 50 символов.';return;}const n=edit?null:Number(age.value);if(!edit&&!validAge(n)){$e('profile-error').textContent='Введи возраст от 4 до 120 лет.';return;}
+ const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='profile';home();}else{selectGrade(recommendedStartGrade(n,grade.value?Number(grade.value):null));test();}};
  if(edit)$e('profile-back').onclick=()=>{tab='profile';home()};
 }
 
@@ -1857,7 +1864,7 @@ showStartupResume();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.84';
+const APP_VERSION = '1.85';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
