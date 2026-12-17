@@ -288,9 +288,9 @@ body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(-
 :root[data-theme="light"] body[data-area="main"]{--area-paper:#FFFFFF;--area-grid:#E5EAF0}
 @media(prefers-color-scheme:light){:root:not([data-theme="dark"]) body[data-area="main"]{--area-paper:#FFFFFF;--area-grid:#E5EAF0}}
 /* Neutral, solid dashboard background in dark appearance. */
-:root[data-theme="dark"] body[data-area="main"]{--area-paper:#424242;--area-grid:#424242;background-image:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body[data-area="main"]{--area-paper:#424242;--area-grid:#424242;background-image:none}}
-#profile-progress{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px}
+:root[data-theme="dark"] body[data-area="main"]{--area-paper:#424242;--area-grid:#505050}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body[data-area="main"]{--area-paper:#424242;--area-grid:#505050}}
+#profile-progress{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;background:#D4C3E9;color:#1B2B4B;border-color:#9C82C1}
 
 .practice-footer,.practice-level-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.practice-footer .back,.practice-level-switches .back{width:100%;min-width:0;box-sizing:border-box;min-height:48px;padding:10px 8px;font:inherit;font-size:17px;font-weight:600;border:1px solid var(--learning-edge,var(--line));border-radius:12px;background:var(--card);color:var(--ink);text-align:center}.practice-level-switches .back{border-color:var(--area-tint);min-height:56px}.practice-level-switches .back small{display:block;font-size:13px;font-weight:400}.practice-level-switches .back:only-child{grid-column:1/-1}
 
@@ -1678,7 +1678,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.76';
+const APP_VERSION = '1.77';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
