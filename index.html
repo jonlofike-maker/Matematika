@@ -667,6 +667,27 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .glossary-short>.topic-help-head>div{display:none}
 .glossary-short>.glossary-search-wrap{grid-column:1;grid-row:1;min-width:0;margin:0}
 .glossary-short>.glossary-list{grid-column:1/-1;grid-row:2}
+
+.setting-look{--swatch:#ffbd32;--control:#935600}
+.setting-sound{--swatch:#55b8ef;--control:#186e9a}
+.setting-touch{--swatch:#ab83e8;--control:#7550a8}
+.setting-motion{--swatch:#5ac99f;--control:#197650}
+.setting-guide{--swatch:#ff9279;--control:#a44933}
+.setting-type{--swatch:#66cbd1;--control:#176f77}
+.setting-updates{--swatch:#809cef;--control:#405ba1}
+.card.setting-panel{
+ --tone:var(--control);background:color-mix(in srgb,var(--swatch) 17%,var(--card));border-color:color-mix(in srgb,var(--swatch) 48%,var(--line));
+ --soft:color-mix(in srgb,var(--ink) 77%,var(--card));
+}
+.setting-panel .setting-title{display:flex;align-items:center;gap:9px;line-height:1.25}
+.setting-title svg{flex:none;color:var(--tone)}
+.setting-panel .setting-title+.sub,.setting-panel .study-font-heading+.sub{margin-top:6px}
+.setting-panel input[type=checkbox],.setting-panel input[type=range]{accent-color:var(--tone)!important}
+.setting-panel .btn.alt{border:1.5px solid var(--tone);background:var(--card)}
+.setting-panel .btn.alt:active{background:color-mix(in srgb,var(--swatch) 30%,var(--card))}
+.setting-panel .study-font-preview{background:var(--card);border-radius:10px;padding:8px;overflow-wrap:anywhere}
+:root[data-theme="dark"] .card.setting-panel{--tone:color-mix(in srgb,var(--swatch) 75%,white);background:color-mix(in srgb,var(--swatch) 13%,var(--card))}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card.setting-panel{--tone:color-mix(in srgb,var(--swatch) 75%,white);background:color-mix(in srgb,var(--swatch) 13%,var(--card))}}
 </style>
 </head>
 <body>
@@ -721,7 +742,7 @@ function addLocalProfile(){
 
 const HAPTIC=(()=>{let enabled=true,last=0;try{enabled=profileStorage.getItem('math-haptic')!=='off'}catch(e){}
 function pulse(){if(!enabled||typeof navigator.vibrate!=='function')return;const now=Date.now();if(now-last<35)return;last=now;try{navigator.vibrate(8)}catch(e){}}
-function settings(){return '<div class="card"><b>Вибрация</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Виброотклик ползунков</span><input id="haptic-on" type="checkbox" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label>'+ (typeof navigator.vibrate!=='function'?'<p class="sub">Вибрация не поддерживается этим браузером.</p>':'')+'</div>';}
+function settings(){return '<div class="card setting-panel setting-touch"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M9 4h6q1 0 1 1v14q0 1-1 1H9q-1 0-1-1V5q0-1 1-1ZM5 7v10M2 10v4M19 7v10M22 10v4"/></svg>Вибрация</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Виброотклик ползунков</span><input id="haptic-on" type="checkbox" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label>'+ (typeof navigator.vibrate!=='function'?'<p class="sub">Вибрация не поддерживается этим браузером.</p>':'')+'</div>';}
 function bind(){const on=document.getElementById('haptic-on');if(!on)return;on.onchange=()=>{enabled=on.checked;try{profileStorage.setItem('math-haptic',enabled?'on':'off')}catch(e){}if(enabled)pulse();};}
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type="range"]'))pulse();},true);
 return {settings,bind};
@@ -734,7 +755,7 @@ function init(){if(!enabled||volume===0)return false;try{if(!ctx){const C=window
 function play(kind){if(!init()||!patterns[kind])return;try{const now=ctx.currentTime+.012;patterns[kind].forEach(([hz,delay,dur,amp])=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=now+delay;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);active.push(o);o.onended=()=>{active=active.filter(x=>x!==o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+dur+.01);});}catch(e){}}
 function save(){try{profileStorage.setItem('math-sfx',JSON.stringify({enabled,volume}));}catch(e){}}
 function set(on,v){enabled=!!on;volume=Math.max(0,Math.min(100,Number(v)||0));if(bus&&ctx)bus.gain.setValueAtTime(enabled?volume/100*.16:0,ctx.currentTime);if(!enabled||!volume){active.slice().forEach(o=>{try{o.stop()}catch(e){}});}save();}
-function settings(){return '<div class="card"><b>Звуки</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Звуковые эффекты</span><input id="sfx-on" type="checkbox" aria-label="Звуковые эффекты" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label><label for="sfx-vol" style="display:flex;justify-content:space-between"><span>Громкость</span><span id="sfx-value">'+volume+'%</span></label><input id="sfx-vol" type="range" min="0" max="100" step="5" value="'+volume+'" '+(!enabled?'disabled':'')+' style="width:100%;padding:0;border:0;accent-color:#648BA6"><button class="btn alt" id="sfx-preview" '+(!enabled?'disabled':'')+'>Проверить звук</button></div>';}
+function settings(){return '<div class="card setting-panel setting-sound"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Звуки</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Звуковые эффекты</span><input id="sfx-on" type="checkbox" aria-label="Звуковые эффекты" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label><label for="sfx-vol" style="display:flex;justify-content:space-between"><span>Громкость</span><span id="sfx-value">'+volume+'%</span></label><input id="sfx-vol" type="range" min="0" max="100" step="5" value="'+volume+'" '+(!enabled?'disabled':'')+' style="width:100%;padding:0;border:0;accent-color:#648BA6"><button class="btn alt" id="sfx-preview" '+(!enabled?'disabled':'')+'>Проверить звук</button></div>';}
 function bind(){const on=document.getElementById('sfx-on'),v=document.getElementById('sfx-vol'),p=document.getElementById('sfx-preview');if(!on||!v||!p)return;on.onchange=()=>{set(on.checked,v.value);v.disabled=p.disabled=!on.checked;if(on.checked)play('tap');};v.oninput=()=>{set(on.checked,v.value);document.getElementById('sfx-value').textContent=volume+'%';};v.onchange=()=>play('tap');p.onclick=()=>play('right');}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,summary');if(!b||b.disabled||['sfx-preview','g1check','review-check','go','quick-sound'].includes(b.id))return;const now=Date.now();if(now-lastTap<45)return;lastTap=now;play('tap');},true);
 document.addEventListener('change',e=>{if(e.target.id==='g1slider')play('slider');},true);new MutationObserver(()=>{const b=document.getElementById('quick-sound');if(b&&!b.onclick)bindQuick();}).observe(document.getElementById('app'),{childList:true});
@@ -857,7 +878,7 @@ function animateAnswer(good,card,field,opts=[]){
  motionClass(field||selected||card,good?'motion-confirm':'motion-shake');
 }
 function animatedStars(n){return Array.from({length:3},(_,i)=>'<span class="motion-star" style="--star-order:'+i+'">'+(i<n?'★':'☆')+'</span>').join('');}
-function motionSettings(){return '<div class="card"><b>Анимации</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Анимация интерфейса</span><input id="motion-on" type="checkbox" style="width:22px;height:22px;accent-color:#648BA6" '+(motionEnabled?'checked':'')+'></label></div>';}
+function motionSettings(){return '<div class="card setting-panel setting-motion"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M10 3l2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4ZM19 2v6m-3-3h6M20 16v5m-2.5-2.5h5"/></svg>Анимации</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Анимация интерфейса</span><input id="motion-on" type="checkbox" style="width:22px;height:22px;accent-color:#648BA6" '+(motionEnabled?'checked':'')+'></label></div>';}
 function bindMotionSettings(){const el=$e('motion-on');if(!el)return;el.onchange=()=>{motionEnabled=el.checked;document.documentElement.dataset.motion=motionEnabled?'on':'off';try{profileStorage.setItem(MOTION_KEY,motionEnabled?'on':'off');}catch(e){}};}
 
 
@@ -1835,11 +1856,11 @@ function progTab(){
  $.querySelectorAll('[data-repeat-topic]').forEach(b=>{const i=Number(b.dataset.repeatTopic);if(!L[i])return;b.setAttribute('aria-label','Повторить тему: '+L[i].t);b.onclick=()=>{const parent=progressParent;levels(i,{label:'Прогресс',go:()=>openProgress(parent)});};});
  $e('tb').onclick=test;if($e('test-results'))$e('test-results').onclick=showAssessment;$e('rs').onclick=resetAsk;
 }
-function appearanceSettings(){let mode='system';try{mode=profileStorage.getItem('math-appearance')||'system'}catch(e){}const paths={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dark:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7v7" stroke-width="1.5"/><path d="M12 7a3.5 3.5 0 0 1 0 7z" fill="currentColor"/><path d="M12 7a3.5 3.5 0 0 0 0 7"/>'};return '<div class="card"><b>Оформление</b><div class="appearance-grid" role="group" aria-label="Оформление">'+[['light','Светлый'],['dark','Тёмный'],['system','Как в системе']].map(([v,t])=>'<button type="button" class="appearance-choice'+(mode===v?' selected':'')+'" data-appearance="'+v+'" aria-label="'+t+'" title="'+t+'" aria-pressed="'+(mode===v)+'"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[v]+'</svg><span class="appearance-check" aria-hidden="true">'+(mode===v?'✓':'')+'</span></button>').join('')+'</div></div>';}
+function appearanceSettings(){let mode='system';try{mode=profileStorage.getItem('math-appearance')||'system'}catch(e){}const paths={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dark:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7v7" stroke-width="1.5"/><path d="M12 7a3.5 3.5 0 0 1 0 7z" fill="currentColor"/><path d="M12 7a3.5 3.5 0 0 0 0 7"/>'};return '<div class="card setting-panel setting-look"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.7h3a3 3 0 0 0 3-3C21 6 17 3 12 3ZM7 11h.4M10 7.5h.4M15 7.5h.4M7.5 15h.4"/></svg>Оформление</b><div class="appearance-grid" role="group" aria-label="Оформление">'+[['light','Светлый'],['dark','Тёмный'],['system','Как в системе']].map(([v,t])=>'<button type="button" class="appearance-choice'+(mode===v?' selected':'')+'" data-appearance="'+v+'" aria-label="'+t+'" title="'+t+'" aria-pressed="'+(mode===v)+'"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[v]+'</svg><span class="appearance-check" aria-hidden="true">'+(mode===v?'✓':'')+'</span></button>').join('')+'</div></div>';}
 function bindAppearance(){const buttons=[...$.querySelectorAll('[data-appearance]')];buttons.forEach(b=>b.onclick=()=>{const v=b.dataset.appearance;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{profileStorage.setItem('math-appearance',v)}catch(err){}buttons.forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));x.querySelector('.appearance-check').textContent=on?'✓':'';});});}
 function dailyGoalSettings(){return '<div class="card"><b>Задачи на сегодня</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div>';}
 function studySettings(){
- return '<div class="card"><label class="study-font-heading" for="study-font-slider"><b>Размер текста</b><output id="study-font-value" for="study-font-slider">'+Math.round(studyScale*100)+'%</output></label><p class="sub">Условия, учебник и объяснения</p><input id="study-font-slider" type="range" min="'+FONT_MIN+'" max="'+FONT_MAX+'" step="'+FONT_STEP+'" value="'+Math.round(studyScale*100)+'" aria-label="Размер текста" aria-valuetext="'+Math.round(studyScale*100)+'%"><div class="study-font-range"><span>Меньше</span><span>Крупнее</span></div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div>';
+ return '<div class="card setting-panel setting-type"><label class="study-font-heading" for="study-font-slider"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 18 7 5l5 13M4 14h6M21 10v8m0-4a3.5 4 0 1 0-7 0 3.5 4 0 1 0 7 0"/></svg>Размер текста</b><output id="study-font-value" for="study-font-slider">'+Math.round(studyScale*100)+'%</output></label><p class="sub">Условия, учебник и объяснения</p><input id="study-font-slider" type="range" min="'+FONT_MIN+'" max="'+FONT_MAX+'" step="'+FONT_STEP+'" value="'+Math.round(studyScale*100)+'" aria-label="Размер текста" aria-valuetext="'+Math.round(studyScale*100)+'%"><div class="study-font-range"><span>Меньше</span><span>Крупнее</span></div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div>';
 }
 function backupData(){return {format:'matematika-progress',version:1,progress:prog,bookmarks:[...bookmarks],mistakes,started:[...startedTopics],streak:sx,grade:chosenGrade,lastTopic,goal:GOAL,font:studyScale,learning,resume:resumeMap};}
 function validateStudyBackup(b){
@@ -1922,7 +1943,7 @@ function guideClear(){
  guideTarget=guidePanel=guideAnchor=null;
 }
 function guideSettings(){
- return '<div class="card guide-settings"><b>Руководство</b><p class="sub">Как пользоваться приложением и его возможностями.</p><button class="btn alt" id="guide-open">Открыть руководство</button><label class="guide-switch"><span>Обучающие подсказки</span><input id="guide-enabled" type="checkbox" '+(guideGet().enabled?'checked':'')+'></label><button class="btn alt" id="guide-reset">Повторить обучение интерфейсу</button><p class="sub" id="guide-status" role="status" hidden></p></div>';
+ return '<div class="card setting-panel setting-guide guide-settings"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Руководство</b><p class="sub">Как пользоваться приложением и его возможностями.</p><button class="btn alt" id="guide-open">Открыть руководство</button><label class="guide-switch"><span>Обучающие подсказки</span><input id="guide-enabled" type="checkbox" '+(guideGet().enabled?'checked':'')+'></label><button class="btn alt" id="guide-reset">Повторить обучение интерфейсу</button><p class="sub" id="guide-status" role="status" hidden></p></div>';
 }
 function bindGuideSettings(){
  $e('guide-open').onclick=guidePage;
@@ -1992,7 +2013,7 @@ function initGuide(){
 }
 
 function settingsTab(){
- $.innerHTML='<h1>Настройки</h1>'+appearanceSettings()+SFX.settings()+HAPTIC.settings()+motionSettings()+guideSettings()+studySettings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
+ $.innerHTML='<h1>Настройки</h1>'+appearanceSettings()+SFX.settings()+HAPTIC.settings()+motionSettings()+guideSettings()+studySettings()+'<div class="card setting-panel setting-updates"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-5v5h5M3 14a9 9 0 0 0 15 5l3-3m0 5v-5h-5"/></svg>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
  mountPageBack('settings-back','Главная',goHome,'Настройки',true);SFX.bind(); HAPTIC.bind();bindMotionSettings(); bindAppearance();bindStudySettings();bindGuideSettings();
  if(window.mathUpdates) window.mathUpdates.render();
 }
@@ -2405,7 +2426,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.99';
+const APP_VERSION = '1.100';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
