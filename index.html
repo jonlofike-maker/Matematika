@@ -649,6 +649,24 @@ body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 .glossary-group-heading{font-size:14px;line-height:1.3;font-weight:600;color:var(--ink);margin:15px 0 8px;text-align:left}
 .glossary-group-heading:first-child{margin-top:4px}
 
+
+/* Keep the glossary anchored while the keyboard and filtered list change. */
+dialog.glossary-dialog[open]{
+ --gloss-pad:max(10px,env(safe-area-inset-top,0px));
+ position:fixed;inset:auto 0 auto 0;top:calc(var(--gloss-y,0px) + var(--gloss-pad));
+ margin:0 auto;box-sizing:border-box;max-height:none;
+ height:min(720px,calc(var(--gloss-height,100vh) - var(--gloss-pad) - max(12px,env(safe-area-inset-bottom,0px))));
+ display:flex;flex-direction:column;overflow:hidden;
+}
+.glossary-dialog>.topic-help-head,.glossary-dialog>.glossary-search-wrap{flex:none}
+.glossary-dialog>.glossary-list{min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none}
+dialog.glossary-dialog.glossary-compact[open]{padding:8px 12px}
+.glossary-dialog.glossary-compact>.topic-help-head,.glossary-dialog.glossary-compact>.glossary-search-wrap{margin-bottom:6px}
+dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto minmax(0,1fr);gap:6px 10px}
+.glossary-short>.topic-help-head{grid-column:2;grid-row:1;margin:0}
+.glossary-short>.topic-help-head>div{display:none}
+.glossary-short>.glossary-search-wrap{grid-column:1;grid-row:1;min-width:0;margin:0}
+.glossary-short>.glossary-list{grid-column:1/-1;grid-row:2}
 </style>
 </head>
 <body>
@@ -2188,7 +2206,7 @@ function openMathGlossary(trigger){
  searchWrap.append(input,clear);
  const result=document.createElement('div');result.className='glossary-list';d.append(searchWrap,result);
  function render(){
-  clear.hidden=input.value.length===0;result.replaceChildren();
+  clear.hidden=input.value.length===0;result.scrollTop=0;result.replaceChildren();
   const matches=glossaryMatches(input.value);
   if(!matches.length){const p=document.createElement('p');p.className='sub';p.textContent='Ничего не найдено.';result.append(p);return;}
   const levels=new Set(matches.map(t=>GLOSSARY_LEVEL.get(t.id)??2));
@@ -2200,7 +2218,23 @@ function openMathGlossary(trigger){
   }
  }
  clear.onclick=()=>{input.value='';render();input.focus({preventScroll:true});};
- input.oninput=render;render();showStudyDialog(d);
+ const viewport=window.visualViewport;
+ function fitGlossary(){
+  const height=viewport?.height||window.innerHeight;
+  d.style.setProperty('--gloss-y',Math.max(0,viewport?.offsetTop||0)+'px');
+  d.style.setProperty('--gloss-height',height+'px');
+  d.classList.toggle('glossary-compact',height<360);
+  d.classList.toggle('glossary-short',height<245);
+ }
+ input.oninput=render;render();fitGlossary();showStudyDialog(d);
+ viewport?.addEventListener('resize',fitGlossary);
+ viewport?.addEventListener('scroll',fitGlossary);
+ window.addEventListener('resize',fitGlossary);
+ d.addEventListener('close',()=>{
+  viewport?.removeEventListener('resize',fitGlossary);
+  viewport?.removeEventListener('scroll',fitGlossary);
+  window.removeEventListener('resize',fitGlossary);
+ },{once:true});
 }
 
 function bindDraft(card,question,inline=false){
@@ -2371,7 +2405,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.98';
+const APP_VERSION = '1.99';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
