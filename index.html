@@ -1341,15 +1341,73 @@ function practice(i,d=0,preserveScroll=false){cd=d;
  if(!qs.length){returnLevels(i);return;}
  ask(i,qs,0,0,null,preserveScroll);
 }
+function hintText(q){return String(q[0]).replace(/<[^>]*>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().toLowerCase();}
+function hintPattern(q){return hintText(q).replace(/\d+(?:[.,]\d+)?/g,'#').replace(/\p{Extended_Pictographic}/gu,'@').replace(/\s+/g,' ');}
+function exerciseHint(i,q,free=null){const t=hintText(q),title=L[i].t;
+
+ const rule=(name,steps)=>({name,html:'<ol class="hint-steps">'+steps.map(x=>'<li>'+x.replace(/</g,'&lt;')+'</li>').join('')+'</ol>'});
+ if(/%|процент/.test(t)){
+  if(/после скидки.*сколько.*стоил|скидк.*прежн/.test(t))return rule('Цена до скидки',['Вся старая цена — 100%. После скидки остаётся 100% минус процент скидки.','Раздели новую цену на оставшийся процент: получишь 1% старой цены.','Умножь на 100.'],'После скидки 20% цена равна 160. Осталось 80%. 160 ÷ 80 = 2; 2 × 100 = 200.');
+  if(/выросла.*стала.*(?:была|стоила)|увелич.*стала.*(?:была|стоила)/.test(t))return rule('Число до увеличения',['Новое число составляет 100% плюс процент роста.','Раздели новое число на этот процент, чтобы найти 1% исходного числа.','Умножь на 100.'],'После роста на 25% цена стала 250. Это 125%. 250 ÷ 125 = 2; 2 × 100 = 200.');
+  if(/сколько процентов составляет|какой процент|какую часть.*процент/.test(t))return rule('Процентное отношение',['Определи часть и целое. Целое принимаем за 100%.','Раздели часть на целое.','Умножь результат на 100.'],'Сколько процентов составляет 6 от 40? 6 ÷ 40 = 0,15; 0,15 × 100 = 15%.');
+  if(/%\s*(?:(?:неизвестного )?числа|от числа).*(?:равн|составл)|найди.*число.*%/.test(t))return rule('Найти целое',['Известная часть соответствует указанному проценту.','Раздели известную часть на этот процент — получишь 1%.','Умножь на 100, чтобы найти целое.'],'15% числа равны 9. 9 ÷ 15 = 0,6; 0,6 × 100 = 60.');
+  if(/стало больше|увелич|рост|вырос/.test(t))return rule('Увеличение на процент',['Исходное число — это 100%. Раздели его на 100, чтобы найти 1%.','Умножь результат на процент роста. Это прибавка.','Прибавь её к исходному числу.'],'Было 200, стало больше на 15%. 200 ÷ 100 = 2; 2 × 15 = 30; 200 + 30 = 230.');
+  if(/скидк|стало меньше|уменьш|снизил/.test(t))return rule('Уменьшение на процент',['Раздели исходное число на 100, чтобы найти 1%.','Умножь на процент скидки или уменьшения.','Вычти полученную величину из исходного числа.'],'Цена 200, скидка 15%. 200 ÷ 100 = 2; 2 × 15 = 30; 200 − 30 = 170.');
+  if(/сколько.*(?:девочек|мальчиков)/.test(t)&&/в классе/.test(t))return rule('Оставшаяся часть',['Найди 1% от общего количества.','Умножь на указанный процент — получишь количество первой группы.','Вычти его из общего количества.'],'В группе 40 человек, 30% — дети. 40 ÷ 100 × 30 = 12 детей. Остальных 40 − 12 = 28.');
+  if(/%\s*от|процент.*от/.test(t))return rule('Процент от числа',['Раздели число на 100 — это 1%.','Умножь на требуемый процент.'],'35% от 80: 80 ÷ 100 = 0,8; 0,8 × 35 = 28.');
+ }
+ if(/\d+\s*\/\s*\d+\s*от/.test(t))return rule('Дробь от числа',['Знаменатель — нижнее число дроби. Раздели целое на него.','Числитель — верхнее число дроби. Умножь полученное значение на него.'],'3/4 от 20: 20 ÷ 4 = 5; 5 × 3 = 15.');
+ if(/вставь.*знак|какой знак|сравни(?: числа)?|^\s*-?\d+(?:[.,]\d+)?\s*[□?]\s*-?\d/.test(t)&&!/[+×÷]/.test(t))return rule('Сравнение чисел',['Сравни числа по величине. Если они многозначные, начни со старшего разряда.','Знак > направлен открытой стороной к большему числу. Знак < — тоже открытой стороной к большему. При равенстве ставь =.'],'9 > 4, 3 < 8, 6 = 6.');
+ if(/сразу после|следующ.*число|шаг.*вправо/.test(t))return rule('Движение вперёд',['При счёте вперёд каждый шаг увеличивает число на 1.','Прибавь столько единиц, сколько шагов нужно сделать.'],'От 4 два шага вправо: 5, 6.');
+ if(/сразу перед|предыдущ.*число|шаг.*влево/.test(t))return rule('Движение назад',['При счёте назад каждый шаг уменьшает число на 1.','Вычти количество шагов из исходного числа.'],'От 8 два шага влево: 7, 6.');
+ if(q[4]&&typeof q[4].method==='string')return rule('Как решить задание',[q[4].method]);
+ const specific=taskMethodHint(i,q);if(specific)return specific;
+ const sig=hintPattern(q),gens=[L[i].g,...(H[i]||[])];if(free)gens.unshift(()=>freeTask(i,free));
+ for(let attempt=0;attempt<90;attempt++){const g=gens[attempt%gens.length];if(typeof g!=='function')continue;let sample;try{sample=g()}catch(e){continue}if(!Array.isArray(sample)||!sample[2]||String(sample[0])===String(q[0])||String(sample[1])===String(q[1])||hintPattern(sample)!==sig)continue;
+ return {name:'Как решить такое задание',html:'<p>Посмотри, как решается задание того же типа с другими данными.</p><div class="hint-example"><b>Учебный пример с другими данными</b><div class="hint-sample">'+sample[0]+'</div><p>'+sample[2]+'</p></div>'};}
+ return {name:'Как решить задание',html:'<p>Для этого вида задания отдельное объяснение пока не добавлено. Нажми «Показать решение», чтобы увидеть разбор именно этой задачи.</p>'};
+}
+function taskMethodHint(i,q){
+ const t=hintText(q),nums=t.match(/\d+(?:[.,]\d+)?/g)||[];
+ const rule=(name,steps)=>({name,html:'<ol class="hint-steps">'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol>'});
+ const num='(\\d+(?:[.,]\\d+)?)';
+ let m;
+ if(/%|процент/.test(t)){
+  if((m=t.match(new RegExp('после скидки '+num+'%.*?стоит '+num)))&&/сколько.*стоил/.test(t))return rule('Цена до скидки',['Найди, сколько процентов старой цены осталось: 100 − '+m[1]+'.','Раздели новую цену '+m[2]+' на оставшийся процент, чтобы найти 1% старой цены.','Умножь результат на 100.']);
+  if((m=t.match(new RegExp('выросла на '+num+'%.*?стала '+num)))&&/была|стоил/.test(t))return rule('Цена до увеличения',['Найди процент новой цены: 100 + '+m[1]+'.','Раздели новую цену '+m[2]+' на этот процент.','Умножь результат на 100.']);
+  if((m=t.match(new RegExp('сколько процентов составляет '+num+' от '+num))))return rule('Процентное отношение',['Целое — '+m[2]+', часть — '+m[1]+'.','Раздели часть на целое: '+m[1]+' ÷ '+m[2]+'.','Умножь полученную долю на 100.']);
+  if((m=t.match(new RegExp(num+'%\\s*(?:неизвестного )?числа\\s*(?:равн\\S*|составля\\S*)\\s*'+num))))return rule('Найти целое',['Известная часть '+m[2]+' соответствует '+m[1]+'%.','Найди 1%: '+m[2]+' ÷ '+m[1]+'.','Умножь полученное число на 100.']);
+  if((m=t.match(new RegExp('товар стоил '+num+'[^.]*\\.\\s*скидка '+num+'%'))))return rule('Уменьшение на процент',['Найди 1% исходной цены: '+m[1]+' ÷ 100.','Умножь результат на '+m[2]+', чтобы найти сумму скидки.','Вычти сумму скидки из '+m[1]+'.']);
+  if((m=t.match(new RegExp('было '+num+',?\\s*стало (больше|меньше) на '+num+'%'))))return rule(m[2]==='больше'?'Увеличение на процент':'Уменьшение на процент',['Найди 1%: '+m[1]+' ÷ 100.','Умножь результат на '+m[3]+'.',m[2]==='больше'?'Прибавь результат к '+m[1]+'.':'Вычти результат из '+m[1]+'.']);
+  if((m=t.match(new RegExp('в классе '+num+' учеников,?\\s*'+num+'%')))&&/девоч|мальчик/.test(t))return rule('Оставшаяся часть',['Найди 1% от '+m[1]+': '+m[1]+' ÷ 100.','Умножь результат на '+m[2]+', чтобы найти первую группу.','Вычти её количество из '+m[1]+'.']);
+  if((m=t.match(new RegExp(num+'%\\s*от\\s*'+num))))return rule('Процент от числа',['Найди 1% от '+m[2]+': '+m[2]+' ÷ 100.','Умножь результат на '+m[1]+'.']);
+ }
+ if(q[4]&&typeof q[4].method==='string')return rule('Как решить задание',[q[4].method]);
+ if((m=t.match(new RegExp(num+'\\s*/\\s*'+num+'\\s*от\\s*'+num))))return rule('Дробь от числа',['Раздели '+m[3]+' на знаменатель '+m[2]+'.','Умножь полученное число на числитель '+m[1]+'.']);
+ if(/вставь.*знак|какой знак|сравни(?: числа)?|^\s*-?\d+(?:[.,]\d+)?\s*[□?]\s*-?\d/.test(t)&&!/[+×÷]/.test(t))return rule('Сравнение чисел',['Сравни числа в задании по величине. Если они многозначные, начни со старшего разряда.','Открытая сторона знака направлена к большему числу. При равенстве ставь =.']);
+ if(/в столбик/.test(t))return rule('Вычисление в столбик',['Запиши единицы под единицами, десятки под десятками и сотни под сотнями.',t.includes('−')||t.includes('-')?'Вычитай справа налево, при необходимости занимая единицу старшего разряда.':'Складывай справа налево, при необходимости перенося десяток в следующий разряд.']);
+ if((m=t.match(/^(-?\d+(?:[.,]\d+)?)\s*([+−\-×÷])\s*(-?\d+(?:[.,]\d+)?)\s*=\s*\?$/))){
+  const a=m[1],b=m[3],op=m[2];
+  if(op==='+')return rule('Сложение',['Начни с '+a+'.','Прибавь '+b+'. Если числа большие, складывай по разрядам.']);
+  if(op==='−'||op==='-')return rule('Вычитание',['Начни с '+a+'.','Вычти '+b+'. Если нужно, разложи вычитаемое по разрядам.']);
+  if(op==='×')return rule('Умножение',['Умножь '+a+' на '+b+'.','Воспользуйся таблицей умножения или разложи один из множителей на части.']);
+  return rule('Деление',['Раздели '+a+' на '+b+'.','Подбери число, которое при умножении на '+b+' даёт '+a+'.']);
+ }
+ if(/сразу после|следующ.*число|шаг.*вправо/.test(t))return rule('Движение вперёд',['При счёте вперёд каждый шаг увеличивает число на 1.','Прибавь столько единиц, сколько шагов указано в задании.']);
+ if(/сразу перед|предыдущ.*число|шаг.*влево/.test(t))return rule('Движение назад',['При счёте назад каждый шаг уменьшает число на 1.','Вычти количество шагов из исходного числа.']);
+ if(/делится ли|без остатка/.test(t)&&nums.length>=2)return rule('Делимость',['Проверь, можно ли разделить '+nums[0]+' на '+nums[1]+' без остатка.','Вспомни признак делимости на '+nums[1]+' или проверь умножением.']);
+ if(/[+−×÷]/.test(t)&&/[()]/.test(t))return rule('Порядок действий',['Сначала выполни действия в скобках.','Затем умножение и деление, после них — сложение и вычитание. Действия одной ступени выполняй слева направо.']);
+ return null;
+}
 function topicHelpButton(){return '<button type="button" class="topic-help-button" id="topic-help" aria-label="Подсказка к заданию" aria-haspopup="dialog">?</button>';}
-function bindTopicHelp(i,q){
+function bindTopicHelp(i,q,free=null){
  const trigger=$e('topic-help');if(!trigger)return;
  trigger.onclick=()=>{
   if(document.getElementById('topic-help-dialog'))return;
   const dialog=document.createElement('dialog');dialog.id='topic-help-dialog';dialog.className='topic-help-dialog';dialog.setAttribute('aria-labelledby','topic-help-title');
   dialog.innerHTML='<div class="topic-help-head"><div><small>Объяснение из учебника</small><h2 id="topic-help-title"></h2></div><button type="button" class="iconbtn topic-help-close" aria-label="Закрыть пояснение">×</button></div><button type="button" class="btn alt topic-help-solution-toggle" aria-controls="topic-help-solution" aria-expanded="false">Показать решение</button><div class="th topic-help-content" id="topic-help-theory"></div><div class="th topic-help-content" id="topic-help-solution" hidden></div><button type="button" class="btn topic-help-return">Вернуться к заданию</button>';
   const label=dialog.querySelector('.topic-help-head small'),theory=dialog.querySelector('#topic-help-theory'),solution=dialog.querySelector('#topic-help-solution'),toggle=dialog.querySelector('.topic-help-solution-toggle');
-  dialog.querySelector('h2').textContent=L[i].t;theory.innerHTML=L[i].th;
+  const hint=exerciseHint(i,q,free);dialog.querySelector('h2').textContent=hint.name;theory.innerHTML=hint.html;
   toggle.onclick=()=>{
    const show=solution.hidden;
    if(show&&!solution.hasChildNodes()){
@@ -1370,7 +1428,7 @@ function bindTopicHelp(i,q){
 function ask(i,qs,n,ok,free=null,preserveScroll=false){const scrollY=preserveScroll?window.scrollY:0;nav(0);document.body.dataset.area='ex';const exitPractice=()=>{if(free)freeConfig(i);else returnLevels(i);};setRouteBack(exitPractice);
  const q=qs[n],mc=q[3];let sel=null,done=false;
  $.innerHTML='<div class="practice-header"><button class="iconbtn" id="practice-back" aria-label="Назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><div class="practice-title"><small>Тренировка · '+LV[free?free.difficulty:cd]+' уровень</small><b>'+L[i].t+'</b></div>'+SFX.quick()+'</div><div class="practice-progress"><span>'+(n+1)+' из '+qs.length+'</span><div class="practice-segments" aria-label="Прогресс">'+Array.from({length:qs.length},(_,j)=>'<i class="'+(j<=n?'filled':'')+'"></i>').join('')+'</div></div><div class="card practice-card'+(mc?'':' numeric')+'">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="in" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ"><div class="number-pad">'+['1','2','3','4','5','6','7','8','9','−','0','⌫',','].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='⌫'?'Удалить':k)+'">'+k+'</button>').join('')+'</div>':'')+'<div id="fb" aria-live="polite"></div><button class="btn practice-check" id="go">Проверить</button>'+(!free?'<div class="practice-level-switches">'+[0,1,2].map(d=>'<button type="button" class="back level-switch'+(d===cd?' current':'')+'" data-switch-level="'+d+'" '+(d===cd?'aria-current="true" disabled':!lopen(i,d)?'disabled aria-label="'+LV[d]+' уровень закрыт"':'')+'>'+(!lopen(i,d)?'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+LV[d]+'</button>').join('')+'</div>':'')+footerBackButton('practice-prev',free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-footer"><button class="back" id="section-back">В учебник</button><button class="back" id="b">На главную</button></div>';
- bindTopicHelp(i,q);
+ bindTopicHelp(i,q,free);
  $.querySelectorAll('[data-switch-level]').forEach(btn=>btn.onclick=()=>{const d=Number(btn.dataset.switchLevel);if(lopen(i,d)&&d!==cd)practice(i,d,true);});
  $e('b').onclick=()=>{tab='main';home()};$e('practice-back').onclick=$e('practice-prev').onclick=exitPractice;
  $e('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitPractice),'Тренировка');
@@ -1410,7 +1468,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.53';
+const APP_VERSION = '1.54';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
