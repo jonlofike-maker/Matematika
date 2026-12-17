@@ -779,9 +779,9 @@ function assessmentCard(){
  return '<div class="card"><h2>Твой уровень знаний</h2><p class="sub">'+answers.filter(x=>x.ok).length+' из '+answers.length+' правильных ответов</p>'+groups.map(x=>'<div class="diag-stat"><div><b>'+x.name+'</b><span>'+x.correct+' / '+x.total+'</span></div><div class="bar sm"><i style="width:'+x.correct/x.total*100+'%;background:'+(x.correct===x.total?'var(--ok)':x.correct===0?'var(--bad)':'var(--gold)')+'"></i></div></div>').join('')+'<p class="sub" style="margin-top:14px">Проверены только отдельные задания — это ориентир, а не оценка всех тем класса.</p><b>Рекомендуем: '+L[assessment.recommended].t+'</b><p class="sub">'+L[assessment.recommended].gr+' класс</p></div>';
 }
 function showAssessment(){
- if(!assessment)return test();nav(0);document.body.dataset.area='diagnostic';setRouteBack(diagnosticExit);window.scrollTo(0,0);
+ if(!assessment)return test();const source=tab,back=source==='profile'?goProfile:source==='pr'?()=>{tab='pr';home();}:diagnosticExit,label=source==='profile'?'Мой профиль':source==='pr'?'Прогресс':'Главная';nav(0);document.body.dataset.area='diagnostic';setRouteBack(back);window.scrollTo(0,0);
  $.innerHTML='<h1>Результат теста</h1>'+assessmentCard()+'<button class="btn" id="diag-learn">Начать обучение</button><button class="btn alt" id="diag-home">На главную</button>';
- $e('diag-home').onclick=diagnosticExit;$e('diag-learn').onclick=()=>{const id=assessment.recommended;storeTopic(id);theory(id,goHome,'Главная');};
+ mountPageBack('assessment-back',label,back,'Результат теста');$e('diag-home').onclick=diagnosticExit;$e('diag-learn').onclick=()=>{const id=assessment.recommended;storeTopic(id);theory(id,goHome,'Главная');};
 }
 function profileTab(){
  $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="switch-learner">Сменить профиль</button></div><button type="button" class="btn alt" id="profile-progress">'+UIIC.chart+'<span>Прогресс</span></button>'+dailyGoalSettings()+'<div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div>';
@@ -1929,7 +1929,7 @@ if(!pickAtStartup&&!directProfileOpen)showStartupResume();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.88';
+const APP_VERSION = '1.89';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
