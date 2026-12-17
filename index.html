@@ -700,7 +700,8 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 :root[data-theme=dark] .work-modes button{background:var(--night);border-color:#ffffff55}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .work-modes button{background:var(--night);border-color:#ffffff55}}
 .work-heading{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;font-size:19px;gap:6px}
-.work-heading button{flex:none}
+#work-search{flex:0 0 44px;width:44px;height:44px;box-sizing:border-box;padding:0;display:grid;place-items:center}
+#work-search svg{display:block;width:24px;height:24px;color:var(--ink)}
 #work-tools[hidden]{display:none}
 #work-tools{margin:0 0 10px}
 .catalog-group-title .work-meter{display:flex;align-items:center;gap:2px;margin-top:5px;font-size:12px}
@@ -2512,7 +2513,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
