@@ -618,6 +618,22 @@ body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 
 .draft-dialog .draft-return{margin-top:9px}
 
+
+.guide-tip{border:1.5px solid var(--area-tint,#648BA6);background:var(--card);color:var(--ink);border-radius:13px;padding:12px 14px;margin:9px 0 14px;box-shadow:0 2px 7px #0000000a}
+.guide-tip>b{font-size:15px;line-height:1.25}
+.guide-tip>p{font-size:13px;line-height:1.45;margin:5px 0 10px;color:var(--ink)}
+.guide-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.guide-actions button{min-height:38px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.guide-actions .guide-ok{background:var(--area-accent,#FFB627);border-color:var(--area-tint,#648BA6);color:#1B2B4B;font-weight:600}
+.guide-target{outline:2px solid #FFB627!important;outline-offset:2px}
+.guide-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin:12px 0}
+.guide-switch input{width:22px;height:22px;flex:none;accent-color:#648BA6}
+.guide-manual{padding:6px 14px}
+.guide-section{border-bottom:1px solid var(--line);padding:0}
+.guide-section:last-child{border-bottom:0}
+.guide-section summary{font-weight:600;font-size:16px;cursor:pointer;min-height:48px;padding:12px 0;box-sizing:border-box}
+.guide-section p{font-size:14px;line-height:1.55;margin:0 0 14px;color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -636,7 +652,7 @@ body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 <script>
 // Existing first profile keeps its original storage keys; other profiles use isolated namespaces.
 const PROFILE_REGISTRY_KEY='math-profiles-v1';
-const PROFILE_DATA_KEYS=new Set(['mp','ms','math-profile-v1','math-profile-signed-out','math-diagnostic-v1','math-goal','math-study-font','math-started','math-bookmarks','math-mistakes','math-learning-v1','math-grade','math-last-topic','math-resume-v1','math-catalog-layout']);
+const PROFILE_DATA_KEYS=new Set(['math-guide-v1','mp','ms','math-profile-v1','math-profile-signed-out','math-diagnostic-v1','math-goal','math-study-font','math-started','math-bookmarks','math-mistakes','math-learning-v1','math-grade','math-last-topic','math-resume-v1','math-catalog-layout']);
 const validProfileId=id=>typeof id==='string'&&(id==='legacy'||/^p-[a-z0-9-]{8,80}$/.test(id));
 function readProfileRegistry(){
  try{const r=JSON.parse(localStorage.getItem(PROFILE_REGISTRY_KEY)||'null');if(r&&Array.isArray(r.ids)){const ids=[...new Set(['legacy',...r.ids.filter(validProfileId)])];return {ids,active:ids.includes(r.active)?r.active:'legacy',openOnce:r.openOnce===true};}}catch(e){}
@@ -1841,9 +1857,112 @@ function bindStudySettings(){
  $e('backup-save').onclick=()=>{try{const url=URL.createObjectURL(new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Matematika_progress_'+ymd(new Date())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);$e('backup-status').textContent='Файл резервной копии подготовлен.';}catch(e){$e('backup-status').textContent='Не удалось подготовить файл.';}};
  const input=$e('backup-file');$e('backup-load').onclick=()=>input.click();input.onchange=async()=>{const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>10000000)throw Error('Файл слишком большой.');const data=validateStudyBackup(JSON.parse(await file.text()));if(!confirm('Заменить прогресс выбранного профиля данными из резервной копии?'))return;applyStudyBackup(data);settingsTab();$e('backup-status').textContent='Прогресс восстановлен.';}catch(e){const status=$e('backup-status');if(status)status.textContent='Не удалось восстановить: '+(e.message||'неверный файл');}};
 }
+
+/* First-use guidance is local to the active learner, not part of learning progress. */
+const GUIDE_KEY='math-guide-v1';
+const GUIDE_ITEMS=[
+ {id:'learning',title:'Как устроено обучение',selector:'#resume',tip:'Здесь можно начать или продолжить последнюю тему выбранного класса.',body:'На главной выбери класс и нажми «Начать» или «Продолжить». В разделе «Темы» есть учебник и примеры, а кнопка «Закрепить» открывает тренировку.'},
+ {id:'draft',title:'Черновик',selector:'.draft-trigger',tip:'Нажми карандаш, чтобы записать вычисления. Лист увеличивается двумя пальцами или кнопками − и +.',body:'В задании нажми значок карандаша. Пиши на листе в клетку, стирай, отменяй действия или очищай лист. Увеличивай его до 400% двумя пальцами или кнопками − и +. Нажми «Перемещать», чтобы двигать лист одним пальцем, и «К заданию», чтобы вернуться.'},
+ {id:'help',title:'Подсказки и решения',selector:'#topic-help',tip:'Кнопка ? открывает подходящее правило из учебника. Если открыть решение, ответ не засчитается как самостоятельный.',body:'Нажми ? в углу задания, чтобы прочитать подходящее объяснение. «Показать решение» раскрывает решение именно этой задачи. Если посмотреть его до ответа, даже верный ответ не засчитается в самостоятельный результат.'},
+ {id:'terms',title:'Термины в учебнике',selector:'.stagepanel:not([hidden]) .math-term',tip:'Выделенные математические слова можно нажимать — откроется их определение.',body:'В учебнике и некоторых заданиях математические термины выделены. Нажми на слово, чтобы прочитать его значение, затем закрой окно и продолжи обучение.'},
+ {id:'glossary',title:'Словарь терминов',selector:'#math-glossary',tip:'Здесь собраны математические термины. Можно найти нужное слово и прочитать определение.',body:'Открой «Темы» → «Словарь терминов». Введи название термина в поиск или выбери его из списка.'},
+ {id:'levels',title:'Уровни сложности',selector:'.lv',tip:'Начни с лёгкого уровня. Следующий откроется после четырёх самостоятельных верных ответов из пяти.',body:'В каждой теме есть лёгкий, средний и сложный уровни. Чтобы открыть следующий, реши самостоятельно не менее 4 из 5 заданий. Во время тренировки можно переключаться между открытыми уровнями.'},
+ {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на флажок, чтобы сохранить эту тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если снять флажок в списке, его можно вернуть до ухода со страницы.'},
+ {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. После самостоятельного правильного ответа исправленная задача удаляется из списка.'},
+ {id:'daily',title:'Задачи на сегодня',selector:'#daily-practice',tip:'Ежедневная цель помогает заниматься регулярно. Нажми карточку, чтобы начать рекомендованную тренировку.',body:'Карточка «Задачи на сегодня» на главной запускает рекомендованную тренировку. В профиле можно выбрать ежедневную цель: 5, 10, 20 или 30 задач.'},
+ {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Сменить профиль». Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно.'},
+ {id:'goal',title:'Ежедневная цель',selector:'.study-setting-options [data-daily-goal]',tip:'Выбери удобное количество задач на день. Здесь также видно, сколько уже решено.',body:'В профиле выбери 5, 10, 20 или 30 задач. Цель можно менять в любое время; количество решённых сегодня задач отображается рядом.'},
+ {id:'progress',title:'Прогресс и повторение',selector:'#profile-progress',tip:'Здесь видны результаты обучения и темы, которые стоит повторить.',body:'Открой «Прогресс» в профиле. Здесь есть статистика за неделю, результаты по классам и список «Что стоит повторить». Нажми на рекомендованную тему, чтобы открыть её тренировку.'}
+];
+function readGuideState(){
+ try{const v=JSON.parse(profileStorage.getItem(GUIDE_KEY)||'null');if(v&&typeof v==='object')return {enabled:v.enabled!==false,seen:Array.isArray(v.seen)?v.seen.filter(k=>GUIDE_ITEMS.some(x=>x.id===k)):[]};}catch(e){}
+ return {enabled:true,seen:[]};
+}
+let guideState=null,guidePanel=null,guideTarget=null,guideAnchor=null,guideRoot=null,guideRootShown=false,guideIO=null,guideFrame=0,guideOffClick=null;
+function guideGet(){return guideState||(guideState=readGuideState());}
+function guideSave(){try{profileStorage.setItem(GUIDE_KEY,JSON.stringify(guideGet()));return true;}catch(e){return false;}}
+function guideSeen(id){const state=guideGet();if(!state.seen.includes(id)){state.seen.push(id);guideSave();}}
+function guideClear(){
+ if(guideIO){guideIO.disconnect();guideIO=null;}
+ if(guideOffClick){guideOffClick();guideOffClick=null;}
+ if(guideTarget)guideTarget.classList.remove('guide-target');
+ if(guidePanel)guidePanel.remove();
+ guideTarget=guidePanel=guideAnchor=null;
+}
+function guideSettings(){
+ return '<div class="card guide-settings"><b>Руководство</b><p class="sub">Как пользоваться приложением и его возможностями.</p><button class="btn alt" id="guide-open">Открыть руководство</button><label class="guide-switch"><span>Обучающие подсказки</span><input id="guide-enabled" type="checkbox" '+(guideGet().enabled?'checked':'')+'></label><button class="btn alt" id="guide-reset">Повторить обучение интерфейсу</button><p class="sub" id="guide-status" role="status" hidden></p></div>';
+}
+function bindGuideSettings(){
+ $e('guide-open').onclick=guidePage;
+ const toggle=$e('guide-enabled'),status=$e('guide-status');
+ const report=msg=>{status.hidden=false;status.textContent=msg;};
+ toggle.onchange=()=>{guideGet().enabled=toggle.checked;if(!toggle.checked)guideClear();if(!guideSave())report('Не удалось сохранить настройку на устройстве.');};
+ $e('guide-reset').onclick=()=>{guideGet().seen=[];guideGet().enabled=true;toggle.checked=true;guideClear();report(guideSave()?'Подсказки снова появятся при посещении разделов.':'Подсказки сброшены только на время текущего сеанса.');};
+}
+function guidePage(){
+ guideClear();tab='settings';mark();nav(1);const back=()=>{tab='settings';home();};setRouteBack(back);
+ $.innerHTML='<h1>Руководство</h1><div class="card guide-manual">'+GUIDE_ITEMS.map(item=>'<details class="guide-section"><summary>'+item.title+'</summary><p>'+item.body+'</p></details>').join('')+'</div><button class="btn alt" id="guide-back-bottom">В настройки</button>';
+ mountPageBack('guide-back','Настройки',back,'Руководство');$e('guide-back-bottom').onclick=back;window.scrollTo(0,0);
+}
+function guideDirectChild(el){while(el&&el.parentElement!==$)el=el.parentElement;return el;}
+function guideCandidates(){
+ const area=document.body.dataset.area;
+ if(area==='diagnostic'||area==='settings'||!learner||!guideGet().enabled)return [];
+ const ids=area==='main'?['learning','daily','errors']:area==='bookmarks'?[]:area==='book'?['glossary','terms','bookmarks','draft']:area==='ex'?['draft','help','levels']:area==='errors'?['draft','help','errors']:area==='profile'?['profiles','goal','progress']:area==='pr'?['progress']:[];
+ return ids.map(id=>GUIDE_ITEMS.find(x=>x.id===id)).filter(item=>!guideGet().seen.includes(item.id));
+}
+function guideFind(item){
+ let target=[...$.querySelectorAll(item.selector)].find(el=>el.getClientRects().length&&!el.closest('[hidden]'));
+ if(!target&&item.id==='errors'&&document.body.dataset.area==='errors')target=$e('review-all')||$.querySelector(':scope > .card');
+ if(!target&&item.id==='progress'&&document.body.dataset.area==='pr')target=$.querySelector('.weak-topics')||$.querySelector('.weekly-stats');
+ if(!target)return null;
+ let anchor=guideDirectChild(target),before=false;
+ if(!anchor)return null;
+ if(item.id==='levels'){const list=[...$.querySelectorAll('.lv')];anchor=guideDirectChild(list[list.length-1])||anchor;}
+ if(item.id==='terms'||anchor.classList.contains('review-help-card'))before=true;
+ return {target,anchor,before};
+}
+function guideShow(){
+ const root=$.firstElementChild;
+ if(root!==guideRoot){guideClear();guideRoot=root;guideRootShown=false;}
+ if(!root||guideRootShown||guidePanel||document.querySelector('dialog[open]'))return;
+ for(const item of guideCandidates()){
+  const found=guideFind(item);if(!found)continue;
+  const {target,anchor,before}=found;
+  const panel=document.createElement('aside');panel.className='guide-tip';panel.setAttribute('aria-label','Совет: '+item.title);
+  const title=document.createElement('b');title.textContent=item.title;
+  const msg=document.createElement('p');msg.textContent=item.tip;
+  const actions=document.createElement('div');actions.className='guide-actions';
+  const skip=document.createElement('button');skip.type='button';skip.textContent='Пропустить';skip.className='guide-skip';
+  const okay=document.createElement('button');okay.type='button';okay.textContent='Понятно';okay.className='guide-ok';
+  const dismiss=()=>{guideSeen(item.id);guideClear();};
+  skip.onclick=okay.onclick=dismiss;
+  actions.append(skip,okay);panel.append(title,msg,actions);
+  guideRootShown=true;guidePanel=panel;guideTarget=target;guideAnchor=anchor;
+  // Place in normal flow: no overlay, focus trap, automatic scrolling or blocked controls.
+  if(before)anchor.before(panel);else anchor.after(panel);
+  target.classList.add('guide-target');
+  const onTarget=()=>dismiss();target.addEventListener('click',onTarget,{once:true});guideOffClick=()=>target.removeEventListener('click',onTarget);
+  if('IntersectionObserver' in window){
+   guideIO=new IntersectionObserver(entries=>{if(guidePanel===panel&&entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.5)){guideSeen(item.id);if(guideIO){guideIO.disconnect();guideIO=null;}}},{threshold:.5});
+   guideIO.observe(panel);
+  }else guideSeen(item.id);
+  break;
+ }
+}
+function guideSchedule(){
+ if(guideFrame)return;guideFrame=requestAnimationFrame(()=>{guideFrame=0;guideShow();});
+}
+function initGuide(){
+ if(!window.MutationObserver)return;
+ const obs=new MutationObserver(()=>{if($.firstElementChild!==guideRoot)guideSchedule();});
+ obs.observe($,{childList:true});
+ document.addEventListener('close',guideSchedule,true);guideSchedule();
+}
+
 function settingsTab(){
- $.innerHTML='<h1>Настройки</h1>'+appearanceSettings()+SFX.settings()+HAPTIC.settings()+motionSettings()+studySettings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
- mountPageBack('settings-back','Главная',goHome,'Настройки',true);SFX.bind(); HAPTIC.bind();bindMotionSettings(); bindAppearance();bindStudySettings();
+ $.innerHTML='<h1>Настройки</h1>'+appearanceSettings()+SFX.settings()+HAPTIC.settings()+motionSettings()+guideSettings()+studySettings()+'<div class="card"><b>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
+ mountPageBack('settings-back','Главная',goHome,'Настройки',true);SFX.bind(); HAPTIC.bind();bindMotionSettings(); bindAppearance();bindStudySettings();bindGuideSettings();
  if(window.mathUpdates) window.mathUpdates.render();
 }
 function resetLearningProgress(){
@@ -2218,10 +2337,11 @@ function finish(i,ok,total=5,wrong=[]){pausedPractice=null;nav(0);document.body.
 loadLearner();loadResumeMap();const savedAtStartup=savedProfiles();const pickAtStartup=!directProfileOpen&&(savedAtStartup.length>1||(!learner&&savedAtStartup.length>0));if(pickAtStartup)profileChooser(false);else{if(directProfileOpen&&learner)tab='profile';home();}
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
 if(!pickAtStartup&&!directProfileOpen)showStartupResume();
+initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.93';
+const APP_VERSION = '1.94';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
