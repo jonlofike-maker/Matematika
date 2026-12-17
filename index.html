@@ -1234,11 +1234,11 @@ function levels(i){
 }
 
 document.querySelectorAll('#tabs button').forEach(x=>x.onclick=()=>{tab=x.dataset.t;if(OG[tab])OG[tab].clear();home()});
-function practice(i,d=0){cd=d;
+function practice(i,d=0,preserveScroll=false){cd=d;
  const qs=[],seen=new Set();let t=0;
  while(qs.length<5&&t++<100){const q=d?H[i][d-1]():L[i].g();if(!seen.has(q[0])){seen.add(q[0]);qs.push(q)}}
  if(!qs.length){levels(i);return;}
- ask(i,qs,0,0);
+ ask(i,qs,0,0,null,preserveScroll);
 }
 function hintText(q){return String(q[0]).replace(/<[^>]*>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().toLowerCase();}
 function hintPattern(q){return hintText(q).replace(/\d+(?:[.,]\d+)?/g,'#').replace(/\p{Extended_Pictographic}/gu,'@').replace(/\s+/g,' ');}
@@ -1272,11 +1272,11 @@ function exerciseHint(i,q,free=null){const t=hintText(q),title=L[i].t;
 }
 function topicHelpButton(){return '<button type="button" class="topic-help-button" id="topic-help" aria-label="Подсказка к заданию" aria-haspopup="dialog">?</button>';}
 function bindTopicHelp(i,q,free=null){const trigger=$e('topic-help');if(!trigger)return;trigger.onclick=()=>{if(document.getElementById('topic-help-dialog'))return;const dialog=document.createElement('dialog');dialog.id='topic-help-dialog';dialog.className='topic-help-dialog';dialog.setAttribute('aria-labelledby','topic-help-title');dialog.innerHTML='<div class="topic-help-head"><div><small>Подсказка к заданию</small><h2 id="topic-help-title"></h2></div><button type="button" class="iconbtn topic-help-close" aria-label="Закрыть пояснение">×</button></div><div class="th topic-help-content"></div><button type="button" class="btn topic-help-return">Вернуться к заданию</button>';const hint=exerciseHint(i,q,free);dialog.querySelector('h2').textContent=hint.name;dialog.querySelector('.topic-help-content').innerHTML=hint.html;const close=()=>dialog.close();dialog.querySelector('.topic-help-close').onclick=close;dialog.querySelector('.topic-help-return').onclick=close;dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});},{once:true});document.body.appendChild(dialog);dialog.showModal();dialog.querySelector('.topic-help-close').focus({preventScroll:true});};}
-function ask(i,qs,n,ok,free=null){nav(0);document.body.dataset.area='ex';
+function ask(i,qs,n,ok,free=null,preserveScroll=false){const scrollY=preserveScroll?window.scrollY:0;nav(0);document.body.dataset.area='ex';
  const q=qs[n],mc=q[3];let sel=null,done=false;
  $.innerHTML='<div class="practice-header"><button class="iconbtn" id="practice-back" aria-label="Назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><div class="practice-title"><small>Тренировка · '+LV[free?free.difficulty:cd]+' уровень</small><b>'+L[i].t+'</b></div>'+SFX.quick()+'</div><div class="practice-progress"><span>'+(n+1)+' из '+qs.length+'</span><div class="practice-segments" aria-label="Прогресс">'+Array.from({length:qs.length},(_,j)=>'<i class="'+(j<=n?'filled':'')+'"></i>').join('')+'</div></div><div class="card practice-card'+(mc?'':' numeric')+'">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="in" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ"><div class="number-pad">'+['1','2','3','4','5','6','7','8','9','−','0','⌫',','].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='⌫'?'Удалить':k)+'">'+k+'</button>').join('')+'</div>':'')+'<div id="fb" aria-live="polite"></div><button class="btn practice-check" id="go">Проверить</button>'+(!free?'<div class="practice-level-switches">'+[0,1,2].map(d=>'<button type="button" class="back level-switch'+(d===cd?' current':'')+'" data-switch-level="'+d+'" '+(d===cd?'aria-current="true" disabled':!lopen(i,d)?'disabled aria-label="'+LV[d]+' уровень закрыт"':'')+'>'+(!lopen(i,d)?'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+LV[d]+'</button>').join('')+'</div>':'')+'<button type="button" class="back practice-prev" id="practice-prev">Назад<small>'+(free?'Настройки упражнений':'Выбор уровня')+'</small></button>'+'<div class="practice-footer"><button class="back" id="section-back">В учебник</button><button class="back" id="b">На главную</button></div>';
  bindTopicHelp(i,q,free);
- $.querySelectorAll('[data-switch-level]').forEach(btn=>btn.onclick=()=>{const d=Number(btn.dataset.switchLevel);if(lopen(i,d)&&d!==cd)practice(i,d);});
+ $.querySelectorAll('[data-switch-level]').forEach(btn=>btn.onclick=()=>{const d=Number(btn.dataset.switchLevel);if(lopen(i,d)&&d!==cd)practice(i,d,true);});
  $e('b').onclick=()=>{tab='main';home()};$e('practice-back').onclick=$e('practice-prev').onclick=()=>{if(free)freeConfig(i);else levels(i);window.scrollTo(0,0);};
  $e('section-back').onclick=()=>{theory(i);window.scrollTo(0,0);};
  const opts=[...$.querySelectorAll('.opt')],field=$e('in');
@@ -1293,7 +1293,7 @@ function ask(i,qs,n,ok,free=null){nav(0);document.body.dataset.area='ex';
    $e('go').textContent=n<qs.length-1?'Дальше':'Результат';$e('go').focus();
   }else{n<qs.length-1?ask(i,qs,n+1,ok,free):free?finishFree(i,ok,qs.length,free):finish(i,ok,qs.length)}
  };
- if(field){field.onkeydown=e=>{if(e.key==='Enter')$e('go').onclick()};$.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(done)return;const k=b.dataset.key;if(k==='⌫')field.value=field.value.slice(0,-1);else if(k==='−'){field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;}else if(k===','){if(!/[.,]/.test(field.value))field.value+=',';}else if(field.value.length<24)field.value+=k;});}window.scrollTo(0,0);
+ if(field){field.onkeydown=e=>{if(e.key==='Enter')$e('go').onclick()};$.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(done)return;const k=b.dataset.key;if(k==='⌫')field.value=field.value.slice(0,-1);else if(k==='−'){field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;}else if(k===','){if(!/[.,]/.test(field.value))field.value+=',';}else if(field.value.length<24)field.value+=k;});}window.scrollTo(0,scrollY);
 }
 function finish(i,ok,total=5){nav(0);document.body.dataset.area='ex';
  const level=cd,needed=Math.ceil(total*.8),pass=ok>=needed,s=ok===total?3:pass?2:0;
@@ -1315,7 +1315,7 @@ var startup=document.getElementById('startup-fallback');if(startup)startup.remov
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.36';
+const APP_VERSION = '1.37';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
