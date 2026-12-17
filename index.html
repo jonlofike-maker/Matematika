@@ -479,6 +479,103 @@ body[data-area] .practice-card.answer-right,body[data-area] .review-help-card.an
 #lesson-neighbors .btn{flex:1}
 .practice-topic-nav .back small,#lesson-neighbors .btn small{display:block;font-size:13px;font-weight:400;color:var(--soft);margin-top:5px;line-height:1.3}
 .practice-topic-nav .back:only-child{grid-column:1/-1}
+
+/* Compact interface: retain safe areas, readable math and usable touch targets. */
+body{font-size:15px}
+#app{padding-top:16px;padding-bottom:94px}
+h1{font-size:26px;line-height:1.18}
+h2{font-size:23px;margin:4px 0 10px;line-height:1.24}
+.sub{font-size:15px;margin-bottom:13px}
+.card,.hero{padding:15px;margin:12px 0;border-radius:16px}
+body[data-area="book"] .card,body[data-area="ex"] .card{border-radius:16px}
+.btn{font-size:16px;padding:11px 16px;min-height:44px;margin-top:10px;border-radius:12px}
+.hero .sub{margin-bottom:7px}
+.bar{height:8px;margin-bottom:16px}
+.bar.sm{height:7px}
+#app>.grade-catalog,#app>.lesson-sticky,#app>.practice-header,#app>.page-context,#app>h1,#app>.dashhead:has(>h1){
+ padding:8px 11px;border-radius:14px;margin-bottom:11px;
+}
+body[data-area="book"] #app>.lesson-sticky,body[data-area="book"] #app>.grade-catalog,body[data-area="ex"] #app>.grade-catalog{padding:8px 11px;margin-bottom:11px;border-radius:14px}
+#app>.dashhead:has(>h1)>h1,#app>.grade-catalog h1{font-size:25px;line-height:1.16}
+#app>.page-context,#app>.lesson-sticky .page-context{font-size:22px;line-height:1.2}
+#app>.grade-catalog .dashhead,#app>.lesson-sticky .page-context{margin-bottom:7px}
+#app>.lesson-sticky>.unified-back-row{margin-bottom:0}
+#app>.dashhead:has(>h1),#app>.dashhead:has(>h2),#app>.grade-catalog>.dashhead,#app>.unified-back-row,#app>.lesson-sticky>.unified-back-row,#app>.practice-header{grid-template-columns:44px minmax(0,1fr) 44px;gap:7px}
+#app .screen-back-arrow,#app .quick-sound{width:44px;height:44px;min-width:44px;min-height:44px;padding:9px;border-radius:11px}
+#app .screen-back-arrow svg,#app .quick-sound svg{width:22px;height:22px}
+.practice-title b{font-size:17px}
+.practice-title small{font-size:12px}
+#app>.grade-catalog .catalog-tools{margin-top:7px}
+.grade-strip-label{margin-bottom:5px}
+.grade-strip-scroll{gap:5px;padding-bottom:3px}
+.grade-strip-scroll .grade-number{font-size:18px;border-radius:10px}
+.catalog-tools .search,.catalog-tools .iconbtn{min-height:44px}
+.catalog-tools .search{padding:9px 12px;font-size:16px}
+.catalog-tools .iconbtn{padding:9px}
+.dashgrid{gap:9px;margin:13px 0}
+.dashitem{padding:13px;gap:5px;border-radius:14px}
+.dashitem small,.actionrow small{font-size:13px;line-height:1.35}
+.dashitem>svg{width:22px;height:22px}
+body[data-area="main"] #app .home-raised{--home-radius:14px}
+body[data-area="main"] #app .home-raised.resume-raised{--home-radius:12px;margin-top:10px}
+.row,.actionrow,.node{padding:10px 12px;gap:10px;margin-bottom:9px;border-radius:15px}
+.node{min-height:54px}
+.node b,.catalog-group-title b{font-size:16px}
+.node small{font-size:13px}
+.row b,.rt b{font-size:15.5px}
+.ic{width:40px;height:40px;font-size:21px}
+.navtopic .topic-item,.catalog-group-toggle{min-height:60px;padding:10px;gap:10px;border-radius:15px}
+.topic-glyph{width:40px;height:40px;border-radius:10px}
+.topic-glyph svg{width:22px;height:22px}
+.catalog-group{margin-bottom:10px}
+.catalog-group-body{margin-top:7px}
+.topic-items.tiles .topic-item{min-height:100px;padding:10px 8px;border-radius:13px}
+.topic-items.tiles .topic-item b{font-size:14px}
+.th p,.th ol,.th ul,.rec{font-size:calc(16.2px * var(--study-scale))}
+.th p,.th ol,.th ul{line-height:1.5}
+.rec{padding:10px 11px;margin-bottom:10px;border-radius:11px}
+.q{font-size:calc(17.1px * var(--study-scale))}
+.practice-card .q{font-size:calc(clamp(17px,4.62vw,22.8px) * var(--study-scale))}
+.review-help-card>.q{font-size:calc(18.8px * var(--study-scale))}
+.topic-help-content{font-size:calc(15.5px * var(--study-scale))}
+.fb{font-size:calc(16.2px * var(--study-scale));padding:10px 12px;margin-top:10px}
+.fb small{font-size:calc(15px * var(--study-scale))}
+.study-font-preview{font-size:calc(17.1px * var(--study-scale))}
+.practice-progress{margin:11px 0 15px;gap:10px}
+.practice-card,.review-help-card{padding:18px 11px;row-gap:10px}
+body[data-area="diagnostic"] .practice-card{padding:18px 11px;gap:13px}
+.practice-card:has(>.topic-help-button):has(>.q :is(svg,img,pre,table,canvas,.math-frac)),.review-help-card:has(>.topic-help-button):has(>.q :is(svg,img,pre,table,canvas,.math-frac)){padding-top:48px}
+.practice-card .opt{font-size:21px;min-height:50px;padding:11px 7px}
+.practice-answer{font-size:22px;min-height:44px;padding:7px;margin-bottom:7px}
+.number-pad{gap:4px}
+.number-pad button{font-size:18px;min-height:44px;border-radius:9px;padding:4px 7px}
+.number-pad button:last-child{font-size:15px;min-height:34px}
+.practice-check{min-height:45px;margin-top:10px}
+.practice-footer,.practice-level-switches{margin:10px 0;gap:8px}
+.practice-level-switches{gap:5px}
+.practice-footer .back,.practice-level-switches .back,.practice-prev{min-height:44px;padding:8px 6px;font-size:15px;border-radius:11px}
+.practice-level-switches .back{font-size:13px;gap:2px;padding-inline:2px}
+.practice-prev{margin:10px 0}
+.practice-topic-nav .back,#lesson-neighbors .btn{min-height:54px;line-height:1.25}
+.practice-topic-nav .back small,#lesson-neighbors .btn small{font-size:12px;margin-top:4px}
+.topic-help-dialog{padding:15px;border-radius:18px}
+.topic-help-head h2,.startup-resume-dialog h2{font-size:21px}
+.topic-help-head{margin-bottom:11px}
+.topic-help-dialog .topic-help-solution-toggle,.topic-help-dialog .topic-help-return,.startup-resume-dialog .btn{min-height:44px;font-size:15px}
+.profile-form input:not([type="checkbox"]):not([type="range"]),.profile-form select{font-size:18px;padding:10px 12px;min-height:44px}
+.profile-form label{font-size:15px;margin-top:12px}
+.diag-stat{margin:12px 0}
+#app .profile-avatar{width:56px;height:56px;border-radius:15px}
+#app .profile-avatar svg{width:32px;height:32px}
+.profile-picker-list{gap:10px;margin:13px 0}
+.profile-picker-row{padding:12px;gap:11px}
+.appearance-grid .appearance-choice{min-height:56px;padding:10px}
+#tabs button{padding:5px 1px 7px;gap:2px;min-height:48px;font-size:11px}
+#tabs button span{padding:3px 11px;border-radius:11px}
+#tabs button span svg{width:22px;height:22px}
+.lesson-section-target{scroll-margin-top:120px}
+@media(max-width:360px){#tabs button{font-size:10px}#tabs button span{padding-inline:8px}.practice-level-switches .back{font-size:12px}.dashitem{padding:11px}.dashitem small{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -1929,7 +2026,7 @@ if(!pickAtStartup&&!directProfileOpen)showStartupResume();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.89';
+const APP_VERSION = '1.90';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
