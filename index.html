@@ -1903,12 +1903,20 @@ function workErrors(){mistakesPage(workHome)}
 function mixOptions(c={}){
  nav(1);tab='ex';mark();setRouteBack(workHome);window.scrollTo(0,0);
  const groups=catalogSections(chosenGrade);
- $.innerHTML='<h1>Своя тренировка</h1><form class="work-options"><div class="card"><b>'+chosenGrade+' класс</b><label for="mix-d">Уровень</label><select id="mix-d">'+LV.map((s,d)=>'<option value="'+d+'">'+s+'</option>').join('')+'</select><label for="mix-count">Количество заданий</label><select id="mix-count"><option>5</option><option>10</option><option>20</option></select><p class="sub">Ответы попадут в статистику. Для прохождения уровней выбери тренировку по теме.</p></div><div class="card"><b>Выбери темы</b>'+
+ $.innerHTML='<h1>Своя тренировка</h1><form class="work-options"><div class="card"><label for="mix-grade">Класс</label><select id="mix-grade">'+COURSE_GRADES.map(g=>'<option value="'+g+'">'+g+' класс</option>').join('')+'</select><label for="mix-d">Уровень</label><select id="mix-d">'+LV.map((s,d)=>'<option value="'+d+'">'+s+'</option>').join('')+'</select><label for="mix-count">Количество заданий</label><select id="mix-count"><option>5</option><option>10</option><option>20</option></select><p class="sub">Ответы попадут в статистику. Для прохождения уровней выбери тренировку по теме.</p></div><div class="card"><b>Выбери темы</b>'+
  groups.map((g,j)=>'<details '+(!j||g.ids.some(i=>c.ids?.includes(i))?'open':'')+'><summary>'+g.name+'</summary>'+g.ids.map(i=>'<label><input type="checkbox" value="'+i+'" '+(c.ids?.includes(i)?'checked':'')+'>'+L[i].t+'</label>').join('')+'</details>').join('')+'</div><button class="btn" id="mix-go" disabled>Начать</button></form>';
  mountPageBack('mix-back','Упражнения',workHome);
  const form=$.querySelector('form'),ids=()=>Array.from(form.querySelectorAll('input:checked'),x=>+x.value);
  $e('mix-d').value=c.difficulty??0;$e('mix-count').value=c.count??5;
- form.onchange=()=>{$e('mix-go').disabled=!ids().length};form.onchange();
+ const grade=$e('mix-grade');grade.value=chosenGrade;
+ form.onchange=e=>{
+  if(e?.target===grade&&+grade.value!==chosenGrade){
+   selectGrade(+grade.value);
+   mixOptions({difficulty:+$e('mix-d').value,count:+$e('mix-count').value});
+   return;
+  }
+  $e('mix-go').disabled=!ids().length;
+ };form.onchange();
  form.onsubmit=e=>{e.preventDefault();if(ids().length)beginMix({grade:chosenGrade,ids:ids(),count:+$e('mix-count').value,difficulty:+$e('mix-d').value})};
 }
 
@@ -2513,7 +2521,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.1.1';
+const APP_VERSION = '2.1.2';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
