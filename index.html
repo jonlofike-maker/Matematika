@@ -624,7 +624,7 @@ body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 .guide-tip>p{font-size:13px;line-height:1.45;margin:5px 0 10px;color:var(--ink)}
 .guide-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .guide-actions button{min-height:38px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-.guide-actions .guide-ok{background:var(--area-accent,#FFB627);border-color:var(--area-tint,#648BA6);color:#1B2B4B;font-weight:600}
+.guide-actions .guide-ok{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:var(--area-accent,#FFB627);border-color:var(--area-tint,#648BA6);color:#1B2B4B;font-weight:600}
 .guide-target{outline:2px solid #FFB627!important;outline-offset:2px}
 .guide-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin:12px 0}
 .guide-switch input{width:22px;height:22px;flex:none;accent-color:#648BA6}
@@ -1933,11 +1933,10 @@ function guideShow(){
   const title=document.createElement('b');title.textContent=item.title;
   const msg=document.createElement('p');msg.textContent=item.tip;
   const actions=document.createElement('div');actions.className='guide-actions';
-  const skip=document.createElement('button');skip.type='button';skip.textContent='Пропустить';skip.className='guide-skip';
-  const okay=document.createElement('button');okay.type='button';okay.textContent='Понятно';okay.className='guide-ok';
+  const okay=document.createElement('button');okay.type='button';okay.className='guide-ok';okay.setAttribute('aria-label','Понятно, закрыть подсказку');okay.title='Понятно';okay.innerHTML='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
   const dismiss=()=>{guideSeen(item.id);guideClear();};
-  skip.onclick=okay.onclick=dismiss;
-  actions.append(skip,okay);panel.append(title,msg,actions);
+  okay.onclick=dismiss;
+  actions.append(okay);panel.append(title,msg,actions);
   guideRootShown=true;guidePanel=panel;guideTarget=target;guideAnchor=anchor;
   // Place in normal flow: no overlay, focus trap, automatic scrolling or blocked controls.
   if(before)anchor.before(panel);else anchor.after(panel);
@@ -2341,7 +2340,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '1.95';
+const APP_VERSION = '1.96';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
