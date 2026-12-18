@@ -734,6 +734,11 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 @media(max-width:370px){.work-modes button{grid-template-columns:1fr;gap:4px;font-size:14px}.work-modes svg{width:22px;height:22px}.work-heading{font-size:17px}}
 </style><style>
 .fb.assisted,.opt.assisted,.practice-answer.assisted,.solution-notice{background:#fff1b8!important;color:#513900!important;border:1px solid #bb8500!important}
+/* Keep explanations readable on the fixed light-yellow assisted-answer background. */
+.fb.assisted{--ink:#513900;--soft:#654c17}
+.fb.assisted small{color:inherit}
+.fb.assisted small .math-term{color:inherit;background:#f5dfa0}
+.practice-answer.assisted:disabled,.opt.assisted:disabled{opacity:1;-webkit-text-fill-color:#513900}
 .solution-notice{padding:9px 12px;border-radius:12px;font-size:.92em;line-height:1.35;margin:8px 0}
 </style><style>
 #app .mix-levels button{min-width:0;overflow-wrap:anywhere;line-height:1.25;min-height:46px}
@@ -766,6 +771,13 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 #topic-first p{margin:12px 0 4px}
 #topic-help-dialog .topic-help-content{max-width:100%;overflow-x:auto}
 #topic-help-dialog .topic-help-close{min-width:44px;min-height:44px}
+.solution-step-body{margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+.solution-step{margin:8px 0}
+.solution-progress{font-size:14px;margin:12px 0 4px}
+.solution-answer{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+#topic-help-dialog .solution-step-next{margin:10px 0;min-height:48px}
+#topic-help-dialog .solution-step-next[hidden],#topic-help-dialog .solution-answer[hidden]{display:none}
+
 </style><style>
 #app .lesson-entry{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:14px 12px;border-radius:16px;border:1.5px solid #42835a;background:#d5efda;color:#193a2d;text-align:left;font:inherit;cursor:pointer;margin:12px 0;box-sizing:border-box}
 #app .lesson-entry:active{transform:translateY(1px)}
@@ -1143,7 +1155,7 @@ function recommendedDailyTopic(){
  return pool[round%pool.length]??assessment.recommended;
 }
 // A lesson has its own checkpoint for each grade in the active profile.
-const lessonStages=['Разминка','Работа над ошибками','Основная тема','Проверка','Повторение'];
+const lessonStages=['Разминка','Работа над ошибками','Основная тема','Проверка','Повторение','Пора повторить'];
 const lessonSizes=[5,10,20];
 const lessonKey=g=>'math-lesson-v1-'+g;
 const lessonHistory='math-lessons-v1';
@@ -1160,7 +1172,7 @@ function planLesson(grade,count){
  const stats=i=>learning.topics[i]||{total:0,correct:0};
  const rate=i=>stats(i).correct/Math.max(stats(i).total,1);
  const familiar=ids.filter(i=>stats(i).total||masteredLevel(i)>=0||assessment?.answers?.some(x=>x.ok&&x.i===i));
- const due=dueReviews(grade).map(x=>x.i);
+ const reviewQueue=dueReviews(grade),due=reviewQueue.map(x=>x.i);
  const difficult=familiar.filter(i=>stats(i).total>=2&&rate(i)<.75).sort((a,b)=>rate(a)-rate(b));
  const unfinished=ids.filter(i=>masteredLevel(i)<2&&!(stats(i).total>=5&&rate(i)>=.8));
  const last=resumeMap[grade]?.i;
@@ -1184,6 +1196,15 @@ function planLesson(grade,count){
  const d=stats(focus).total>=3&&rate(focus)<.6?0:Math.min(2,base+(masteredLevel(focus)>=0&&rate(focus)>=.8?1:0));
  for(let k=0;k<2*size;k++)add(focus,d,2);
  for(let k=0;k<size;k++)add(focus,d,3);
+ // Reserve two independent questions per due topic, without removing saved mistakes or the final check.
+ const planned=reviewQueue.slice(0,size);
+ const warmSlots=topics.map((t,k)=>t.phase===0?k:-1).filter(k=>k>=0);
+ const secondSlots=topics.map((t,k)=>t.phase===4?k:-1).filter(k=>k>=0);
+ secondSlots.push(...topics.map((t,k)=>t.phase===2?k:-1).filter(k=>k>=0));
+ planned.forEach((r,k)=>{
+  const step=()=>({i:r.i,d:r.level,phase:5});
+  topics[warmSlots[k]]=step();topics[secondSlots[k]]=step();
+ });
  const reason=difficult.includes(focus)||errors.some(e=>e.i===focus)?'Потренируем то, что пока вызывает трудности.':
  weak.includes(focus)?'Тему подсказал входной тест.':last===focus?'Продолжим начатую тему.':
  !familiar.length?'Начнём с простых заданий выбранного класса.':'Закрепим материал и продолжим программу класса.';
@@ -1215,7 +1236,7 @@ function adaptLesson(mode,qs,n){
   if(prev.d!==d||(results[k]===1)!==success)break;
   streak++;
  }
- const target=topics.findIndex((t,k)=>k>n&&t.i===i&&t.phase!==1);
+ const target=topics.findIndex((t,k)=>k>n&&t.i===i&&t.phase!==1&&t.phase!==5);
  if(target<0)return;
  const next=topics[target];
  let level=d,reason='';
@@ -1265,7 +1286,7 @@ function cardMethod(i,q){
 }
 function lessonCardKind(step,mode,n,q,qs){
  const {i,d}=step;
- if(step.cardRead||step.phase===1||step.change==='down'||step.change==='rule')return '';
+ if(step.cardRead||step.phase===1||step.phase===5||step.change==='down'||step.change==='rule')return '';
  const stats=learning.topics[i],seen=learning.cards?.[i]||0;
  if(!seen&&!hasStudied(i)&&!stats?.total&&!assessment?.answers?.some(a=>a.i===i&&a.ok))return 'new';
  if(!d||(seen&(1<<d))||masteredLevel(i)>=d)return '';
@@ -1383,10 +1404,11 @@ function lessonQuestions(plan){
 function lessonHome(){
  const g=chosenGrade,pending=pendingLessons.get(g);
  const history=lessonStats()[g],count=lessonSizes.includes(history?.count)?history.count:10;
- const focus=pending?.focus??planLesson(g,count)?.focus;
+ const plan=pending?null:planLesson(g,count),focus=pending?.focus??plan?.focus;
+ const scheduled=plan?.topics.some(t=>t.phase===5);
  if(focus==null)return '';
  return '<button type="button" id="my-lesson" class="lesson-entry"><span class="lesson-icon">'+UIIC.pencil+'</span><span><b>'+
- (pending?'Продолжить урок':'Мой урок')+'</b><small>'+safeName(L[focus].t)+'</small></span><strong>'+
+ (pending?'Продолжить урок':'Мой урок')+'</b><small>'+safeName(L[focus].t)+(scheduled?' · Пора повторить':'')+'</small></span><strong>'+ 
  (pending?(pending.n+1)+' / '+pending.total:count+' '+taskWord(count))+' ›</strong></button>';
 }
 function openLesson(count){
@@ -1397,7 +1419,7 @@ function openLesson(count){
  count=lessonSizes.includes(count)?count:lessonSizes.includes(last?.count)?last.count:10;
  const plan=planLesson(grade,count);if(!plan)return goHome();
  const {topics,focus,reason}=plan;
- const groups=[0,1,4,2,3].map(phase=>{
+ const groups=[5,0,1,4,2,3].map(phase=>{
   const rows=topics.filter(t=>t.phase===phase);
   if(!rows.length)return '';
   const names=[...new Set(rows.map(t=>L[t.i].t))].map(safeName).join(' · ');
@@ -1406,6 +1428,7 @@ function openLesson(count){
  const y=$e('lesson-start')?window.scrollY:0;
  nav(1);tab='main';mark();
  $.innerHTML='<h1>Мой урок</h1><div class="card lesson-plan"><small>'+grade+' класс · '+count+' '+taskWord(count)+'</small><h2>'+safeName(L[focus].t)+'</h2><p>'+reason+'</p>'+
+ (topics.some(t=>t.phase===5)?'<p class="sub">Тем к повторению в этом уроке: '+new Set(topics.filter(t=>t.phase===5).map(t=>t.i)).size+'. По два задания на каждую.</p>':'')+
  '<div class="mix-levels" role="group" aria-label="Количество заданий">'+lessonSizes.map(n=>'<button type="button" data-lesson-size="'+n+'" aria-pressed="'+(n===count)+'">'+n+' заданий</button>').join('')+'</div>'+
  groups+'</div><button class="btn" id="lesson-start">Начать урок</button><p class="sub mid">Сложность меняется по ходу урока. Можно сделать перерыв и продолжить позже.</p>';
  mountPageBack('lesson-back','Главная',goHome);
@@ -1433,25 +1456,21 @@ function finishLesson(i,ok,mode,wrong){
  history[grade]={count,focus,levelsUsed,...focusRow};
  pendingLessons.delete(grade);
  try{profileStorage.removeItem(lessonKey(grade));profileStorage.setItem(lessonHistory,JSON.stringify(history));}catch(e){warnSaveFailure();}
- for(const [id,row] of rows){
-  const level=masteredLevel(id);
-  if(level<0)continue;
-  const eligible=mode.results.filter((_,k)=>mode.topics[k].i===id&&mode.topics[k].d>=level);
-  if(eligible.length)scheduleReview(id,level,eligible.filter(r=>r===1).length/eligible.length>=.8);
- }
+ const reviewed=updateLessonReviews(mode);
+ const nextReviews=reviewed.length?'<div class="card"><b>Следующее повторение</b>'+reviewed.map(r=>'<div class="lesson-row"><span><b>'+safeName(L[r.i].t)+'</b><small>'+(r.pass?'Закреплено':'Стоит повторить')+'</small></span><strong>'+r.due.split('-').reverse().slice(0,2).join('.')+'</strong></div>').join('')+'</div>':'';
  nav(0);window.scrollTo(0,0);SFX.play(ok===count?'finish':'tap');
  const help=mode.results.filter(r=>r===2).length;
  $.innerHTML='<div class="page-context">Мой урок</div><h2>Урок завершён!</h2><div class="card lesson-plan"><h2 class="mid">'+ok+' из '+count+' самостоятельно</h2>'+
  '<p class="sub mid">С открытым решением — '+help+' · Ошибок без просмотра решения — '+(count-ok-help)+'</p>'+
  [...rows].map(([id,row])=>'<div class="lesson-row"><span><b>'+safeName(L[id].t)+'</b><small>'+(row.correct===row.total?'Всё верно':row.correct/row.total>=.8?'Хороший результат':'Стоит повторить')+'</small></span><strong>'+row.correct+' / '+row.total+'</strong></div>').join('')+
- comparison+'</div><button class="btn" id="lesson-next-plan">Следующий урок</button><button class="btn alt" id="lesson-home">На главную</button>';
+ comparison+'</div>'+nextReviews+'<button class="btn" id="lesson-next-plan">Следующий урок</button><button class="btn alt" id="lesson-home">На главную</button>';
  mountPageBack('lesson-result-back','Главная',goHome);
  attachSessionReview(i,wrong,goHome);
  $e('lesson-next-plan').onclick=()=>openLesson(count);$e('lesson-home').onclick=goHome;
 }
 
 function dailyPlan(){
- const round=Math.floor(today()/5),due=dueReviews();
+ const round=Math.floor(today()/5),due=dueReviews().filter(r=>lopen(r.i,r.level));
  if(mistakes.length&&round%3===1)return {kind:'errors'};
  if(due.length&&round%3!==2)return {kind:'repeat',...due[0]};
  const ids=catalogOrder().filter(i=>L[i].gr===chosenGrade);
@@ -2196,18 +2215,53 @@ function recordStudyAnswer(i,credited){
  const keys=Object.keys(learning.days).sort();while(keys.length>366)delete learning.days[keys.shift()];saveLearning();
 }
 function masteredLevel(i){return [2,1,0].find(d=>pg(i)[d]>=2)??-1;}
-function scheduleReview(i,level,pass,date=new Date()){
- const mastered=masteredLevel(i);if(mastered<0)return;
- const prior=learning.review[i],today=ymd(date);
- if(!pass){learning.review[i]={level:mastered,step:0,due:dayOffset(1,date)};}
- else if(!prior||mastered>prior.level){learning.review[i]={level:mastered,step:0,due:dayOffset(1,date)};}
- else if(level>=prior.level&&prior.due<=today){const step=Math.min(prior.step+1,REVIEW_INTERVALS.length-1);learning.review[i]={level:mastered,step,due:dayOffset(REVIEW_INTERVALS[step],date)};}
- else return;
- saveLearning();
+function reviewLevel(i){
+ return Math.max(masteredLevel(i),learning.review[i]?.level??-1);
+}
+function scheduleReview(i,level,pass,date=new Date(),learned=false){
+ const prior=learning.review[i],mastered=Math.max(reviewLevel(i),learned&&pass?level:-1),today=ymd(date);
+ if(mastered<0)return null;
+ if(!pass&&level>=mastered)learning.review[i]={level:mastered,step:0,due:dayOffset(1,date)};
+ else if(pass&&(!prior||mastered>prior.level))learning.review[i]={level:mastered,step:0,due:dayOffset(1,date)};
+ else if(pass&&level>=prior?.level&&prior.due<=today){
+  const step=Math.min(prior.step+1,REVIEW_INTERVALS.length-1);
+  learning.review[i]={level:mastered,step,due:dayOffset(REVIEW_INTERVALS[step],date)};
+ }else return null;
+ saveLearning();return learning.review[i];
 }
 function dueReviews(grade=chosenGrade,date=new Date()){
  const today=ymd(date);
- return catalogOrder().filter(i=>L[i].gr===grade&&masteredLevel(i)>=0).map(i=>({i,level:masteredLevel(i),due:learning.review[i]?.due||today})).filter(r=>r.due<=today).sort((a,b)=>a.due.localeCompare(b.due)||a.i-b.i);
+ return catalogOrder().filter(i=>L[i].gr===grade&&reviewLevel(i)>=0).map(i=>({i,level:reviewLevel(i),due:learning.review[i]?.due||today})).filter(r=>r.due<=today).sort((a,b)=>a.due.localeCompare(b.due)||a.i-b.i);
+}
+function updateLessonReviews(mode,date=new Date()){
+ const ids=[...new Set(mode.topics.map(t=>t.i))],changed=[];
+ for(const i of ids){
+  const attempts=mode.topics.flatMap((t,k)=>t.i===i?[{...t,result:mode.results[k]}]:[]);
+  const pair=attempts.filter(t=>t.phase===5);
+  const level=reviewLevel(i);
+  const current=attempts.filter(t=>t.d>=level);
+  let row=null,pass=false;
+  if(pair.length){
+   // Old completed levels have no calendar entry until their first scheduled review.
+   pass=pair.length>=2&&pair.every(t=>t.result===1)&&current.every(t=>t.result===1);
+   row=scheduleReview(i,pair[0].d,pass,date);
+  }else if(level>=0&&current.some(t=>t.result!==1)){
+   row=scheduleReview(i,level,false,date);
+  }else{
+   // A successful personal lesson may establish a learned level without awarding a course star.
+   for(let d=2;d>=0;d--){
+    const main=attempts.filter(t=>[2,3].includes(t.phase)&&t.d===d);
+    if(main.length>=3&&main.filter(t=>t.result===1).length>=Math.ceil(main.length*.8)){
+     if(!learning.review[i]||d>level){
+      pass=true;row=scheduleReview(i,d,true,date,true);
+     }
+     break;
+    }
+   }
+  }
+  if(row)changed.push({i,pass,...row});
+ }
+ return changed;
 }
 function weeklyLearning(date=new Date()){
  const days=Array.from({length:7},(_,j)=>{const key=dayOffset(j-6,date);return {key,...(learning.days[key]||{total:0,correct:0})};});
@@ -2327,7 +2381,7 @@ function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.
   retry.onclick=()=>reviewQuestion(items,n,correct,back);
   $e('review-feedback').append(rule,retry);
  }
- recordStudyAnswer(item.i,credited);if(tick())$e('review-feedback').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>');btn.textContent=repeat?'Закрепить':n+1<items.length?'Дальше':'Результат';};bindNumberPad(field,()=>done,()=>btn.click());}
+ appendStepReview($e('review-feedback'));recordStudyAnswer(item.i,credited);if(tick())$e('review-feedback').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>');btn.textContent=repeat?'Закрепить':n+1<items.length?'Дальше':'Результат';};bindNumberPad(field,()=>done,()=>btn.click());}
 function reviewBackLabel(back){return back===workHome?'Упражнения':back===workErrors||back===mistakesPage||back.reviewList?'Мои ошибки':back===goHome?'Главная':'Результат тренировки';}
 function reviewFinish(total,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);SFX.play(correct===total?'finish':'tap');$.innerHTML='<div class="page-context">Работа над ошибками</div><h2>Результат повторения</h2><div class="card"><h2 class="mid">'+correct+' из '+total+'</h2><p>Исправлено ошибок: '+correct+'. Осталось ошибок: '+mistakes.length+'.<br>Осталось верных ответов: '+remainingReview(mistakes)+'.</p></div>'+(mistakes.length?'<button class="btn" id="review-more">Продолжить повторение<small class="result-detail">Осталось заданий: '+mistakes.length+'</small></button>':'')+'<button class="btn alt" id="b">К работе над ошибками</button>';motionClass($.querySelector('.card'),'motion-result');if($e('review-more'))$e('review-more').onclick=()=>{const next=mistakes.slice(0,back===goHome?5:10);if(next.length)reviewQuestion(next,0,0,back);else back();};mountPageBack('b',reviewBackLabel(back),back);}
 
@@ -3243,9 +3297,131 @@ function firstMove(i,question,method){
  ];
  return tips.find(([ids])=>ids.includes(i))?.[1]||'Выпиши известные величины и обозначь неизвестную. Подставь данные в правило из учебника.';
 }
+// Structured solutions use the original task and verify the computed result against its answer.
+// Restricted arithmetic parser. No source-code execution, and results are accepted only
+// when they agree with the task's stored answer.
+function arithmeticSolution(expression,expected){
+ const raw=expression.trim().replace(/−|–/g,'-').replace(/·/g,'×').replace(/:/g,'÷').replace(/,/g,'.');
+ if(raw.length>140||!/^[\d.\s()+×÷-]+$/.test(raw))return null;
+ const tokens=raw.match(/\d+(?:\.\d+)?|[()+×÷-]/g)||[];
+ if(tokens.join('')!==raw.replace(/\s/g,'')||tokens.length>60)return null;
+ let pos=0;const steps=[];
+ const f=n=>String(Number(n.toPrecision(12))).replace('-', '−').replace('.',',');
+ const display=n=>n<0?'('+f(n)+')':f(n);
+ function calc(a,op,b){
+  const n=op==='+'?a+b:op==='-'?a-b:op==='×'?a*b:a/b;
+  if(!Number.isFinite(n)||Math.abs(n)>1e12)throw Error('range');
+  steps.push({title:op==='+'?'Сложим':op==='-'?'Вычтем':op==='×'?'Умножим':'Разделим',text:display(a)+' '+(op==='-'?'−':op)+' '+display(b)+' = '+f(n)});return n;
+ }
+ function atom(){
+  const t=tokens[pos++];
+  if(t==='('){const n=expr();if(tokens[pos++]!==')')throw Error('parenthesis');return n;}
+  if(t==='-')return -atom();
+  if(t==='+')return atom();
+  if(!/^\d+(?:\.\d+)?$/.test(t||''))throw Error('number');return +t;
+ }
+ function product(){let n=atom();while(['×','÷'].includes(tokens[pos])){const op=tokens[pos++];n=calc(n,op,atom());}return n;}
+ function expr(){let n=product();while(['+','-'].includes(tokens[pos])){const op=tokens[pos++];n=calc(n,op,product());}return n;}
+ try{
+  const n=expr();
+  if(pos!==tokens.length||typeof expected!=='number'||Math.abs(n-expected)>1e-8||!steps.length)return null;
+  return steps;
+ }catch(e){return null;}
+}
+
+function solutionSteps(i,q){
+ const text=String(q[0]).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+ const fmt=n=>String(Number(n.toPrecision(12))).replace('-', '−').replace('.',',');
+ const same=n=>typeof q[1]==='number'&&Number.isFinite(n)&&Math.abs(n-q[1])<1e-8;
+ const steps=[],add=(title,body)=>steps.push({title,text:body});
+ const result=()=>steps;
+ let m;
+ // Linear equations with one unknown and a constant on the right.
+ const eq=text.replace(/−/g,'-').replace(/\s+/g,'').match(/^(?:(\d+)×?)?x([+-]\d+)?=(-?\d+)(?:\.|$)/);
+ const grouped=text.replace(/−/g,'-').replace(/\s+/g,'').match(/^(\d+)×?\(x([+-]\d+)\)=(-?\d+)(?:\.|$)/);
+ const divided=text.replace(/−/g,'-').replace(/\s+/g,'').match(/^x÷(\d+)([+-]\d+)?=(-?\d+)(?:\.|$)/);
+ if(eq||grouped||divided){
+  const [,a0,b0,c0]=eq||grouped||divided,a=Number(a0||1),b=Number(b0||0),c=Number(c0),x=grouped?c/a-b:divided?(c-b)*a:(c-b)/a;
+  if(a&&same(x)){
+   const shift=b>=0?' + '+fmt(b):' − '+fmt(-b);
+   const inverse=b>=0?' − '+fmt(b):' + '+fmt(-b);
+   if(grouped){
+    add('Разделим обе части на '+a,'x'+shift+' = '+fmt(c)+' ÷ '+a+' = '+fmt(c/a));
+    add(b>=0?'Вычтем '+b+' из обеих частей':'Прибавим '+(-b)+' к обеим частям','x = '+fmt(c/a)+inverse+' = '+fmt(x));
+   }else{
+    const left=divided?'x ÷ '+a:a===1?'x':a+'x';
+    if(b)add(b>=0?'Вычтем '+b+' из обеих частей':'Прибавим '+(-b)+' к обеим частям',left+' = '+fmt(c)+inverse+' = '+fmt(c-b));
+    if(divided)add('Умножим обе части на '+a,'x = '+fmt(c-b)+' × '+a+' = '+fmt(x));
+    else if(a!==1)add('Разделим обе части на '+a,'x = '+fmt(c-b)+' ÷ '+a+' = '+fmt(x));
+    else if(!b)add('Неизвестное уже выделено','x = '+fmt(x));
+   }
+   const v='('+fmt(x)+')';
+   add('Проверим подстановкой',(grouped?a+' × ('+v+shift+')':divided?v+' ÷ '+a+shift:(a===1?v:a+' × '+v)+shift)+' = '+fmt(c));
+   return result();
+  }
+ }
+ if((m=text.match(/^(\d+)\^(\d+)\s*=\s*\?$/))){
+  const a=+m[1],n=+m[2];
+  if(n>=0&&n<=10&&same(a**n)){
+   if(n===0&&a===0)return [{title:'Разбор',html:String(q[2])}];
+   if(n===0)add('Степень с нулевым показателем','Для ненулевого основания '+a+'⁰ = 1.');
+   else{
+    add('Раскроем степень',Array(n).fill(a).join(' × '));
+    let value=a;for(let k=1;k<n;k++){add('Умножим на '+a,fmt(value)+' × '+a+' = '+fmt(value*a));value*=a;}
+   }
+   return result();
+  }
+ }
+ if((m=text.match(/^(\d+)\s*([+−–×·÷:-])\s*(\d+)\s*=\s*\?$/))){
+  const a=+m[1],b=+m[3],op=m[2],sum=op==='+',sub='−–-'.includes(op),mul='×·'.includes(op),value=sum?a+b:sub?a-b:mul?a*b:a/b;
+  if(same(value)){
+   if(sum||sub){
+    const sign=sum?'+':'−',t=b-b%10,u=b%10;
+    if(t&&u){add('Разложим второе число',b+' = '+t+' + '+u);const middle=sum?a+t:a-t;add('Сначала '+(sum?'прибавим':'вычтем')+' '+t,a+' '+sign+' '+t+' = '+fmt(middle));add('Затем '+(sum?'прибавим':'вычтем')+' '+u,fmt(middle)+' '+sign+' '+u+' = '+fmt(value));}
+    else add(sum?'Сложим числа':'Вычтем второе число',a+' '+sign+' '+b+' = '+fmt(value));
+    add('Проверим обратным действием',sum?fmt(value)+' − '+b+' = '+a:fmt(value)+' + '+b+' = '+a);
+   }else if(mul){
+    if(b>1&&b<=10&&a<20)add('Заменим умножение сложением',Array(b).fill(a).join(' + '));
+    else if(b>=10&&b%10){
+     const t=b-b%10,u=b%10;add('Разложим множитель',b+' = '+t+' + '+u);add('Умножим каждую часть',a+' × '+t+' = '+fmt(a*t)+'; '+a+' × '+u+' = '+fmt(a*u));add('Сложим результаты',fmt(a*t)+' + '+fmt(a*u)+' = '+fmt(value));return result();
+    }
+    add('Найдём произведение',a+' × '+b+' = '+fmt(value));
+    if(b)add('Проверим делением',fmt(value)+' ÷ '+b+' = '+a);
+   }else{
+    add('Свяжем деление с умножением',b+' × □ = '+a);add('Найдём частное',a+' ÷ '+b+' = '+fmt(value));add('Проверим умножением',b+' × '+fmt(value)+' = '+a);
+   }
+   return result();
+  }
+ }
+ if((m=text.match(/^(?:Сколько будет |Найди |Чему равны? )?(\d+)%\s+от\s+(\d+)(?:\s*=\s*\?|[?.])?$/i))){
+  const p=+m[1],a=+m[2];
+  if(same(a*p/100)){add('Найдём один процент',a+' ÷ 100 = '+fmt(a/100));add('Возьмём '+p+' процентов',fmt(a/100)+' × '+p+' = '+fmt(a*p/100));return result();}
+ }
+ if((m=text.match(/^(?:Найди |Чему равна? )?(\d+)\/(\d+)\s+от\s+(\d+)(?:\s*=\s*\?|[?.])?$/i))){
+  const a=+m[1],b=+m[2],c=+m[3];
+  if(b&&same(c*a/b)){add('Найдём одну долю',c+' ÷ '+b+' = '+fmt(c/b));add('Возьмём '+a+' долей',fmt(c/b)+' × '+a+' = '+fmt(c*a/b));return result();}
+ }
+ const arithmetic=text.match(/^([\d.,\s()+−–×·÷:-]+)\s*=\s*\?$/);
+ if(arithmetic){
+  const calculated=arithmeticSolution(arithmetic[1],q[1]);
+  if(calculated){
+   add('Применим правило',q[4]?.method||'Сначала выполняем действия в скобках, затем умножение и деление, затем сложение и вычитание. При равном приоритете считаем слева направо.');
+   return steps.concat(calculated);
+  }
+ }
+ // Other generators already provide task-specific solutions. Preserve their explanation,
+ // including formulas and diagrams, and only divide plain text at sentence boundaries.
+ add('Применим правило',firstMove(i,q[0],q[4]?.method));
+ const original=String(q[2]);
+ const parts=/<(?!br\s*\/?\s*>)/i.test(original)?[original]:original.replace(/([.!?])\s+(?=[А-ЯЁA-Z])/g,'$1\n').split(/<br\s*\/?\s*>|\n/i).map(x=>x.trim()).filter(Boolean);
+ for(const part of parts.slice(0,19))steps.push({title:'Вычисление',html:part});
+ if(parts.length>19)steps.push({title:'Продолжение',html:parts.slice(19).join(' ')});
+ return result();
+}
+
 function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{},isDone=()=>false,viewed=()=>false,review=false){
  const trigger=$e('topic-help');if(!trigger)return;
- let step=0;
+ let step=0,revealed=1;
  trigger.onclick=()=>{
   if(review&&isDone())step=0;
   if(document.getElementById('topic-help-dialog'))return;
@@ -3271,8 +3447,30 @@ function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{},isDone=()=>false,vi
    step=n;
    if(n===2&&!solution.hasChildNodes()){
     onSolutionViewed();
-    solution.innerHTML='<div class="hint-example"><b>Текущее задание</b><div class="hint-sample">'+q[0]+'</div></div><div class="hint-example"><b>Разбор решения</b><p>'+q[2]+'</p><p><b>Ответ: <span class="topic-help-answer"></span></b></p></div>';
-    solution.querySelector('.topic-help-answer').textContent=String(q[1]);highlightMathTerms(solution);
+    solution.innerHTML='<div class="hint-example"><b>Текущее задание</b><div class="hint-sample">'+q[0]+'</div></div><div class="solution-progress sub" aria-live="polite"></div><div class="solution-list"></div><button type="button" class="btn solution-step-next"></button><div class="solution-answer hint-example" hidden></div>';
+    const steps=solutionSteps(i,q),list=solution.querySelector('.solution-list'),button=solution.querySelector('.solution-step-next'),answer=solution.querySelector('.solution-answer');
+    function renderSteps(){
+     list.textContent='';
+     const count=Math.min(revealed,steps.length);
+     steps.slice(0,count).forEach((s,k)=>{
+      const card=document.createElement('div');card.className='hint-example solution-step';
+      const title=document.createElement('b');title.textContent='Шаг '+(k+1)+'. '+s.title;
+      const body=document.createElement('div');body.className='solution-step-body';
+      if(s.html!==undefined)body.innerHTML=s.html;else body.textContent=s.text;
+      card.append(title,body);list.append(card);
+     });
+     solution.querySelector('.solution-progress').textContent='Шаг '+count+' из '+steps.length;
+     answer.hidden=revealed<=steps.length;
+     if(!answer.hidden&&!answer.hasChildNodes()){
+      answer.innerHTML='<b>Ответ: <span class="topic-help-answer"></span></b>';
+      answer.querySelector('span').textContent=String(q[1]);
+     }
+     button.hidden=!answer.hidden;
+     button.textContent=count<steps.length?'Следующий шаг':'Показать ответ';
+     highlightMathTerms(list);
+    }
+    button.onclick=()=>{revealed++;renderSteps();const target=answer.hidden?list.lastElementChild:answer;target?.scrollIntoView({block:'nearest',inline:'nearest'});};
+    renderSteps();highlightMathTerms(solution.querySelector('.hint-sample'));
    }
    theory.hidden=n!==0;first.hidden=n!==1;solution.hidden=n!==2;
    get('.topic-help-head small').textContent=['Правило из учебника','Первый шаг','Полное решение'][n];
@@ -3291,6 +3489,17 @@ function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{},isDone=()=>false,vi
   dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});},{once:true});
   document.body.appendChild(dialog);dialog.showModal();dialog.querySelector('.topic-help-close').focus({preventScroll:true});
  };
+}
+function appendStepReview(container){
+ const btn=document.createElement('button');
+ btn.type='button';btn.className='btn alt';btn.textContent='Разбор по шагам';btn.classList.add('step-review-link');
+ btn.onclick=()=>{
+  $e('topic-help')?.click();
+  const panel=$e('topic-help-dialog'),toggle=panel?.querySelector('.topic-help-solution-toggle');
+  if(toggle&&!panel.querySelector('#topic-help-solution').hasChildNodes())toggle.click();
+  else if(toggle&&panel.querySelector('#topic-help-solution').hidden)toggle.click();
+ };
+ container.append(btn);
 }
 function markAssisted(field,opts){
  if(field)field.classList.add('assisted');
@@ -3337,7 +3546,7 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
     adaptLesson(free,qs,n);
    }
    renderChecked(good,credited,false);
-   recordStudyAnswer(i,credited);if(tick())$e('fb').innerHTML+='<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>';
+   recordStudyAnswer(i,credited);if(tick())$e('fb').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>');
    checkpoint();$e('go').focus();
   }else{n<qs.length-1?ask(i,qs,n+1,ok,free,false,wrong):lesson?finishLesson(i,ok,free,wrong):mixed?finishMix(i,ok,free,wrong):free?finishFree(i,ok,qs.length,free,wrong):finish(i,ok,qs.length,wrong)}
  };
@@ -3345,6 +3554,7 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
    opts.forEach(o=>{o.disabled=true;if(String(mc[+o.dataset.v])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong')});
    if(good&&!credited)markAssisted(field,opts);else if(!restoring)animateAnswer(good,$.querySelector('.practice-card'),field,opts);
    $e('fb').innerHTML=good?'<div class="fb '+(credited?'ok':'assisted')+'">'+(credited?'Верно! 🎉':'Ответ верный. Задание не засчитано, потому что ты открыл решение.')+'<small>'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
+   appendStepReview($e('fb'));
    $e('go').textContent=n<qs.length-1?'Дальше':'Результат';
  }
  bindNumberPad(field,()=>done,()=>$e('go').onclick(),checkpoint);
@@ -3383,7 +3593,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.2.7';
+const APP_VERSION = '2.3.0';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
