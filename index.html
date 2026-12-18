@@ -721,6 +721,58 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 </style><style>
 .fb.assisted,.opt.assisted,.practice-answer.assisted,.solution-notice{background:#fff1b8!important;color:#513900!important;border:1px solid #bb8500!important}
 .solution-notice{padding:9px 12px;border-radius:12px;font-size:.92em;line-height:1.35;margin:8px 0}
+</style><style>
+#app .mix-levels button{min-width:0;overflow-wrap:anywhere;line-height:1.25;min-height:46px}
+#app .work-options select{max-width:100%;box-sizing:border-box}
+#app .level-description{margin:0 0 8px;font-size:14px;line-height:1.4;color:var(--soft)}
+#app .mix-levels button[aria-pressed=true]{font-weight:700}
+#app .count-control{display:block;box-sizing:border-box;width:100%;height:44px;margin:0;accent-color:#38834e}
+#app .count-value{font-size:18px;color:var(--ink);font-weight:700}
+#app .screen-back-arrow,#app>.practice-header>#practice-back{box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;padding:9px;justify-self:start}
+#app .unified-back-row,#app>.practice-header{grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;column-gap:7px}
+#save-alert{position:fixed;z-index:15000;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:480px;box-sizing:border-box;background:#fff4d1;border:2px solid #ac6500;border-radius:14px;padding:12px;color:#402908;box-shadow:0 6px 18px #0002;font-size:15px;line-height:1.4;overflow:auto;max-height:70vh}
+#save-alert div{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#save-alert button{border:1px solid #946021;border-radius:10px;min-height:44px;padding:6px 12px;font:inherit;color:#402908;background:#fff}
+#save-alert button:first-child{background:#ffcb65;font-weight:700}
+@media(max-width:380px){
+ #app .mix-levels{gap:4px}
+ #app .mix-levels button{padding:3px 1px;font-size:13px}
+ #app .work-options .card{padding:12px}
+ #app .practice-level-switches{gap:4px}
+ #app .practice-level-switches button{min-width:0;padding-inline:2px;overflow-wrap:anywhere}
+ #app .work-options .mix-label{gap:6px}
+}
+</style><style>
+#topic-help-dialog{box-sizing:border-box;margin:auto;overflow-wrap:anywhere}
+#topic-help-dialog [hidden]{display:none!important}
+#topic-help-dialog .hint-next,#topic-help-dialog .topic-help-return,#topic-help-dialog .topic-help-solution-toggle{width:100%;margin:10px 0 0;min-height:46px;white-space:normal;line-height:1.25}
+#topic-help-dialog .hint-final{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+#topic-help-dialog .solution-notice{font-size:14px;line-height:1.4;margin-bottom:0}
+#topic-first .hint-sample{padding:10px;border:1px solid var(--line);border-radius:12px;text-align:center;overflow:auto}
+#topic-first p{margin:12px 0 4px}
+#topic-help-dialog .topic-help-content{max-width:100%;overflow-x:auto}
+#topic-help-dialog .topic-help-close{min-width:44px;min-height:44px}
+</style><style>
+#app .lesson-entry{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:14px 12px;border-radius:16px;border:1.5px solid #42835a;background:#d5efda;color:#193a2d;text-align:left;font:inherit;cursor:pointer;margin:12px 0;box-sizing:border-box}
+#app .lesson-entry:active{transform:translateY(1px)}
+#app .lesson-icon{display:grid;place-items:center;border-radius:12px;background:#fff9;height:36px}
+#app .lesson-entry b{font-size:18px}
+#app .lesson-entry small,#app .lesson-row small{display:block;line-height:1.35;margin-top:4px;font-size:14px;overflow-wrap:anywhere}
+#app .lesson-entry strong,#app .lesson-row strong{font-size:14px;white-space:nowrap}
+#app .lesson-plan h2{margin:8px 0;overflow-wrap:anywhere}
+#app .lesson-plan p{margin:10px 0 14px;line-height:1.4}
+#app .lesson-row{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;overflow-wrap:anywhere}
+#app .lesson-row:last-child{padding-bottom:0}
+#app .lesson-row small{color:var(--soft)}
+#app .lesson-stage{text-align:center;font-size:14px;font-weight:700;line-height:1.4;margin:8px auto}
+#app .lesson-plan .mix-levels button{font-size:14px;line-height:1.3}
+:root[data-theme=dark] #app .lesson-entry{color:#e5faea;background:#1e4236;border-color:#629976}
+:root[data-theme=dark] #app .lesson-icon{background:#ffffff19}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #app .lesson-entry{color:#e5faea;background:#1e4236;border-color:#629976}:root:not([data-theme=light]) #app .lesson-icon{background:#ffffff19}}
+@media(max-width:360px){#app .lesson-entry{grid-template-columns:minmax(0,1fr) auto}#app .lesson-icon{display:none}#app .lesson-plan .mix-levels button{font-size:13px}}
+</style><style>
+#app .lesson-change{margin:6px 0 10px;padding:9px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid #56a46d;border-radius:12px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#app .lesson-change button{display:block;font:inherit;font-weight:600;color:inherit;min-height:44px;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:0;cursor:pointer}
 </style></head>
 <body>
 <div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
@@ -749,10 +801,35 @@ const activeProfileId=profileRegistry.active;
 const directProfileOpen=profileRegistry.openOnce;
 if(directProfileOpen){profileRegistry.openOnce=false;try{localStorage.setItem(PROFILE_REGISTRY_KEY,JSON.stringify(profileRegistry));}catch(e){}}
 function profileStorageKey(id,key){return id==='legacy'||!PROFILE_DATA_KEYS.has(key)?key:'math-user:'+id+':'+key;}
+let saveAlertUntil=0;
+function warnSaveFailure(){
+ if(Date.now()<saveAlertUntil||document.getElementById('save-alert'))return;
+ const alert=document.createElement('aside');
+ alert.id='save-alert';alert.setAttribute('role','alert');
+ alert.innerHTML='<b>Не удалось сохранить изменения</b><br>После закрытия приложения часть прогресса может потеряться. Скачай копию прогресса без текущей попытки.<div><button type="button">Скачать копию</button><button type="button">Закрыть</button></div>';
+ const [download,close]=alert.querySelectorAll('button');
+ download.onclick=()=>{
+  try{
+   const url=URL.createObjectURL(new Blob([JSON.stringify(backupData())],{type:'application/json'}));
+   const a=document.createElement('a');a.href=url;a.download='Mantis-Math-'+ymd(new Date())+'.json';
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(e){download.textContent='Повторить скачивание';}
+ };
+ close.onclick=()=>{saveAlertUntil=Date.now()+30000;alert.remove();};
+ document.body.appendChild(alert);
+}
+function writeProfile(key,value){
+ const k=profileStorageKey(activeProfileId,key);
+ try{return value===null?localStorage.removeItem(k):localStorage.setItem(k,value);}
+ catch(error){
+  if(PROFILE_DATA_KEYS.has(key)&&key!=='math-guide-v1'&&key!=='math-profile-signed-out')warnSaveFailure();
+  throw error;
+ }
+}
 const profileStorage={
  getItem(key){return localStorage.getItem(profileStorageKey(activeProfileId,key));},
- setItem(key,value){return localStorage.setItem(profileStorageKey(activeProfileId,key),value);},
- removeItem(key){return localStorage.removeItem(profileStorageKey(activeProfileId,key));}
+ setItem(key,value){return writeProfile(key,value);},
+ removeItem(key){return writeProfile(key,null);}
 };
 function profileInfo(id){
  try{const p=cleanProfile(JSON.parse(localStorage.getItem(profileStorageKey(id,'math-profile-v1'))||'null'));if(!p)return null;
@@ -933,14 +1010,16 @@ const safeName=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 function recommendedStartGrade(age,grade=null){const requested=grade??(age>=18?5:Math.max(1,Math.min(11,age-6)));return COURSE_GRADES.filter(g=>g<=requested).pop()||COURSE_GRADES[0];}
 function profileStart(){return COURSE_GRADES.includes(chosenGrade)?chosenGrade:COURSE_GRADES[0];}
 function profileChooser(fromProfile=false){
+ const originY=window.scrollY;
  nav(0);document.body.dataset.area='profile';setRouteBack(fromProfile?()=>{tab='profile';home();}:null);window.scrollTo(0,0);
  const profiles=savedProfiles();
  $.innerHTML='<h1>Выбери профиль</h1><div class="profile-picker-list">'+profiles.map(p=>'<button type="button" class="card profile-picker-row" data-profile-id="'+p.id+'"><span class="profile-picker-avatar">'+safeName(Array.from(p.name)[0].toUpperCase())+'</span><span class="profile-picker-name"><b>'+safeName(p.name)+'</b><small>'+p.grade+' класс</small></span><span aria-hidden="true" class="profile-picker-chevron">›</span></button>').join('')+'</div><button class="btn" id="add-profile">+ Добавить профиль</button><p id="profiles-error" class="sub" aria-live="polite"></p>'+(fromProfile?'<button class="btn alt" id="profiles-back">Назад</button>':'');
  $.querySelectorAll('[data-profile-id]').forEach(b=>b.onclick=()=>chooseProfile(b.dataset.profileId));
  $e('add-profile').onclick=addLocalProfile;
- if(fromProfile)mountPageBack('profiles-back','Мой профиль',()=>{tab='profile';home();});
+ if(fromProfile)mountPageBack('profiles-back','Мой профиль',()=>{tab='profile';home();restoreScroll(originY);});
 }
 function profilePage(edit=false){
+ const profileY=window.scrollY;
  nav(0);document.body.dataset.area='profile';setRouteBack(edit?()=>{tab='profile';home()}:null);window.scrollTo(0,0);
  const onboarding=edit?'':'<label for="learner-age">Сколько тебе лет?</label><input id="learner-age" type="number" inputmode="numeric" min="4" max="120" step="1" required placeholder="Возраст"><label for="learner-grade">В каком классе ты учишься? <small>(необязательно)</small></label><select id="learner-grade"><option value="">Подобрать по возрасту</option>'+Array.from({length:11},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' класс</option>').join('')+'</select><p class="sub" id="profile-suggestion" aria-live="polite"></p>';
  $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя">'+onboarding+'<p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">'+(edit?'Имя сохраняется только на этом устройстве.':'Возраст нужен только для подбора начального класса. Сохраняется имя и выбранный класс обучения.')+' Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':savedProfiles().length?'<button class="btn alt" id="profile-cancel">К выбору профиля</button>':'');
@@ -951,7 +1030,7 @@ function profilePage(edit=false){
  if(!edit){age.oninput=grade.onchange=suggest;suggest();}
  $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value});if(!p){$e('profile-error').textContent='Введи имя длиной от 1 до 50 символов.';return;}const n=edit?null:Number(age.value);if(!edit&&!validAge(n)){$e('profile-error').textContent='Введи возраст от 4 до 120 лет.';return;}
  const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='profile';home();}else{selectGrade(recommendedStartGrade(n,grade.value?Number(grade.value):null));test();}};
- if(edit)$e('profile-back').onclick=()=>{tab='profile';home()};else if($e('profile-cancel'))$e('profile-cancel').onclick=()=>profileChooser(false);
+ if(edit)mountPageBack('profile-back','Мой профиль',()=>{tab='profile';home();restoreScroll(profileY);});else if($e('profile-cancel'))$e('profile-cancel').onclick=()=>profileChooser(false);
 }
 
 function diagnosticExit(){diagnostic=null;tab='main';home();}
@@ -1037,6 +1116,190 @@ function recommendedDailyTopic(){
  const pool=round%3===2&&repeat.length?repeat:weak.length?weak:unfinished.length?unfinished:ids;
  return pool[round%pool.length]??assessment.recommended;
 }
+// A lesson has its own checkpoint for each grade in the active profile.
+const lessonStages=['Разминка','Работа над ошибками','Основная тема','Проверка','Повторение'];
+const lessonSizes=[5,10,20];
+const lessonKey=g=>'math-lesson-v1-'+g;
+const lessonHistory='math-lessons-v1';
+const pendingLessons=new Map();
+function lessonStats(){
+ const raw=readLocalObject(lessonHistory);
+ return raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+}
+function planLesson(grade,count){
+ const ids=catalogOrder().filter(i=>L[i].gr===grade);
+ if(!ids.length||!lessonSizes.includes(count))return null;
+ const errors=mistakes.filter(x=>ids.includes(x.i)).sort((a,b)=>b.count-a.count);
+ const weak=assessmentWeak().filter(i=>ids.includes(i));
+ const stats=i=>learning.topics[i]||{total:0,correct:0};
+ const rate=i=>stats(i).correct/Math.max(stats(i).total,1);
+ const familiar=ids.filter(i=>stats(i).total||masteredLevel(i)>=0||assessment?.answers?.some(x=>x.ok&&x.i===i));
+ const due=dueReviews(grade).map(x=>x.i);
+ const difficult=familiar.filter(i=>stats(i).total>=2&&rate(i)<.75).sort((a,b)=>rate(a)-rate(b));
+ const unfinished=ids.filter(i=>masteredLevel(i)<2&&!(stats(i).total>=5&&rate(i)>=.8));
+ const last=resumeMap[grade]?.i;
+ const focus=difficult[0]??errors[0]?.i??weak.find(i=>unfinished.includes(i))??
+   (unfinished.includes(last)?last:null)??(unfinished.includes(assessment?.recommended)?assessment.recommended:null)??
+   unfinished[0]??due[0]??ids.slice().sort((a,b)=>stats(a).total-stats(b).total)[0];
+ const known=[...new Set([...due,...familiar.slice().sort((a,b)=>rate(b)-rate(a))])];
+ const other=known.filter(i=>i!==focus);
+ const warm=other.length?other:[focus];
+ const repeat=[...new Set([...due,...other,focus])];
+ const size=count/5,topics=[];
+ const add=(i,d,phase)=>topics.push({i,d,phase});
+ for(let k=0;k<size;k++)add(warm[k%warm.length],0,0);
+ const chosen=[];
+ for(let k=0;k<size;k++){
+  const item=errors.find(x=>!chosen.some(y=>y.q[0]===x.q[0]));
+  if(item){chosen.push(item);add(item.i,item.q[4]?.level??0,1);}
+  else{const i=repeat[k%repeat.length];add(i,Math.max(0,masteredLevel(i)),4);}
+ }
+ const base=Math.max(0,masteredLevel(focus));
+ const d=stats(focus).total>=3&&rate(focus)<.6?0:Math.min(2,base+(masteredLevel(focus)>=0&&rate(focus)>=.8?1:0));
+ for(let k=0;k<2*size;k++)add(focus,d,2);
+ for(let k=0;k<size;k++)add(focus,d,3);
+ const reason=difficult.includes(focus)||errors.some(e=>e.i===focus)?'Потренируем то, что пока вызывает трудности.':
+ weak.includes(focus)?'Тему подсказал входной тест.':last===focus?'Продолжим начатую тему.':
+ !familiar.length?'Начнём с простых заданий выбранного класса.':'Закрепим материал и продолжим программу класса.';
+ return {grade,count,focus,topics,chosen,reason};
+}
+// Only future, generated items may change. Previously missed examples stay intact.
+function lessonVariant(i,d,qs,n,target,retry){
+ const avoid=new Set(qs.filter((_,k)=>k!==target).map(q=>q[0]));
+ const shape=q=>String(q[0]).replace(/<[^>]*>/g,' ').replace(/\d+(?:[.,]\d+)?/g,'#').replace(/\s+/g,' ').trim();
+ const pattern=shape(qs[n]);
+ let best=null,rank=-1;
+ for(let k=0;k<64;k++){
+  const q=d?H[i][d-1]():L[i].g();
+  if(q[0]===qs[n][0]||q[0]===qs[target-1][0]||q[0]===qs[target+1]?.[0])continue;
+  const score=(avoid.has(q[0])?0:2)+(!retry||shape(q)===pattern?1:0);
+  if(score>rank){best=q;rank=score;}
+  if(score===3)break;
+ }
+ return best;
+}
+function adaptLesson(mode,qs,n){
+ const {topics,results}=mode,current=topics[n];
+ const {i,d}=current;
+ const success=results[n]===1;
+ let streak=1;
+ for(let k=n-1;k>=0;k--){
+  const prev=topics[k];
+  if(prev.i!==i)continue;
+  if(prev.d!==d||(results[k]===1)!==success)break;
+  streak++;
+ }
+ const target=topics.findIndex((t,k)=>k>n&&t.i===i&&t.phase!==1);
+ if(target<0)return;
+ const next=topics[target];
+ let level=d,reason='';
+ if(success&&streak>=3&&d<2){level++;reason='up';}
+ else if(!success&&streak>=2){level=Math.max(0,d-1);reason=d?'down':'rule';}
+ else if(!success)reason=results[n]===2?'practice':'retry';
+ // Keep the planned progression from a warm-up or a preserved error to the main topic.
+ else if(current.phase<2||current.phase===4)return;
+ if(!reason&&level===next.d)return;
+ const question=lessonVariant(i,level,qs,n,target,!success);
+ if(!question)return;
+ qs[target]=question;
+ next.d=level;
+ next.change=reason;
+}
+function showLessonChange(step){
+ const message={
+  up:'Три верных ответа подряд по этой теме. Попробуй задание сложнее.',
+  down:'Попробуй задание попроще. Можно сначала повторить правило.',
+  rule:'Давай повторим правило и попробуем ещё раз.',
+  retry:'Попробуй ещё одно задание по этой теме.',
+  practice:'Теперь попробуй решить самостоятельно.'
+ }[step.change];
+ if(typeof message!=='string')return;
+ const el=document.createElement('div');el.className='lesson-change';el.setAttribute('role','status');
+ el.textContent=message;
+ if(step.change==='down'||step.change==='rule'){
+  const btn=document.createElement('button');btn.type='button';btn.textContent='Повторить правило';
+  btn.onclick=()=>$e('topic-help').click();el.appendChild(btn);
+ }
+ $.querySelector('.lesson-stage').after(el);
+}
+
+function lessonQuestions(plan){
+ // Reserve earlier mistakes before generating fresh tasks, even for the warm-up.
+ const reserve=new Set(plan.chosen.map(x=>x.q[0]));
+ const fresh=trainingSeries(plan.topics.filter(t=>t.phase!==1),({i,d})=>d?H[i][d-1]():L[i].g(),reserve);
+ let a=0,b=0;
+ return plan.topics.map(t=>t.phase===1?plan.chosen[a++].q:fresh[b++]);
+}
+function lessonHome(){
+ const g=chosenGrade,pending=pendingLessons.get(g);
+ const history=lessonStats()[g],count=lessonSizes.includes(history?.count)?history.count:10;
+ const focus=pending?.focus??planLesson(g,count)?.focus;
+ if(focus==null)return '';
+ return '<button type="button" id="my-lesson" class="lesson-entry"><span class="lesson-icon">'+UIIC.pencil+'</span><span><b>'+
+ (pending?'Продолжить урок':'Мой урок')+'</b><small>'+safeName(L[focus].t)+'</small></span><strong>'+
+ (pending?(pending.n+1)+' / '+pending.total:count+' '+taskWord(count))+' ›</strong></button>';
+}
+function openLesson(count){
+ const grade=chosenGrade;
+ const pending=pendingLessons.get(grade);
+ if(pending)return pending.restore();
+ const last=lessonStats()[grade];
+ count=lessonSizes.includes(count)?count:lessonSizes.includes(last?.count)?last.count:10;
+ const plan=planLesson(grade,count);if(!plan)return goHome();
+ const {topics,focus,reason}=plan;
+ const groups=[0,1,4,2,3].map(phase=>{
+  const rows=topics.filter(t=>t.phase===phase);
+  if(!rows.length)return '';
+  const names=[...new Set(rows.map(t=>L[t.i].t))].map(safeName).join(' · ');
+  return '<div class="lesson-row"><span><b>'+lessonStages[phase]+'</b><small>'+names+'</small></span><strong>'+rows.length+'</strong></div>';
+ }).join('');
+ const y=$e('lesson-start')?window.scrollY:0;
+ nav(1);tab='main';mark();
+ $.innerHTML='<h1>Мой урок</h1><div class="card lesson-plan"><small>'+grade+' класс · '+count+' '+taskWord(count)+'</small><h2>'+safeName(L[focus].t)+'</h2><p>'+reason+'</p>'+
+ '<div class="mix-levels" role="group" aria-label="Количество заданий">'+lessonSizes.map(n=>'<button type="button" data-lesson-size="'+n+'" aria-pressed="'+(n===count)+'">'+n+' заданий</button>').join('')+'</div>'+
+ groups+'</div><button class="btn" id="lesson-start">Начать урок</button><p class="sub mid">Сложность меняется по ходу урока. Можно сделать перерыв и продолжить позже.</p>';
+ mountPageBack('lesson-back','Главная',goHome);
+ $.querySelectorAll('[data-lesson-size]').forEach(b=>b.onclick=()=>openLesson(+b.dataset.lessonSize));
+ $e('lesson-start').onclick=()=>{
+  const qs=lessonQuestions(plan);
+  const mode={mix:true,lesson:true,topics,results:[],settings:{grade,count,focus}};
+  ask(topics[0].i,qs,0,0,mode);
+ };
+ restoreScroll(y);
+}
+function finishLesson(i,ok,mode,wrong){
+ const {grade,count,focus}=mode.settings;
+ const rows=new Map();
+ mode.topics.forEach((t,k)=>{
+  const row=rows.get(t.i)||{total:0,correct:0,help:0};
+  row.total++;if(mode.results[k]===1)row.correct++;if(mode.results[k]===2)row.help++;
+  rows.set(t.i,row);
+ });
+ const history=lessonStats(),prior=history[grade];
+ const focusRow=rows.get(focus);
+ const levelsUsed=mode.topics.filter(t=>t.i===focus).map(t=>t.d).sort().join('');
+ const comparable=prior?.focus===focus&&prior.total===focusRow.total&&prior.levelsUsed===levelsUsed&&Number.isInteger(prior.correct);
+ const comparison=comparable?'<p class="sub">В прошлом уроке по теме «'+safeName(L[focus].t)+'» самостоятельно решено '+prior.correct+' из '+prior.total+'. Сейчас — '+focusRow.correct+' из '+focusRow.total+'.</p>':'';
+ history[grade]={count,focus,levelsUsed,...focusRow};
+ pendingLessons.delete(grade);
+ try{profileStorage.removeItem(lessonKey(grade));profileStorage.setItem(lessonHistory,JSON.stringify(history));}catch(e){warnSaveFailure();}
+ for(const [id,row] of rows){
+  const level=masteredLevel(id);
+  if(level<0)continue;
+  const eligible=mode.results.filter((_,k)=>mode.topics[k].i===id&&mode.topics[k].d>=level);
+  if(eligible.length)scheduleReview(id,level,eligible.filter(r=>r===1).length/eligible.length>=.8);
+ }
+ nav(0);window.scrollTo(0,0);SFX.play(ok===count?'finish':'tap');
+ const help=mode.results.filter(r=>r===2).length;
+ $.innerHTML='<div class="page-context">Мой урок</div><h2>Урок завершён!</h2><div class="card lesson-plan"><h2 class="mid">'+ok+' из '+count+' самостоятельно</h2>'+
+ '<p class="sub mid">С открытым решением — '+help+' · Ошибок без просмотра решения — '+(count-ok-help)+'</p>'+
+ [...rows].map(([id,row])=>'<div class="lesson-row"><span><b>'+safeName(L[id].t)+'</b><small>'+(row.correct===row.total?'Всё верно':row.correct/row.total>=.8?'Хороший результат':'Стоит повторить')+'</small></span><strong>'+row.correct+' / '+row.total+'</strong></div>').join('')+
+ comparison+'</div><button class="btn" id="lesson-next-plan">Следующий урок</button><button class="btn alt" id="lesson-home">На главную</button>';
+ mountPageBack('lesson-result-back','Главная',goHome);
+ attachSessionReview(i,wrong,goHome);
+ $e('lesson-next-plan').onclick=()=>openLesson(count);$e('lesson-home').onclick=goHome;
+}
+
 function dailyPlan(){
  const round=Math.floor(today()/5),due=dueReviews();
  if(mistakes.length&&round%3===1)return {kind:'errors'};
@@ -1481,16 +1744,21 @@ function setRouteBack(fn){routeBack=fn||null;if(routeBack&&!history.state?.mathB
 window.addEventListener('popstate',event=>{if(event.state?.mathBack)return;const dialogs=document.querySelectorAll('dialog[open]');const dialog=dialogs[dialogs.length-1];const action=routeBack;if(dialog?.open){dialog.close();setRouteBack(action);return;}if(action)action();});
 function goHome(){tab='main';home();}
 function goProfile(){tab='profile';home();}
-let progressParent='profile';
-function openProgress(from='profile'){progressParent=from;tab='pr';home();}
-function progressBack(){if(progressParent==='main')goHome();else goProfile();}
+let progressParent='profile',progressY=0;
+function openProgress(from='profile'){progressY=window.scrollY;progressParent=from;tab='pr';home();}
+function progressBack(){if(progressParent==='main')goHome();else goProfile();restoreScroll(progressY);}
+for(const g of COURSE_GRADES)PROFILE_DATA_KEYS.add(lessonKey(g));PROFILE_DATA_KEYS.add(lessonHistory);
 const sessionKey='math-session-v1';
 function clearTraining(){
  pausedPractice=null;
  try{profileStorage.removeItem(sessionKey)}catch(e){}
 }
 function loadTraining(){
- const state=readLocalObject(sessionKey);
+ for(const g of COURSE_GRADES)loadAttempt(lessonKey(g),g);
+ loadAttempt(sessionKey,null);
+}
+function loadAttempt(key,grade){
+ const state=readLocalObject(key);
  if(!learner||!state)return;
  const {i,qs,n,ok,free,level,wrong}=state;
  if(!Number.isInteger(i)||!L[i]||!Array.isArray(qs)||!qs.length||qs.length>30||
@@ -1499,6 +1767,18 @@ function loadTraining(){
     !qs.every(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[1]!=null&&typeof q[2]==='string'&&(!q[3]||Array.isArray(q[3])))||
     (free?.mix&&(!free.settings||!Array.isArray(free.topics)||free.topics.length!==qs.length||
      !free.topics.every(t=>t&&L[t.i]&&[0,1,2].includes(t.d))||free.topics[n].i!==i)))return;
+ if(grade!==null){
+  if(!free?.lesson||!free.mix||free.settings.grade!==grade||free.settings.count!==qs.length||
+     !lessonSizes.includes(qs.length)||L[free.settings.focus]?.gr!==grade||
+     !free.topics.every(t=>L[t.i].gr===grade&&Number.isInteger(t.phase)&&lessonStages[t.phase])||
+     !Array.isArray(free.results)||free.results.length!==n+Number(!!state.done)||
+     !free.results.every(r=>[0,1,2].includes(r))||free.results.filter(r=>r===1).length!==ok)return;
+  pendingLessons.set(grade,{i,n,focus:free.settings.focus,total:qs.length,restore(){
+   selectGrade(grade);ask(i,qs,n,ok,free,false,wrong,state);
+  }});
+  return;
+ }
+ if(free?.lesson)return;
  pausedPractice={i,n,total:qs.length,restore(){
   cd=level;tab='ex';trainingOrigin={i,origin:{label:'Главная',go:goHome}};
   ask(i,qs,n,ok,free,false,wrong,state);
@@ -1508,6 +1788,7 @@ function resumePractice(){if(!pausedPractice)return false;pausedPractice.restore
 function backButton(id,label){return '<button type="button" class="iconbtn screen-back-arrow" id="'+id+'" aria-label="Назад: '+label+'" title="Назад: '+label+'"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button>';}
 function footerBackButton(id,label){return '<button type="button" class="back practice-prev" id="'+id+'">Назад<small>'+label+'</small></button>';}
 function mountPageBack(id,label,action,fallbackTitle='Входной тест',addFooter=false){
+ setRouteBack(action);
  const old=$e(id),footerId=id+'-bottom';
  if(old){old.outerHTML=footerBackButton(footerId,label);$e(footerId).onclick=action;}
  else if(addFooter){$.insertAdjacentHTML('beforeend',footerBackButton(footerId,label));$e(footerId).onclick=action;}
@@ -1523,9 +1804,13 @@ function mountPageBack(id,label,action,fallbackTitle='Входной тест',a
 }
 function restoreScroll(y){window.scrollTo(0,y);}
 function returnToAt(render,y=window.scrollY){return ()=>{render();restoreScroll(y);};}
-function catalogOrigin(training){const grade=chosenGrade,query=$e('sq')?.value||'',y=window.scrollY,opened=[...catalogOpenSet(training,grade)];return {label:training?'Все упражнения':'Все темы',go:()=>{selectGrade(grade);const set=catalogOpenSet(training,grade);set.clear();opened.forEach(name=>set.add(name));tab=training?'ex':'book';home();const field=$e('sq');if(field&&query){field.value=query;field.oninput();}restoreScroll(y);}};}
-function returnLevels(i){levels(i,trainingOrigin?.i===i?trainingOrigin.origin:null);}
-function returnToExerciseView(i,backFn){const nodes=Array.from($.childNodes),y=window.scrollY,origin=trainingOrigin,level=cd,saved=resumeMap[L[i].gr];return ()=>{trainingOrigin=origin;cd=level;if(saved&&saved.i===i)saveResume(i,saved.kind,saved.level,saved.config);else storeTopic(i);tab='ex';mark();nav(0);$.replaceChildren(...nodes);setRouteBack(backFn);restoreScroll(y);};}
+function catalogOrigin(training){const offset=$.querySelector('.grade-strip-scroll')?.scrollLeft||0,grade=chosenGrade,query=$e('sq')?.value||'',y=window.scrollY,opened=[...catalogOpenSet(training,grade)];return {label:training?'Все упражнения':'Все темы',go:()=>{gradeStripOffset=offset;selectGrade(grade);const set=catalogOpenSet(training,grade);set.clear();opened.forEach(name=>set.add(name));tab=training?'ex':'book';home();const field=$e('sq');if(field&&query){field.value=query;field.oninput();}restoreScroll(y);}};}
+function returnLevels(i){
+ const same=trainingOrigin?.i===i;
+ const y=same?trainingOrigin.y||0:0;
+ levels(i,same?trainingOrigin.origin:null);restoreScroll(y);
+}
+function returnToExerciseView(i,backFn,personal=false){const nodes=Array.from($.childNodes),y=window.scrollY,origin=trainingOrigin,level=cd,saved=resumeMap[L[i].gr];return ()=>{trainingOrigin=origin;cd=level;if(personal)selectGrade(L[i].gr);else if(saved&&saved.i===i)saveResume(i,saved.kind,saved.level,saved.config);else storeTopic(i);tab='ex';mark();nav(0);$.replaceChildren(...nodes);setRouteBack(backFn);restoreScroll(y);};}
 function levelBack(i){return trainingOrigin?.i===i&&trainingOrigin.origin?trainingOrigin.origin:{label:'Все упражнения',go:()=>{selectGrade(L[i].gr);tab='ex';home();}};}
 const mark=()=>{document.body.dataset.area=tab;document.querySelectorAll('#tabs button').forEach(x=>{const active=x.dataset.t===(tab==='pr'?'profile':tab);x.classList.toggle('on',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});};
 const OG={book:new Set(),ex:new Set()};
@@ -1803,12 +2088,16 @@ function bookmarkLabel(i){return bookmarks.has(i)?'Убрать закладку
 function bookmarkIcon(i){return '<svg width="22" height="24" viewBox="0 0 24 26" aria-hidden="true"><path d="M5 3H19V23L12 18L5 23Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="'+(bookmarks.has(i)?'#FFB627':'none')+'"/></svg>';}
 function bookmarkList(){nav(1);tab='main';mark();setRouteBack(goHome);document.body.dataset.area='bookmarks';window.scrollTo(0,0);const ids=NAV().filter(i=>bookmarks.has(i));$.innerHTML='<h1>Закладки</h1><p class="sub">Сохранённые темы для повторения.</p>'+(ids.length?ids.map(i=>'<div class="card" style="display:flex;gap:8px;align-items:center"><button class="row" data-bopen="'+i+'" style="flex:1;min-width:0;text-align:left"><span><b>'+L[i].t+'</b><small style="display:block">'+L[i].gr+' класс</small></span></button><button data-bremove="'+i+'" aria-label="Убрать закладку" aria-pressed="true" style="background:none;border:0;color:inherit;cursor:pointer;padding:8px">'+bookmarkIcon(i)+'</button></div>').join(''):'<div class="card"><p>Пока нет закладок. Открой тему учебника и нажми значок закладки.</p></div>')+'<button class="btn alt" id="b">На главную</button>';$.querySelectorAll('[data-bopen]').forEach(b=>b.onclick=()=>theory(+b.dataset.bopen,returnToAt(bookmarkList),'Закладки'));$.querySelectorAll('[data-bremove]').forEach(b=>b.onclick=()=>{const i=+b.dataset.bremove;if(bookmarks.has(i))bookmarks.delete(i);else bookmarks.add(i);saveStudy();b.innerHTML=bookmarkIcon(i);b.setAttribute('aria-label',bookmarkLabel(i));b.setAttribute('aria-pressed',String(bookmarks.has(i)));});mountPageBack('b','Главная',goHome);}
 function mistakesPage(from){const dashboard=from===workHome,back=dashboard?workHome:goHome,again=dashboard?workErrors:mistakesPage;nav(1);tab=dashboard?'ex':'main';mark();setRouteBack(back);document.body.dataset.area='errors';window.scrollTo(0,0);const ids=NAV().filter(i=>mistakes.some(x=>x.i===i));$.innerHTML='<h1>Работа над ошибками</h1><p class="sub">Повтори задания, в которых ошибся. После правильного ответа задание исчезнет из списка.</p>'+(mistakes.length?'<div class="card"><b>Заданий для повторения: '+mistakes.length+'</b><button class="btn" id="review-all">Повторить все</button></div>'+ids.map(i=>'<div class="card"><b>'+L[i].t+'</b><p class="sub">'+L[i].gr+' класс · '+mistakes.filter(x=>x.i===i).length+' заданий</p><button class="btn alt" data-review="'+i+'">Повторить</button><button class="btn alt" data-read="'+i+'">Открыть объяснение</button></div>').join(''):'<div class="card"><p>Нет заданий для повторения. Ошибки из упражнений и самопроверки появятся здесь.</p></div>')+'<button class="btn alt" id="b">На главную</button>';if($e('review-all'))$e('review-all').onclick=()=>startReview(undefined,again);$.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>startReview(+b.dataset.review,again));$.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>theory(+b.dataset.read,returnToAt(again),'Мои ошибки'));mountPageBack('b',dashboard?'Упражнения':'Главная',back);}
-function attachSessionReview(i,keys,exitResult){const items=mistakes.filter(x=>keys.includes(x.key));if(!items.length)return;const button=document.createElement('button');button.type='button';button.className='btn alt';button.textContent='Повторить ошибки этой тренировки ('+items.length+')';const card=$.querySelector('.card');card.after(button);button.onclick=()=>{const current=mistakes.filter(x=>keys.includes(x.key));if(!current.length){button.remove();return;}const restore=returnToExerciseView(i,exitResult);const back=()=>{restore();const count=mistakes.filter(x=>keys.includes(x.key)).length;if(count)button.textContent='Повторить ошибки этой тренировки ('+count+')';else button.remove();};reviewQuestion(current,0,0,back);};}
-function startReview(i,back=mistakesPage){const items=mistakes.filter(x=>i===undefined||x.i===i).slice(0,10);if(!items.length)return back();reviewQuestion(items,0,0,back);}
+function attachSessionReview(i,keys,exitResult){const items=mistakes.filter(x=>keys.includes(x.key));if(!items.length)return;const button=document.createElement('button');button.type='button';button.className='btn alt';button.textContent='Повторить ошибки ('+items.length+')';const card=$.querySelector('.card');card.after(button);button.onclick=()=>{const current=mistakes.filter(x=>keys.includes(x.key));if(!current.length){button.remove();return;}const restore=returnToExerciseView(i,exitResult);const back=()=>{restore();const count=mistakes.filter(x=>keys.includes(x.key)).length;if(count)button.textContent='Повторить ошибки ('+count+')';else button.remove();};reviewQuestion(current,0,0,back);};}
+function startReview(i,back=mistakesPage){const items=mistakes.filter(x=>i===undefined||x.i===i).slice(0,10);if(!items.length)return back();
+ const toList=back===mistakesPage||back===workErrors;
+ const action=toList?returnToAt(back):back;
+ if(toList)action.reviewList=true;
+ reviewQuestion(items,0,0,action);}
 function numberPadHtml(){return '<div class="number-pad">'+['1','2','3','4','5','6','7','8','9','−','0','⌫',','].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='⌫'?'Удалить':k)+'">'+k+'</button>').join('')+'</div>';}
 function bindNumberPad(field,isDone,submit,changed=()=>{}){if(!field)return;field.onkeydown=e=>{if(e.key==='Enter')submit();};$.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(isDone())return;const k=b.dataset.key;if(k==='⌫')field.value=field.value.slice(0,-1);else if(k==='−')field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;else if(k===','){if(!/[.,]/.test(field.value))field.value+=',';}else if(field.value.length<24)field.value+=k;changed();});}
-function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);const item=items[n],q=item.q,mc=q[3];let selected=null,done=false,solutionViewed=false;$.innerHTML='<div class="page-context sound-head"><span>Работа над ошибками</span>'+SFX.quick()+'</div><p class="sub">'+(n+1)+' из '+items.length+' · '+L[item.i].gr+' класс<br>'+L[item.i].t+'</p><div class="bar"><i style="width:'+n/items.length*100+'%"></i></div><div class="card review-help-card">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-review-option="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="review-answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml())+'<div id="review-feedback" aria-live="polite"></div><button class="btn" id="review-check">Проверить</button></div><button class="btn alt" id="b">К работе над ошибками</button>';animateQuestion($.querySelector('.review-help-card'));bindTopicHelp(item.i,q,null,()=>{if(!done)solutionViewed=true;},()=>done);bindDraft($.querySelector('.review-help-card'),q[0]);highlightMathTerms($.querySelector('.review-help-card .q'));mountPageBack('b',reviewBackLabel(back),back);const opts=[...$.querySelectorAll('[data-review-option]')],field=$e('review-answer'),btn=$e('review-check');opts.forEach(b=>b.onclick=()=>{if(done)return;selected=mc[+b.dataset.reviewOption];opts.forEach(x=>x.classList.toggle('sel',x===b))});btn.onclick=()=>{if(done){if(n+1<items.length)return reviewQuestion(items,n+1,correct,back);return reviewFinish(items.length,correct,back);}let a=selected;if(field){const raw=field.value.trim().replace(',','.');if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return;a=Number(raw);if(!Number.isFinite(a))return;}if(a===null)return;done=true;const {matches:good,credited}=answerOutcome(a,q[1],solutionViewed);SFX.play(credited?'right':good?'tap':'wrong');if(credited){correct++;resolveMistake(item.i,q);}else rememberMistake(item.i,q);if(field){field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true);}opts.forEach(b=>{b.disabled=true;if(String(mc[+b.dataset.reviewOption])===String(q[1]))b.classList.add('right');else if(b.classList.contains('sel'))b.classList.add('wrong');});if(good&&!credited)markAssisted(field,opts);else animateAnswer(good,$.querySelector('.review-help-card'),field,opts);$e('review-feedback').innerHTML='<div class="fb '+(credited?'ok':good?'assisted':'no')+'">'+(good?(credited?'Верно! Задание исправлено.':'Ответ верный. Задание не засчитано, потому что ты открыл решение.'):'Правильный ответ: '+q[1])+'<small>'+q[2]+'</small></div>';recordStudyAnswer(item.i,credited);if(tick())$e('review-feedback').innerHTML+='<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>';btn.textContent=n+1<items.length?'Дальше':'Результат';};bindNumberPad(field,()=>done,()=>btn.click());}
-function reviewBackLabel(back){return back===workHome?'Упражнения':back===workErrors||back===mistakesPage?'Мои ошибки':back===goHome?'Главная':'Результат тренировки';}
+function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);const item=items[n],q=item.q,mc=q[3];let selected=null,done=false,solutionViewed=false;$.innerHTML='<div class="page-context sound-head"><span>Работа над ошибками</span>'+SFX.quick()+'</div><p class="sub">'+(n+1)+' из '+items.length+' · '+L[item.i].gr+' класс<br>'+L[item.i].t+'</p><div class="bar"><i style="width:'+n/items.length*100+'%"></i></div><div class="card review-help-card">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-review-option="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="review-answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml())+'<div id="review-feedback" aria-live="polite"></div><button class="btn" id="review-check">Проверить</button></div><button class="btn alt" id="b">К работе над ошибками</button>';animateQuestion($.querySelector('.review-help-card'));bindTopicHelp(item.i,q,null,()=>{if(!done)solutionViewed=true;},()=>done,()=>solutionViewed);bindDraft($.querySelector('.review-help-card'),q[0]);highlightMathTerms($.querySelector('.review-help-card .q'));mountPageBack('b',reviewBackLabel(back),back);const opts=[...$.querySelectorAll('[data-review-option]')],field=$e('review-answer'),btn=$e('review-check');opts.forEach(b=>b.onclick=()=>{if(done)return;selected=mc[+b.dataset.reviewOption];opts.forEach(x=>x.classList.toggle('sel',x===b))});btn.onclick=()=>{if(done){if(n+1<items.length)return reviewQuestion(items,n+1,correct,back);return reviewFinish(items.length,correct,back);}let a=selected;if(field){const raw=field.value.trim().replace(',','.');if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return;a=Number(raw);if(!Number.isFinite(a))return;}if(a===null)return;done=true;const {matches:good,credited}=answerOutcome(a,q[1],solutionViewed);SFX.play(credited?'right':good?'tap':'wrong');if(credited){correct++;resolveMistake(item.i,q);}else rememberMistake(item.i,q);if(field){field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true);}opts.forEach(b=>{b.disabled=true;if(String(mc[+b.dataset.reviewOption])===String(q[1]))b.classList.add('right');else if(b.classList.contains('sel'))b.classList.add('wrong');});if(good&&!credited)markAssisted(field,opts);else animateAnswer(good,$.querySelector('.review-help-card'),field,opts);$e('review-feedback').innerHTML='<div class="fb '+(credited?'ok':good?'assisted':'no')+'">'+(good?(credited?'Верно! Задание исправлено.':'Ответ верный. Задание не засчитано, потому что ты открыл решение.'):'Правильный ответ: '+q[1])+'<small>'+q[2]+'</small></div>';recordStudyAnswer(item.i,credited);if(tick())$e('review-feedback').innerHTML+='<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>';btn.textContent=n+1<items.length?'Дальше':'Результат';};bindNumberPad(field,()=>done,()=>btn.click());}
+function reviewBackLabel(back){return back===workHome?'Упражнения':back===workErrors||back===mistakesPage||back.reviewList?'Мои ошибки':back===goHome?'Главная':'Результат тренировки';}
 function reviewFinish(total,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);SFX.play(correct===total?'finish':'tap');$.innerHTML='<div class="page-context">Работа над ошибками</div><h2>Результат повторения</h2><div class="card"><h2 class="mid">'+correct+' из '+total+'</h2><p>Исправлено заданий: '+correct+'. Осталось повторить: '+mistakes.length+'.</p></div>'+(mistakes.length?'<button class="btn" id="review-more">Продолжить повторение<small class="result-detail">Осталось заданий: '+mistakes.length+'</small></button>':'')+'<button class="btn alt" id="b">К работе над ошибками</button>';motionClass($.querySelector('.card'),'motion-result');if($e('review-more'))$e('review-more').onclick=()=>{const next=mistakes.slice(0,back===goHome?5:10);if(next.length)reviewQuestion(next,0,0,back);else back();};mountPageBack('b',reviewBackLabel(back),back);}
 
 const UIIC={"profile":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z\"/></svg>","home":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10 12 3l9 7v11h-6v-7H9v7H3z\"/></svg>","book":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v16M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z\"/></svg>","chart":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10m8 10V4m8 16V13\"/></svg>","settings":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M9 3h6l.6 3 2 .9 2.6-1.5 2 3.5-2.4 2 .1 2.2 2.3 2-2 3.5-2.6-1.5-2 .9-.6 3h-6l-.6-3-2-.9-2.6 1.5-2-3.5 2.4-2-.1-2.2-2.3-2 2-3.5 2.6 1.5 2-.9z\"/></svg>","pencil":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m4 16 12-12 4 4L8 20H4z\"/></svg>","review":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10a9 9 0 1 1 2 8M3 4v6h6\"/></svg>","bookmark":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg>","sliders":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h16M4 18h16\"/><circle cx=\"8\" cy=\"6\" r=\"2\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"10\" cy=\"18\" r=\"2\" fill=\"currentColor\"/></svg>"};
@@ -1822,7 +2111,7 @@ function cleanResumeMap(raw){
  for(const g of COURSE_GRADES){const r=raw[g];if(!r||!Number.isInteger(r.i)||!L[r.i]||L[r.i].gr!==g)continue;
   if(r.kind==='theory')out[g]={i:r.i,kind:'theory'};
   else if(r.kind==='practice'&&Number.isInteger(r.level)&&r.level>=0&&r.level<=2)out[g]={i:r.i,kind:'practice',level:r.level};
-  else if(r.kind==='free'&&FREE_IDS.includes(r.i)&&r.config&&freeOperations(r.i).includes(r.config.op)&&[0,1,2].includes(r.config.difficulty)&&[5,10,20].includes(r.config.count))out[g]={i:r.i,kind:'free',config:{op:r.config.op,difficulty:r.config.difficulty,count:r.config.count}};
+  else if(r.kind==='free'&&FREE_IDS.includes(r.i)&&r.config&&freeOperations(r.i).includes(r.config.op)&&[0,1,2].includes(r.config.difficulty)&&Number.isInteger(r.config.count)&&r.config.count>=1&&r.config.count<=30)out[g]={i:r.i,kind:'free',config:{op:r.config.op,difficulty:r.config.difficulty,count:r.config.count}};
  }
  if(Number.isInteger(raw.recent)&&L[raw.recent]&&out[L[raw.recent].gr]?.i===raw.recent)out.recent=raw.recent;
  return out;
@@ -1852,6 +2141,8 @@ function openHomeStudy(i,saved,pending){
 }
 function startupResumeChoice(){
  if(!learner)return null;
+ const lesson=pendingLessons.get(chosenGrade);
+ if(lesson)return {i:lesson.i,kind:'lesson',lesson};
  if(pausedPractice)return {i:pausedPractice.i,kind:'pending'};
  const recent=resumeMap.recent;
  if(Number.isInteger(recent)&&L[recent]&&resumeMap[L[recent].gr]?.i===recent)return resumeMap[L[recent].gr];
@@ -1867,9 +2158,9 @@ function showStartupResume(){
  dialog.setAttribute('aria-labelledby','startup-resume-title');dialog.setAttribute('aria-describedby','startup-resume-topic');
  dialog.innerHTML='<h2 id="startup-resume-title">Продолжить обучение?</h2><div class="startup-resume-topic" id="startup-resume-topic"><small id="startup-resume-detail"></small><b id="startup-resume-name"></b></div><button type="button" class="btn" id="startup-resume-yes">Продолжить</button><button type="button" class="btn alt" id="startup-resume-home">На главную</button>';
  dialog.querySelector('#startup-resume-name').textContent=L[r.i].t;
- dialog.querySelector('#startup-resume-detail').textContent=L[r.i].gr+' класс · '+(r.kind==='pending'?'Задание '+(pausedPractice.n+1)+' из '+pausedPractice.total:r.kind==='practice'?LV[r.level]+' уровень':r.kind==='free'?'Тренировка':'Учебник');
+ dialog.querySelector('#startup-resume-detail').textContent=L[r.i].gr+' класс · '+(r.kind==='lesson'?'Мой урок · '+(r.lesson.n+1)+' из '+r.lesson.total:r.kind==='pending'?'Задание '+(pausedPractice.n+1)+' из '+pausedPractice.total:r.kind==='practice'?LV[r.level]+' уровень':r.kind==='free'?'Тренировка':'Учебник');
  const yes=dialog.querySelector('#startup-resume-yes'),homeButton=dialog.querySelector('#startup-resume-home');
- yes.onclick=()=>{dialog.close();openHomeStudy(r.i,r,pausedPractice);};
+ yes.onclick=()=>{dialog.close();if(r.lesson)return r.lesson.restore();openHomeStudy(r.i,r,pausedPractice);};
  homeButton.onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  document.body.appendChild(dialog);dialog.showModal();yes.focus({preventScroll:true});
@@ -1882,9 +2173,9 @@ function bindGrade(fn){const el=$e('grade-pick'),strip=el.querySelector('.grade-
 function tile(id,k,title,desc){return '<button class="dashitem" id="'+id+'">'+UIIC[k]+'<b>'+title+'</b><small>'+desc+'</small></button>';}
 function action(id,k,title,desc){return '<button class="actionrow" id="'+id+'">'+UIIC[k]+'<span><b>'+title+'</b><small>'+desc+'</small></span><span style="flex:none" class="chev">›</span></button>';}
 function dailyPractice(from){const dashboard=from===workHome;if(!dashboard&&resumePractice())return;const plan=dailyPlan();if(!plan)return;if(plan.kind==='errors')return reviewQuestion(mistakes.slice(0,5),0,0,dashboard?workHome:goHome);const i=plan.i;trainingOrigin={i,origin:dashboard?catalogOrigin(true):{label:'Главная',go:goHome}};storeTopic(i);practice(i,plan.level);}
-function mainTab(){const {i,pending,saved,started}=homeStudyChoice();$.innerHTML='<h1>Математика</h1><div class="sub" style="margin:6px 0">'+(learner?'Привет, '+safeName(learner.name)+'!':'')+'</div>'+(learner&&!assessment?'<div class="card"><b>Персональный план</b><p class="sub">Пройди входной тест, чтобы подобрать ежедневные задания.</p><button class="btn" id="home-diagnostic">Пройти тест</button></div>':'')+'<div style="margin:12px 0">'+gradePicker()+'</div>'+(i===undefined?'<div class="hero">Темы скоро появятся.</div>':'<div class="hero"><p class="sub">'+(pending||saved&&saved.kind!=='theory'?'Продолжить тренировку':started?'Продолжить обучение':'Начать обучение')+' · '+L[i].gr+' класс</p><h2>'+L[i].t+'</h2>'+(pending?'<p class="sub">Задание '+(pending.n+1)+' из '+pending.total+'</p>':saved&&saved.kind==='practice'?'<p class="sub">'+LV[saved.level]+' уровень</p>':saved&&saved.kind==='free'?'<p class="sub">Настроенная тренировка</p>':'')+'<button class="btn" id="resume">'+(started?'Продолжить':'Начать')+'</button></div>')+'<div class="dashgrid">'+tile('all-topics','book','Все темы','Учебник')+tile('training','pencil','Тренировка','Решать задачи')+tile('my-errors','review','Мои ошибки',mistakes.length+' заданий')+tile('my-bookmarks','bookmark','Закладки',bookmarks.size+' тем')+tile('home-profile','profile','Профиль',safeName(learner.name))+tile('home-progress','chart','Прогресс',L.reduce((sum,topic,id)=>sum+pg(id).filter(v=>v>=2).length,0)+' из '+(L.length*3)+' уровней')+'</div><button type="button" class="dashitem daily-hero" id="daily-practice"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg><div class="dashhead"><b>Задачи на сегодня</b><span>'+Math.min(today(),GOAL)+' / '+GOAL+'</span></div><div class="bar sm"><i style="width:'+Math.min(100,today()/GOAL*100)+'%"></i></div><small>'+(today()>=GOAL?'Цель выполнена · Продолжить тренировку':dailyPlanLabel())+'</small></button>';
+function mainTab(){const {i,pending,saved,started}=homeStudyChoice();$.innerHTML='<h1>Математика</h1><div class="sub" style="margin:6px 0">'+(learner?'Привет, '+safeName(learner.name)+'!':'')+'</div>'+(learner&&!assessment?'<div class="card"><b>Персональный план</b><p class="sub">Пройди входной тест, чтобы подобрать ежедневные задания.</p><button class="btn" id="home-diagnostic">Пройти тест</button></div>':'')+'<div style="margin:12px 0">'+gradePicker()+'</div>'+lessonHome()+(i===undefined?'<div class="hero">Темы скоро появятся.</div>':'<div class="hero"><p class="sub">'+(pending||saved&&saved.kind!=='theory'?'Продолжить тренировку':started?'Продолжить обучение':'Начать обучение')+' · '+L[i].gr+' класс</p><h2>'+L[i].t+'</h2>'+(pending?'<p class="sub">Задание '+(pending.n+1)+' из '+pending.total+'</p>':saved&&saved.kind==='practice'?'<p class="sub">'+LV[saved.level]+' уровень</p>':saved&&saved.kind==='free'?'<p class="sub">Настроенная тренировка</p>':'')+'<button class="btn" id="resume">'+(started?'Продолжить':'Начать')+'</button></div>')+'<div class="dashgrid">'+tile('all-topics','book','Все темы','Учебник')+tile('training','pencil','Тренировка','Решать задачи')+tile('my-errors','review','Мои ошибки',mistakes.length+' заданий')+tile('my-bookmarks','bookmark','Закладки',bookmarks.size+' тем')+tile('home-profile','profile','Профиль',safeName(learner.name))+tile('home-progress','chart','Прогресс',L.reduce((sum,topic,id)=>sum+pg(id).filter(v=>v>=2).length,0)+' из '+(L.length*3)+' уровней')+'</div><button type="button" class="dashitem daily-hero" id="daily-practice"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg><div class="dashhead"><b>Задачи на сегодня</b><span>'+Math.min(today(),GOAL)+' / '+GOAL+'</span></div><div class="bar sm"><i style="width:'+Math.min(100,today()/GOAL*100)+'%"></i></div><small>'+(today()>=GOAL?'Цель выполнена · Продолжить тренировку':dailyPlanLabel())+'</small></button>';
 $.querySelectorAll('#resume, #daily-practice, .dashgrid > .dashitem').forEach(button=>{const wrap=document.createElement('div');wrap.className='home-raised'+(button.id==='resume'?' resume-raised':'');button.before(wrap);wrap.appendChild(button);});
-bindGrade(mainTab);if($e('home-diagnostic'))$e('home-diagnostic').onclick=test;if($e('resume'))$e('resume').onclick=()=>openHomeStudy(i,saved,pending);$e('daily-practice').onclick=dailyPractice;$e('all-topics').onclick=()=>{tab='book';home()};$e('training').onclick=()=>{tab='ex';home()};$e('my-errors').onclick=mistakesPage;$e('my-bookmarks').onclick=bookmarkList;$e('home-profile').onclick=()=>{tab='profile';home()};$e('home-progress').onclick=()=>openProgress('main');}
+bindGrade(mainTab);if($e('my-lesson'))$e('my-lesson').onclick=()=>openLesson();if($e('home-diagnostic'))$e('home-diagnostic').onclick=test;if($e('resume'))$e('resume').onclick=()=>openHomeStudy(i,saved,pending);$e('daily-practice').onclick=dailyPractice;$e('all-topics').onclick=()=>{tab='book';home()};$e('training').onclick=()=>{tab='ex';home()};$e('my-errors').onclick=mistakesPage;$e('my-bookmarks').onclick=bookmarkList;$e('home-profile').onclick=()=>{tab='profile';home()};$e('home-progress').onclick=()=>openProgress('main');}
 // The catalogue is grouped without changing stable lesson IDs or stored progress.
 const CATALOG_GROUPS={"1":[["Числа и счёт",[50,10,16,51,52,11,12,14,19,64,66]],["Сложение и вычитание",[53,54,13,17,55,56,15,18,57]],["Текстовые задачи",[20]],["Величины и измерения",[21,58,59,60,61,65]],["Логика и данные",[24,25]],["Геометрия и ориентация",[23,62,22,63]]],"2":[["Числа и разряды",[0,26,67,27]],["Сложение и вычитание",[1,2,68,28,29,30]],["Умножение и деление",[3,69,4,70]],["Доли",[71]],["Текстовые задачи",[36,35]],["Величины и измерения",[31,32,72,33,34]],["Закономерности и данные",[74,73]],["Геометрия",[37,38,75]]],"3":[["Натуральные числа",[39,40]],["Арифметические действия",[41,42,43,44,5]],["Доли",[45]],["Величины и измерения",[46,47,48]],["Геометрия",[49]]],"4":[["Натуральные числа",[76,112]],["Арифметические действия",[113,77,78,114]],["Дроби",[6]],["Величины и измерения",[79]],["Текстовые задачи",[80,115]],["Геометрия",[81,116]]],"5":[["Натуральные числа",[82,83]],["Дроби",[84,117,118,119,85,120,86]],["Проценты и средние значения",[7,121]],["Уравнения",[9]],["Геометрия",[87]]],"6":[["Рациональные числа",[88,89,122]],["Отношения, пропорции и проценты",[8,90,123,124]],["Выражения и уравнения",[91,92]],["Статистика",[126]],["Геометрия и координаты",[93,125]]],"7":[["Степени и многочлены",[94,95,96,127]],["Уравнения и системы",[98,128]],["Функции",[97]],["Геометрия",[99,129,130,131]]],"8":[["Корни и алгебраические выражения",[100,103,132]],["Уравнения и неравенства",[101,102,133,134]],["Геометрия",[104,105,135,136]]],"9":[["Прогрессии",[106,107]],["Функции и уравнения",[108,137,138]],["Вероятность и комбинаторика",[109,139]],["Тригонометрия",[140,111]],["Геометрия и векторы",[110,141]]]};
 const catalogExpanded=new Map();
@@ -1900,7 +2191,8 @@ function topicGlyph(i){const t=L[i].t.toLowerCase();let p='<rect x="4" y="4" wid
 function catalog(training=false){const groups=catalogSections(chosenGrade),expanded=catalogOpenSet(training),open=i=>{const origin=catalogOrigin(training);if(training)levels(i,origin);else theory(i,origin.go,origin.label);};$.innerHTML='<div class="catalog-head grade-catalog"><div class="dashhead'+(training?'':' book-tools')+'"><h1>'+(training?'Тренировка':'Темы')+'</h1>'+(!training?'<button type="button" class="glossary-entry" id="math-glossary" aria-label="Словарь терминов" aria-haspopup="dialog">'+UIIC.book+'<span>Словарь</span></button>':'')+'</div>'+gradePicker()+'<div class="catalog-tools"><input id="sq" class="search" type="search" placeholder="Найти тему" autocomplete="off"><button class="iconbtn" id="catalog-layout" aria-label="'+(catalogGrid?'Показать списком':'Показать плитками')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+(catalogGrid?'<path d="M4 5h16M4 12h16M4 19h16"/>':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')+'</svg></button></div></div>'+'<div id="res"></div><div class="navtopic" id="lists">'+(groups.length?groups.map((group,j)=>catalogGroupHtml(group,j,expanded)).join(''):'<p class="sub">Темы скоро появятся.</p>')+'</div>';bindGrade(()=>{catalog(training);window.scrollTo(0,0);});$e('catalog-layout').onclick=()=>{const y=window.scrollY,query=$e('sq').value;catalogGrid=!catalogGrid;try{profileStorage.setItem('math-catalog-layout',catalogGrid?'tiles':'list')}catch(e){}catalog(training);if(query){$e('sq').value=query;$e('sq').oninput();}restoreScroll(y);};mountPageBack('catalog-back','Главная',goHome);if($e('math-glossary'))$e('math-glossary').onclick=()=>openMathGlossary($e('math-glossary'));bindCatalogGroups(groups,expanded);$.querySelectorAll('#lists .topic-item').forEach(b=>b.onclick=()=>open(+b.dataset.r));bindSearch(open);if(training)workDashboard(groups);}
 function bookTab(){catalog(false)}
 
-function workHome(){tab='ex';home()}
+let returnToDashboard=null;
+function workHome(){if(returnToDashboard)return returnToDashboard();tab='ex';home()}
 function workIcon(path){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'}
 function workDashboard(groups){
  const head=$.querySelector('.grade-catalog'),tools=head.querySelector('.catalog-tools'),pct=Math.min(100,Math.round(today()*100/GOAL));
@@ -1922,6 +2214,10 @@ function workDashboard(groups){
    el.className='work-meter';el.setAttribute('aria-label','Пройдено уровней '+done+' из '+total);
    el.innerHTML='<i class="reached"></i>'.repeat(done)+'<i></i>'.repeat(total-done)+'<span>'+done+' из '+total+'</span>';
  });
+ returnToDashboard=null;
+ for(const id of ['work-daily','work-own','work-errors','work-random']){
+  $e(id).addEventListener('click',()=>{returnToDashboard=catalogOrigin(true).go;});
+ }
  $e('work-daily').onclick=()=>dailyPractice(workHome);
  $e('work-errors').onclick=workErrors;
  $e('work-random').onclick=()=>beginMix({ids:groups.flatMap(g=>g.ids),count:5,random:true,grade:chosenGrade});
@@ -1929,28 +2225,49 @@ function workDashboard(groups){
 }
 function taskWord(n){return n%100>=11&&n%100<=14?'заданий':n%10===1?'задание':n%10>=2&&n%10<=4?'задания':'заданий'}
 function workErrors(){mistakesPage(workHome)}
+function trainingControls(prefix,settings,descriptions){
+ const d=settings.difficulty??0,n=settings.count??5;
+ return '<div class="mix-label" id="'+prefix+'-level-label">Сложность</div>'+
+ '<div class="mix-levels" role="group" aria-labelledby="'+prefix+'-level-label">'+
+ LV.map((name,j)=>'<button type="button" data-difficulty="'+j+'" aria-pressed="'+(j===d)+'">'+name+'</button>').join('')+'</div>'+
+ (descriptions?'<p class="level-description" aria-live="polite">'+descriptions[d]+'</p>':'')+
+ '<label class="mix-label" for="'+prefix+'-count">Количество заданий<output class="count-value" id="'+prefix+'-value" for="'+prefix+'-count">'+n+'</output></label>'+
+ '<input class="count-control" id="'+prefix+'-count" type="range" min="1" max="30" step="1" value="'+n+'">';
+}
+function bindTrainingControls(prefix,descriptions){
+ const slider=$e(prefix+'-count'),buttons=[...$.querySelectorAll('[data-difficulty]')];
+ const detail=$.querySelector('.level-description');
+ let difficulty=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+ buttons.forEach((b,d)=>b.onclick=()=>{
+  difficulty=d;
+  buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  if(detail&&descriptions)detail.textContent=descriptions[d];
+ });
+ slider.oninput=()=>{
+  $e(prefix+'-value').textContent=slider.value;
+  slider.setAttribute('aria-valuetext',slider.value+' '+taskWord(+slider.value));
+ };
+ slider.oninput();
+ return ()=>({difficulty,count:+slider.value});
+}
 function mixOptions(c={}){
  nav(1);tab='ex';mark();setRouteBack(workHome);window.scrollTo(0,0);
  const groups=catalogSections(chosenGrade);
- $.innerHTML='<h1>Своя тренировка</h1><form class="work-options"><div class="card">'+gradePicker()+'<div class="mix-label" id="mix-level-label">Уровень</div><div class="mix-levels" role="group" aria-labelledby="mix-level-label">'+LV.map((s,d)=>'<button type="button" data-mix-level="'+d+'" aria-pressed="'+(d===(c.difficulty??0))+'">'+s+'</button>').join('')+'</div><label class="mix-label" for="mix-count">Количество заданий<output id="mix-value" for="mix-count"></output></label><input id="mix-count" type="range" min="1" max="30" step="1" value="'+(c.count??5)+'"><p class="sub">Ответы попадут в статистику. Для прохождения уровней выбери тренировку по теме.</p></div><div class="card"><b>Выбери темы</b>'+
+ $.innerHTML='<h1>Своя тренировка</h1><form class="work-options"><div class="card">'+gradePicker()+trainingControls('mix',c)+'<p class="sub">Ответы попадут в статистику. Для прохождения уровней выбери тренировку по теме.</p></div><div class="card"><b>Выбери темы</b>'+
  groups.map((g,j)=>'<details '+(!j||g.ids.some(i=>c.ids?.includes(i))?'open':'')+'><summary>'+g.name+'</summary>'+g.ids.map(i=>'<label><input type="checkbox" value="'+i+'" '+(c.ids?.includes(i)?'checked':'')+'>'+L[i].t+'</label>').join('')+'</details>').join('')+'</div><button class="btn" id="mix-go" disabled>Начать</button></form>';
  mountPageBack('mix-back','Упражнения',workHome);
  const form=$.querySelector('form'),ids=()=>Array.from(form.querySelectorAll('input:checked'),x=>+x.value);
- let difficulty=c.difficulty??0;
- const count=$e('mix-count'),buttons=form.querySelectorAll('[data-mix-level]');
- count.oninput=()=>{$e('mix-value').textContent=count.value};count.oninput();
- buttons.forEach(b=>b.onclick=()=>{
-  difficulty=Number(b.dataset.mixLevel);
-  buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
- });
- bindGrade(()=>mixOptions({difficulty,count:+count.value}));
+ const options=bindTrainingControls('mix');
+ bindGrade(()=>mixOptions(options()));
+ if(c.openGroups)form.querySelectorAll('details').forEach((el,j)=>el.open=c.openGroups.includes(j));
+ restoreScroll(c.scrollY||0);
  form.onchange=()=>{$e('mix-go').disabled=!ids().length};form.onchange();
- form.onsubmit=e=>{e.preventDefault();if(ids().length)beginMix({grade:chosenGrade,ids:ids(),count:+count.value,difficulty})};
+ form.onsubmit=e=>{e.preventDefault();if(ids().length)beginMix({grade:chosenGrade,ids:ids(),...options(),scrollY:window.scrollY,openGroups:[...form.querySelectorAll("details")].flatMap((x,j)=>x.open?[j]:[])})};
 }
 
 // Each source gets its own pool. Reuse only after trying to expand the pool.
-function trainingSeries(plan,generate){
- const banks=new Map(),used=new Set(),batch=[];
+function trainingSeries(plan,generate,reserved=[]){
+ const banks=new Map(),used=new Set(reserved),batch=[];
  let previous=null;
  for(const step of plan){
   const key=step.i+'-'+step.d;
@@ -2046,7 +2363,7 @@ function applyStudyBackup(b){
  const writes={'mp':JSON.stringify(b.progress),'math-bookmarks':JSON.stringify(b.bookmarks),'math-started':JSON.stringify(b.started),'math-mistakes':JSON.stringify(b.mistakes),'ms':JSON.stringify(b.streak),'math-grade':String(b.grade),'math-last-topic':b.lastTopic===null?null:String(b.lastTopic),'math-goal':String(b.goal),'math-study-font':String(b.font),[LEARNING_KEY]:JSON.stringify(b.learning||blankLearning()),[RESUME_KEY]:JSON.stringify(b.resume||{})};
  const old={};Object.keys(writes).forEach(k=>old[k]=profileStorage.getItem(k));
  try{for(const [k,v] of Object.entries(writes))v===null?profileStorage.removeItem(k):profileStorage.setItem(k,v);}catch(err){for(const [k,v] of Object.entries(old)){try{v===null?profileStorage.removeItem(k):profileStorage.setItem(k,v);}catch(e){}}throw Error('Не удалось сохранить данные на устройстве.');}
- prog=b.progress;bookmarks=new Set(b.bookmarks);startedTopics=new Set(b.started);mistakes=b.mistakes.map(neutralMistake);sx=b.streak;learning=b.learning||blankLearning();resumeMap=b.resume||{};chosenGrade=b.grade;lastTopic=b.lastTopic;GOAL=b.goal;studyScale=b.font;clearTraining();document.documentElement.style.setProperty('--study-scale',String(studyScale));
+ prog=b.progress;bookmarks=new Set(b.bookmarks);startedTopics=new Set(b.started);mistakes=b.mistakes.map(neutralMistake);sx=b.streak;learning=b.learning||blankLearning();resumeMap=b.resume||{};chosenGrade=b.grade;lastTopic=b.lastTopic;GOAL=b.goal;studyScale=b.font;clearTraining();pendingLessons.clear();for(const k of [lessonHistory,...COURSE_GRADES.map(lessonKey)])try{profileStorage.removeItem(k)}catch(e){}document.documentElement.style.setProperty('--study-scale',String(studyScale));
 }
 function bindDailyGoalSettings(){
  const setButtons=(selector,active)=>$.querySelectorAll(selector).forEach(el=>{const is=Number(el.dataset.studyFont||el.dataset.dailyGoal)===active;el.classList.toggle('selected',is);el.setAttribute('aria-pressed',String(is));});
@@ -2064,12 +2381,13 @@ const GUIDE_KEY='math-guide-v1';
 const GUIDE_ITEMS=[
  {id:'learning',title:'Как устроено обучение',selector:'#resume',tip:'Здесь можно начать или продолжить последнюю тему выбранного класса.',body:'На главной выбери класс и нажми «Начать» или «Продолжить». В разделе «Темы» есть учебник и примеры, а кнопка «Закрепить» открывает тренировку.'},
  {id:'draft',title:'Черновик',selector:'.draft-trigger',tip:'Нажми карандаш, чтобы записать вычисления. Лист увеличивается двумя пальцами или кнопками − и +. Нажми на процент масштаба, чтобы вернуть 100%.',body:'В задании нажми значок карандаша. Пиши на листе в клетку, стирай, отменяй действия или очищай лист. Увеличивай его до 400% двумя пальцами или кнопками − и +. Нажми на число с процентом, чтобы вернуть исходный масштаб (100%). Нажми «Перемещать», чтобы двигать лист одним пальцем, и «К заданию», чтобы вернуться.'},
- {id:'help',title:'Подсказки и решения',selector:'#topic-help',tip:'Кнопка ? открывает подходящее правило из учебника. Если открыть решение, ответ не засчитается как самостоятельный.',body:'Нажми ? в углу задания, чтобы прочитать подходящее объяснение. «Показать решение» раскрывает решение именно этой задачи. Если посмотреть его до ответа, даже верный ответ не засчитается в самостоятельный результат.'},
+ {id:'help',title:'Подсказки и решения',selector:'#topic-help',tip:'Нажми «?» для подсказки. Правило и первый шаг не влияют на балл.',body:'Нажми «?» и прочитай правило. Если пока не знаешь, с чего начать, выбери «Показать первый шаг». Вернись к заданию и попробуй решить его самостоятельно. «Показать решение» раскрывает решение именно этой задачи. Если посмотреть его до ответа, даже верный ответ не засчитается в самостоятельный результат.'},
  {id:'terms',title:'Термины в учебнике',selector:'.stagepanel:not([hidden]) .math-term',tip:'Выделенные математические слова можно нажимать — откроется их определение.',body:'В учебнике и некоторых заданиях математические термины выделены. Нажми на слово, чтобы прочитать его значение, затем закрой окно и продолжи обучение.'},
  {id:'glossary',title:'Словарь терминов',selector:'#math-glossary',tip:'Здесь собраны математические термины. Можно найти нужное слово и прочитать определение.',body:'Во вкладке «Темы» нажми «Словарь» вверху справа. Введи название термина в поиск или выбери его из списка.'},
  {id:'levels',title:'Уровни сложности',selector:'.lv',tip:'Начни с лёгкого уровня. Следующий откроется после четырёх самостоятельных верных ответов из пяти.',body:'В каждой теме есть лёгкий, средний и сложный уровни. Чтобы открыть следующий, реши самостоятельно не менее 4 из 5 заданий. Во время тренировки можно переключаться между открытыми уровнями.'},
  {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на флажок, чтобы сохранить эту тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если снять флажок в списке, его можно вернуть до ухода со страницы.'},
  {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. После самостоятельного правильного ответа исправленная задача удаляется из списка.'},
+ {id:'my-lesson',title:'Мой урок',selector:'#my-lesson',tip:'Выбери 5, 10 или 20 заданий. Урок подстроится под твои результаты.',body:'Открой «Мой урок» на главной. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
  {id:'daily',title:'Задачи на сегодня',selector:'#daily-practice',tip:'Ежедневная цель помогает заниматься регулярно. Нажми карточку, чтобы начать рекомендованную тренировку.',body:'Карточка «Задачи на сегодня» на главной запускает рекомендованную тренировку. В профиле можно выбрать ежедневную цель: 5, 10, 20 или 30 задач.'},
  {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Сменить профиль». Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно.'},
  {id:'goal',title:'Ежедневная цель',selector:'.study-setting-options [data-daily-goal]',tip:'Выбери удобное количество задач на день. Здесь также видно, сколько уже решено.',body:'В профиле выбери 5, 10, 20 или 30 задач. Цель можно менять в любое время; количество решённых сегодня задач отображается рядом.'},
@@ -2101,7 +2419,7 @@ function bindGuideSettings(){
  $e('guide-reset').onclick=()=>{guideGet().seen=[];guideGet().enabled=true;toggle.checked=true;guideClear();report(guideSave()?'Подсказки снова появятся при посещении разделов.':'Подсказки сброшены только на время текущего сеанса.');};
 }
 function guidePage(){
- guideClear();tab='settings';mark();nav(1);const back=()=>{tab='settings';home();};setRouteBack(back);
+ guideClear();tab='settings';mark();nav(1);const back=returnToAt(()=>{tab='settings';home();});setRouteBack(back);
  $.innerHTML='<h1>Руководство</h1><div class="card guide-manual">'+GUIDE_ITEMS.map(item=>'<details class="guide-section"><summary>'+item.title+'</summary><p>'+item.body+'</p></details>').join('')+'</div><button class="btn alt" id="guide-back-bottom">В настройки</button>';
  mountPageBack('guide-back','Настройки',back,'Руководство');$e('guide-back-bottom').onclick=back;window.scrollTo(0,0);
 }
@@ -2109,7 +2427,7 @@ function guideDirectChild(el){while(el&&el.parentElement!==$)el=el.parentElement
 function guideCandidates(){
  const area=document.body.dataset.area;
  if(area==='diagnostic'||area==='settings'||!learner||!guideGet().enabled)return [];
- const ids=area==='main'?['learning','daily','errors']:area==='bookmarks'?[]:area==='book'?['glossary','terms','bookmarks','draft']:area==='ex'?['draft','help','levels']:area==='errors'?['draft','help','errors']:area==='profile'?['profiles','goal','progress']:area==='pr'?['progress']:[];
+ const ids=area==='main'?['my-lesson','learning','daily','errors']:area==='bookmarks'?[]:area==='book'?['glossary','terms','bookmarks','draft']:area==='ex'?['draft','help','levels']:area==='errors'?['draft','help','errors']:area==='profile'?['profiles','goal','progress']:area==='pr'?['progress']:[];
  return ids.map(id=>GUIDE_ITEMS.find(x=>x.id===id)).filter(item=>!guideGet().seen.includes(item.id));
 }
 function guideFind(item){
@@ -2166,11 +2484,11 @@ function settingsTab(){
  if(window.mathUpdates) window.mathUpdates.render();
 }
 function resetLearningProgress(){
- const keys=['math-session-v1','mp','ms','math-mistakes','math-started','math-last-topic',DIAG_KEY,'math-grade',LEARNING_KEY,RESUME_KEY];
+ const keys=[lessonHistory,...COURSE_GRADES.map(lessonKey),'math-session-v1','mp','ms','math-mistakes','math-started','math-last-topic',DIAG_KEY,'math-grade',LEARNING_KEY,RESUME_KEY];
  const prior={};const grade=profileStart();
  try{for(const k of keys)prior[k]=profileStorage.getItem(k);for(const k of keys)if(k!=='math-grade')profileStorage.removeItem(k);profileStorage.setItem('math-grade',String(grade));}
  catch(e){for(const k of Object.keys(prior)){try{prior[k]===null?profileStorage.removeItem(k):profileStorage.setItem(k,prior[k]);}catch(err){}}return false;}
- prog=[];mistakes=[];startedTopics.clear();sx={last:'',n:0,day:'',cnt:0};learning=blankLearning();resumeMap={};assessment=null;diagnostic=null;lastTopic=null;chosenGrade=grade;pausedPractice=null;trainingOrigin=null;return true;
+ prog=[];mistakes=[];startedTopics.clear();sx={last:'',n:0,day:'',cnt:0};learning=blankLearning();resumeMap={};assessment=null;diagnostic=null;lastTopic=null;chosenGrade=grade;pendingLessons.clear();pausedPractice=null;trainingOrigin=null;return true;
 }
 function resetAsk(){
  $e('rs').outerHTML='<div class="reset-confirm"><p>Сбросить пройденные уровни, ошибки, серию, статистику, повторения и результат входного теста? Профиль, закладки и настройки сохранятся. Это действие нельзя отменить.</p><button class="btn" id="ry">Да, сбросить</button><button class="btn alt" id="rn">Отмена</button><p class="sub" id="reset-error" role="alert"></p></div>';
@@ -2202,9 +2520,15 @@ const FREE_IDS=[1,2,3,4,13,15,28,41,g1plus,g1minus,g1plus20,g1minus20,g2multi,g2
 const freePrefs={op:'mixed',difficulty:1,count:10};
 function freeOperations(i){if([1,g1plus,g1plus20].includes(i))return ['add'];if([2,g1minus,g1minus20].includes(i))return ['sub'];if([3,g2multi].includes(i))return ['mul'];if([4,g2divide].includes(i))return ['div'];return ['mixed','add','sub'];}
 const freeOpNames={mixed:'Смешанные',add:'Сложение',sub:'Вычитание',mul:'Умножение',div:'Деление'};
-function freeConfig(i){storeTopic(i);nav(1);tab='ex';mark();setRouteBack(()=>returnLevels(i));window.scrollTo(0,0);const ops=freeOperations(i);let op=ops.includes(freePrefs.op)?freePrefs.op:ops[0];const column=i===28||i===41;const descriptions=column?(i===41?['Трёхзначные, без перехода','Трёхзначные, с переходом','Трёхзначные, несколько переходов']:['Двузначные, без перехода','Двузначные, с переходом','Трёхзначные, с переходом']):['Простые примеры','Средняя сложность','Более сложные примеры'];
-$.innerHTML='<div class="page-context">Тренировки</div><h2>Настроить упражнения</h2><p class="sub mid">'+L[i].gr+' класс<br>'+L[i].t+'</p><div class="card"><label for="free-op"><b>Действие</b></label><select id="free-op" style="display:block;width:100%;padding:12px;margin:8px 0 18px;border:1px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:inherit">'+ops.map(o=>'<option value="'+o+'" '+(o===op?'selected':'')+'>'+freeOpNames[o]+'</option>').join('')+'</select><b>Сложность</b><div class="opts">'+descriptions.map((d,j)=>'<button class="opt'+(freePrefs.difficulty===j?' sel':'')+'" data-free-d="'+j+'" style="text-align:left">'+['Лёгкая','Средняя','Сложная'][j]+'<small style="display:block;font-size:12px;font-weight:400">'+d+'</small></button>').join('')+'</div><label for="free-count"><b>Количество заданий</b></label><select id="free-count" style="display:block;width:100%;padding:12px;margin:8px 0;border:1px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:inherit">'+[5,10,20].map(n=>'<option value="'+n+'" '+(n===freePrefs.count?'selected':'')+'>'+n+'</option>').join('')+'</select><p class="sub">Все сложности доступны. Тренировка учитывает ошибки и дневную цель, но не заменяет прохождение уровней.</p><button class="btn" id="free-start">Начать тренировку</button></div><button class="btn alt" id="b">К теме</button>';
-let difficulty=freePrefs.difficulty;const opts=[...$.querySelectorAll('[data-free-d]')];opts.forEach(b=>b.onclick=()=>{difficulty=+b.dataset.freeD;opts.forEach(x=>x.classList.toggle('sel',x===b))});$e('free-start').onclick=()=>{freePrefs.op=$e('free-op').value;freePrefs.difficulty=difficulty;freePrefs.count=+$e('free-count').value;startFree(i,{...freePrefs});};mountPageBack('b','Выбор уровня',()=>returnLevels(i));
+function freeConfig(i,config=freePrefs){storeTopic(i);nav(1);tab='ex';mark();setRouteBack(()=>returnLevels(i));window.scrollTo(0,0);const ops=freeOperations(i);let op=ops.includes(config.op)?config.op:ops[0];const column=i===28||i===41;const descriptions=column?(i===41?['Трёхзначные, без перехода','Трёхзначные, с переходом','Трёхзначные, несколько переходов']:['Двузначные, без перехода','Двузначные, с переходом','Трёхзначные, с переходом']):['Простые примеры','Средняя сложность','Более сложные примеры'];
+$.innerHTML='<div class="page-context">Тренировки</div><h2>Настроить упражнения</h2><p class="sub mid">'+L[i].gr+' класс<br>'+L[i].t+'</p><div class="card work-options"><label for="free-op"><b>Действие</b></label><select id="free-op" style="display:block;width:100%;padding:12px;margin:8px 0 18px;border:1px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:inherit">'+ops.map(o=>'<option value="'+o+'" '+(o===op?'selected':'')+'>'+freeOpNames[o]+'</option>').join('')+'</select>'+trainingControls('free',config,descriptions)+'<p class="sub">Все сложности доступны. Тренировка учитывает ошибки и дневную цель, но не заменяет прохождение уровней.</p><button class="btn" id="free-start">Начать тренировку</button></div><button class="btn alt" id="b">К теме</button>';
+const options=bindTrainingControls('free',descriptions);
+$e('free-start').onclick=()=>{
+ Object.assign(freePrefs,options(),{op:$e('free-op').value});
+ startFree(i,{...freePrefs,scrollY:window.scrollY});
+};
+mountPageBack('b','Выбор уровня',()=>returnLevels(i));
+restoreScroll(config.scrollY||0);
 }
 function freeColumn(i,op,d){
  const digits=i===41||d===2?3:2;
@@ -2231,7 +2555,7 @@ function startFree(i,c){
  const plan=Array.from({length:c.count},()=>({i,d:c.difficulty}));
  ask(i,trainingSeries(plan,()=>freeTask(i,c)),0,0,c);
 }
-function finishFree(i,ok,total,c,wrong=[]){clearTraining();nav(0);document.body.dataset.area='ex';const exitResult=()=>freeConfig(i);setRouteBack(exitResult);window.scrollTo(0,0);SFX.play(ok===total?'finish':'tap');$.innerHTML='<div class="page-context">Тренировки</div><h2>Результат тренировки</h2><div class="card"><h2 class="mid"><small class="topic-grade">'+L[i].gr+' класс</small>'+L[i].t+'</h2><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(ok===total?'Все ответы верны!':'Ошибки сохранены для повторения.')+'</p><p class="sub">'+freeOpNames[c.op]+' · '+['Лёгкая','Средняя','Сложная'][c.difficulty]+' сложность</p></div><button class="btn" id="free-again">Ещё раз</button><button class="btn alt" id="free-edit">Изменить параметры</button><button class="btn alt" id="section-back">В учебник</button><button class="btn alt" id="b">На главную</button>';motionClass($.querySelector('.card'),'motion-result');attachSessionReview(i,wrong,exitResult);$e('free-again').onclick=()=>startFree(i,c);mountPageBack('free-edit','Настройки упражнений',exitResult);$e('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');$e('b').onclick=()=>{tab='main';home()};}
+function finishFree(i,ok,total,c,wrong=[]){clearTraining();nav(0);document.body.dataset.area='ex';const exitResult=()=>freeConfig(i,c);setRouteBack(exitResult);window.scrollTo(0,0);SFX.play(ok===total?'finish':'tap');$.innerHTML='<div class="page-context">Тренировки</div><h2>Результат тренировки</h2><div class="card"><h2 class="mid"><small class="topic-grade">'+L[i].gr+' класс</small>'+L[i].t+'</h2><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(ok===total?'Все ответы верны!':'Ошибки сохранены для повторения.')+'</p><p class="sub">'+freeOpNames[c.op]+' · '+['Лёгкая','Средняя','Сложная'][c.difficulty]+' сложность</p></div><button class="btn" id="free-again">Ещё раз</button><button class="btn alt" id="free-edit">Изменить параметры</button><button class="btn alt" id="section-back">В учебник</button><button class="btn alt" id="b">На главную</button>';motionClass($.querySelector('.card'),'motion-result');attachSessionReview(i,wrong,exitResult);$e('free-again').onclick=()=>startFree(i,c);mountPageBack('free-edit','Настройки упражнений',exitResult);$e('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');$e('b').onclick=()=>{tab='main';home()};}
 
 function topicNeighborCaption(i,target){return (L[i].gr!==L[target].gr?L[target].gr+' класс · ':'')+L[target].t;}
 function practiceTopicNeighbors(i){
@@ -2251,9 +2575,10 @@ function levels(i,origin=null){
  const returnsToBook=previous.label==='Учебник';
  if(returnsToBook)$e('b').remove();
  mountPageBack('b',previous.label,previous.go);bindPracticeTopicNav(i);window.scrollTo(0,0);
- $.querySelectorAll('.lv').forEach(x=>x.onclick=()=>practice(i,+x.dataset.j));
- $e('bk').onclick=returnsToBook?previous.go:()=>theory(i,()=>returnLevels(i),'Выбор уровня');
- if($e('free-open'))$e('free-open').onclick=()=>freeConfig(i);
+ const leave=fn=>()=>{trainingOrigin.y=window.scrollY;fn();};
+ $.querySelectorAll('.lv').forEach(x=>x.onclick=leave(()=>practice(i,+x.dataset.j)));
+ $e('bk').onclick=returnsToBook?previous.go:leave(()=>theory(i,()=>returnLevels(i),'Выбор уровня'));
+ if($e('free-open'))$e('free-open').onclick=leave(()=>freeConfig(i));
 }
 
 document.querySelectorAll('#tabs button').forEach(x=>x.onclick=()=>{if(x.dataset.t==='ex'&&resumePractice())return;tab=x.dataset.t;if(OG[tab])OG[tab].clear();home()});
@@ -2502,29 +2827,171 @@ function bindDraft(card,question,inline=false){
 
 function topicHelpButton(){return '<button type="button" class="topic-help-button" id="topic-help" aria-label="Подсказка к заданию" aria-haspopup="dialog">?</button>';}
 function answerOutcome(value,expected,solutionViewed=false){const matches=String(value)===String(expected);return {matches,credited:matches&&!solutionViewed};}
-function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{},isDone=()=>false){
+// Подсказка строится по условию и методу, без доступа к ответу или разбору.
+function firstMove(i,question,method){
+ const t=question.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+ if(method)return method;
+ if(i===10&&/между/.test(t))return 'Запиши числа по порядку от меньшего до большего. Закрой первое и последнее числа и посчитай оставшиеся.';
+ if(i===10&&/после|перед/.test(t))return 'Найди число в ряду. Если спрашивают «после», сделай шаг вперёд, если «перед» — назад.';
+ if(i===21&&/отметк/.test(t))return 'Найди обе отметки на линейке. Посчитай промежутки между ними или вычти меньшую отметку из большей.';
+ if(i===24&&/лишнее/.test(t))return 'Найди признак, который объединяет все предметы, кроме одного.';
+ if(i===24&&/верно/i.test(t))return 'Вычисли левую часть равенства и сравни с числом справа.';
+ if(i===33&&/минут|мин/.test(t)&&!/часовая/.test(t))return 'В каждом часе 60 минут. Переведи полные часы в минуты и проверь, остались ли ещё минуты.';
+ if([37,62].includes(i)&&/ломаной|звена/i.test(t))return 'Найди длину каждого звена. Чтобы узнать длину всей ломаной, сложи эти длины.';
+ if(i===62&&/отрезков/.test(t))return 'Нарисуй ломаную и отмечай звенья по мере того, как проводишь отрезки.';
+ if(i===38&&/его сторона/.test(t))return 'Нарисуй квадрат. Его периметр складывается из четырёх одинаковых длин. Как узнать одну из них?';
+ if(i===49&&/из прямоугольника/i.test(t))return 'Сначала найди площадь целого прямоугольника. Затем вычисли площадь вырезанной части.';
+ if(i===75&&/половине|стороны оси/.test(t))return 'Сопоставь каждой точке вне оси её отражение. Точки на самой оси считай только один раз.';
+ if(i===81&&/площадь \d/i.test(t))return 'Запиши площадь как произведение длины и ширины. Как найти неизвестный множитель?';
+ if(i===88&&!/модуль/.test(t))return 'Отметь первое число на прямой. Прибавление положительного числа ведёт вправо, а вычитание положительного числа — влево.';
+ if(i===93&&/четверти/.test(t))return 'Определи знаки x и y. Найди соответствующую область на координатной плоскости.';
+ if(i===97&&/при y/i.test(t))return 'Подставь известное значение y и перенеси свободное слагаемое в другую часть уравнения.';
+ if(i===97&&/ординату пересечения/i.test(t))return 'На оси ординат координата x равна нулю. Подставь это значение в формулу прямой.';
+ if(i===101&&/дискриминант/.test(t))return 'Выпиши коэффициенты со знаками и подставь их в выражение b² − 4ac.';
+ if(i===101&&/положительный корень/.test(t))return 'Какое положительное число при умножении на себя даст правую часть уравнения?';
+ if(i===106&&/сумма/i.test(t))return 'Найди последний из нужных членов по формуле aₙ = a₁ + (n − 1)d. Затем вспомни формулу суммы.';
+ if(i===110&&/длину/.test(t))return 'Возведи обе координаты в квадрат и сложи их. Длина вектора равна корню из полученной суммы.';
+ if(i===110&&/векторы/i.test(t))return 'Найди нужную координату в каждом векторе и выполни с ними действие, указанное в условии.';
+ const pair=t.match(/^(?:Вычисли в столбик\.?\s*)?(\d+)\s*([+−–×·÷:-])\s*(\d+)\s*(?:=\s*\?|─+|$)/);
+ if(pair){
+  const [,a,op,b]=pair,x=+a,y=+b;
+  if(op==='+'||'−–-'.includes(op)){
+   const add=op==='+',sign=add?'+':'−';
+   if(/столбик/i.test(t)||i===28||i===41){
+    return !add&&x%10<y%10?
+     'Начни с единиц. Обменяй один десяток на десять единиц и посчитай '+(10+x%10)+' − '+y%10+'. В столбце десятков останется на один меньше.':
+     'Начни с правого столбца. Вычисли '+x%10+' '+sign+' '+y%10+'. Затем переходи к десяткам.';
+   }
+   if(!y)return 'Покажи первое число на числовой прямой. Сколько шагов нужно сделать, если второе число — ноль?';
+   if(y>=10&&y%10)return 'Разложи '+b+' на '+(y-y%10)+' и '+y%10+'. Сначала вычисли '+a+' '+sign+' '+(y-y%10)+'.';
+   const gap=add?10-x%10:x%10;
+   if(gap&&gap<y&&y<10)return 'Дойди до круглого числа. Сначала вычисли '+a+' '+sign+' '+gap+', затем '+(add?'прибавь':'вычти')+' ещё '+(y-gap)+'.';
+   if(y>=10)return 'Посчитай десятки отдельно от единиц. Начни с цифр справа.';
+   return 'Найди '+a+' на числовой прямой. Отсчитай '+b+' '+(y===1?'шаг':y<5?'шага':'шагов')+' '+(add?'вправо.':'влево.');
+  }
+  if('×·'.includes(op)){
+   if(x>=10&&x%10)return 'Разложи '+a+' на '+(x-x%10)+' и '+x%10+'. Умножь каждую часть на '+b+' отдельно.';
+   return 'Представь одинаковые группы по '+a+' предметов. Число групп — '+b+'. Как записать это сложением?';
+  }
+  return 'Подбери пропущенный множитель в записи '+b+' × □ = '+a+'.';
+ }
+ let m=t.match(/(\d+)%\s+от\s+(\d+)(?:\?|$)/);
+ if(m)return 'Сначала найди один процент. Для этого раздели '+m[2]+' на 100. Затем умножь результат на '+m[1]+'.';
+ m=t.match(/(\d+)\s*\/\s*(\d+) от (\d+)/);
+ if(m)return 'Найди одну долю. Раздели '+m[3]+' на '+m[2]+'.'+(+m[1]>1?' Затем возьми столько долей, сколько указано в числителе.':'');
+ m=t.match(/^(?:x|\?|□)\s*([+−-])\s*(\d+)\s*=\s*(\d+)/);
+ if(m)return 'Чтобы оставить неизвестное слева, '+(m[1]==='+'?'вычти '+m[2]+' из обеих частей равенства.':'прибавь '+m[2]+' к обеим частям равенства.');
+ if(/столбик/.test(t))return 'Запиши единицы под единицами и десятки под десятками. Начни с правого столбца.';
+ if(/^(?:Продолжи|Найди закономерность)/i.test(t))return 'Сравни первые два элемента. Проверь, повторяется ли такое же изменение дальше.';
+ if(/скидк|процент|%/.test(t)&&[7,8].includes(i))return 'Что в задаче принимают за 100%? Отметь эту величину и выясни, известна ли она.';
+ if(/периметр/i.test(t)&&[38,81].includes(i))return 'Обведи границу фигуры и подпиши длины всех сторон. Отметь равные стороны.';
+ if(/скоб|[()]/i.test(t)&&[5,30,57].includes(i))return 'Найди самые внутренние скобки. Сначала посчитай выражение в них.';
+ if([5,30,57].includes(i)){
+  const product=t.match(/\d+\s*[×÷·:]\s*\d+/);
+  if(product)return 'Начни с действия '+product[0]+'. Подставь результат на его место и перепиши выражение.';
+ }
+ if(/сколько (?:всего )?(?:единиц|десятков|сотен)/i.test(t)&&[0,14,26,39,76].includes(i))return 'Подпиши разряды справа налево. Проверь, спрашивают цифру в разряде или общее число полных групп.';
+ if(/после|перед/.test(t)&&[0,14,39,66].includes(i))return 'Найди данное число в ряду. Проверь направление счёта и размер шага.';
+ if(/остат/.test(t)&&i===44)return 'Найди самое большое кратное делителя, которое не превышает делимое.';
+ const tips=[
+ [[0,14,26,39,66,76],'Прочитай число по разрядам справа налево. Единицы стоят справа от десятков.'],
+ [[1,2,13,15,28,41,51,53,54,55,56,67,68],'Отметь знак действия. Раздели двузначные числа на десятки и единицы.'],
+ [[3,4,42,43,44,69,70,77,78],'Запиши связь между числами в виде «множитель × множитель = произведение». Где находится неизвестное?'],
+ [[5,30,57],'Найди первое действие. При одинаковом приоритете двигайся слева направо.'],
+ [[6,45,71],'Найди целое и узнай, на сколько равных частей его делят.'],
+ [[7,8],'Запиши, чему соответствуют 100%, и подпиши процент рядом с известной частью.'],
+ [[9,12,18,29,92],'Отметь неизвестное. Какое обратное действие поможет оставить его в одной части равенства?'],
+ [[10,50],'Считай предметы по одному слева направо. Каждую группу считай отдельно.'],
+ [[11,27,40],'Если есть действия, выполни их. Сравни числа по разрядам, начиная со старшего.'],
+ [[16,23],'Найди, откуда нужно считать. Покажи первый предмет с этой стороны.'],
+ [[17],'Посмотри на знак действия и на место числа относительно знака равенства.'],
+ [[19,24,74],'Посмотри, как меняются соседние элементы. Проверь правило на следующей паре.'],
+ [[20,32,35,36,58,59,72],'Нарисуй короткую схему. Покажи, что известно, а вместо искомого поставь вопросительный знак.'],
+ [[21,31,46,47,48,79],'Запиши, сколько маленьких единиц в одной большой. Приведи величины к одной единице измерения.'],
+ [[22,37,62,63],'Рассмотри форму. Есть ли углы, прямые стороны или закругления?'],
+ [[25,73],'Прочитай подписи. Найди нужную строку или столбец и выпиши значения из него.'],
+ [[33,60],'На циферблате найди короткую стрелку часов и длинную стрелку минут. Для промежутка времени отметь начало и конец.'],
+ [[34,65],'Сначала раздели данные на две группы. Сколько денег есть и сколько стоит покупка?'],
+ [[38],'Обойди границу фигуры и отметь каждую сторону ровно один раз.'],
+ [[49],'Посчитай целые клетки в одном ряду. Проверь, одинаковы ли остальные ряды.'],
+ [[52],'Найди точку старта и определи, в какую сторону и на сколько делений надо переместиться.'],
+ [[61],'Запиши дни недели по порядку. Отметь известный день и выбери направление отсчёта.'],
+ [[64],'Попробуй разбить предметы на пары. Останется ли один без пары?'],
+ [[75],'Представь сгиб фигуры. Совпадут ли обе половины при наложении?'],
+ [[80],'Запиши связь s = v × t. Подставь известные величины в согласованных единицах.'],
+ [[81],'Подпиши длину и ширину. Для площади посчитай, сколько единичных квадратов поместится в ряду и сколько таких рядов.'],
+ [[82],'Выдели делитель и вспомни его признак делимости. Если сомневаешься, проверь остаток от деления.'],
+ [[83],/НОК/.test(t)?'Выпиши несколько кратных большего числа. Проверь, какое из них первым делится на второе число.':'Разложи оба числа на простые множители. Отметь общие множители с учётом повторений.'],
+ [[84],'Посмотри на знаменатели. Для сравнения, сложения и вычитания удобно привести дроби к общему знаменателю.'],
+ [[85],'Расположи запятые друг под другом. При необходимости допиши нули справа в дробной части.'],
+ [[86],'Посмотри, где стоят запятые. При делении сдвинь обе запятые одинаково, чтобы делитель стал целым. При умножении сначала считай без запятых.'],
+ [[87],'Сделай набросок и сравни угол с прямым и развёрнутым углами.'],
+ [[88],'Отметь числа на прямой. Модуль показывает расстояние до нуля.'],
+ [[89],'Сначала определи знак результата по знакам чисел. Затем работай с их модулями.'],
+ [[90],'Запиши оба отношения в одном порядке. Если получилась пропорция, приравняй произведения по диагонали.'],
+ [[91,95],'Раскрой скобки, если они есть, и подчеркни слагаемые с одинаковой буквенной частью.'],
+ [[93],'Найди начало координат. Первая координата отвечает за горизонталь, вторая за вертикаль.'],
+ [[94],'Определи основание и показатель. Запиши степень как произведение одинаковых множителей.'],
+ [[96],'Сопоставь выражение с формулой. Выдели две части и проверь знак между ними.'],
+ [[97,108],'Найди в формуле коэффициенты. Если дано значение x, подставь его в скобках вместо каждого x.'],
+ [[98],'Сравни коэффициенты при одной переменной. Как сложить или вычесть уравнения, чтобы она исчезла?'],
+ [[99],'Нарисуй треугольник. Подпиши известные углы и используй сумму внутренних углов 180°.'],
+ [[100],'Найди полный квадрат под корнем или выдели его как множитель.'],
+ [[101],'Перенеси все слагаемые влево. Определи коэффициенты a, b и c при x², x и свободном члене.'],
+ [[102],'Для поиска границы замени знак неравенства знаком равенства и реши уравнение.'],
+ [[103],'Проверь, при каких значениях знаменатель обращается в ноль. Исключи их перед преобразованием.'],
+ [[104],'Отметь гипотенузу напротив прямого угла. Подставь известные стороны в a² + b² = c², где c — гипотенуза.'],
+ [[105],'Нарисуй фигуру. Подпиши известные стороны, диагонали и высоты, затем выбери формулу площади.'],
+ [[106],'Отметь первый член и разность. Для перехода от первого члена к n-му нужно n − 1 шагов.'],
+ [[107],'Выпиши первый член и знаменатель прогрессии. При каждом переходе к следующему члену умножай на q.'],
+ [[109],'Посчитай все равновозможные исходы. Отдельно отметь те, которые подходят под условие.'],
+ [[110],'Подпиши координаты начала и конца вектора. Для каждой компоненты вычти координату начала из координаты конца.'],
+ [[111],'Отметь заданный угол, гипотенузу и оба катета. Какие две стороны входят в нужное отношение?']
+ ];
+ return tips.find(([ids])=>ids.includes(i))?.[1]||'Выпиши известные величины и обозначь неизвестную. Подставь данные в правило из учебника.';
+}
+function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{},isDone=()=>false,viewed=()=>false){
  const trigger=$e('topic-help');if(!trigger)return;
+ let step=0;
  trigger.onclick=()=>{
   if(document.getElementById('topic-help-dialog'))return;
   const dialog=document.createElement('dialog');dialog.id='topic-help-dialog';dialog.className='topic-help-dialog';dialog.setAttribute('aria-labelledby','topic-help-title');
-  dialog.innerHTML='<div class="topic-help-head"><div><small>Объяснение из учебника</small><h2 id="topic-help-title"></h2></div><button type="button" class="iconbtn topic-help-close" aria-label="Закрыть пояснение">×</button></div><div class="solution-notice" role="note" '+(isDone()?'hidden':'')+'>Если открыть решение, задание не засчитается.</div><button type="button" class="btn alt topic-help-solution-toggle" aria-controls="topic-help-solution" aria-expanded="false">Показать решение</button><div class="th topic-help-content" id="topic-help-theory"></div><div class="th topic-help-content" id="topic-help-solution" hidden></div><button type="button" class="btn topic-help-return">Вернуться к заданию</button>';
-  const label=dialog.querySelector('.topic-help-head small'),theory=dialog.querySelector('#topic-help-theory'),solution=dialog.querySelector('#topic-help-solution'),toggle=dialog.querySelector('.topic-help-solution-toggle');
-  const hint=textbookTaskExcerpt(i,q);dialog.querySelector('h2').textContent=hint.name;theory.innerHTML=hint.html;highlightMathTerms(theory);
-  toggle.onclick=()=>{
-   const show=solution.hidden;
-   if(show&&!solution.hasChildNodes()){
+  dialog.innerHTML=`<div class="topic-help-head"><div><small aria-live="polite"></small><h2 id="topic-help-title"></h2></div>
+   <button type="button" class="iconbtn topic-help-close" aria-label="Закрыть подсказку">×</button></div>
+   <section id="topic-help-theory" class="th topic-help-content"></section>
+   <section id="topic-first" class="topic-help-content" hidden><div class="hint-sample"></div><p></p></section>
+   <section id="topic-help-solution" class="th topic-help-content" hidden></section>
+   <button type="button" class="btn alt hint-next"></button>
+   <button type="button" class="btn topic-help-return">Вернуться к заданию</button>
+   <div class="hint-final"><div class="solution-notice" id="hint-cost" role="note"></div>
+   <button type="button" class="btn alt topic-help-solution-toggle" aria-describedby="hint-cost" aria-controls="topic-help-solution">Показать решение</button></div>`;
+  const get=s=>dialog.querySelector(s);
+  const theory=get('#topic-help-theory'),first=get('#topic-first'),solution=get('#topic-help-solution');
+  const hint=textbookTaskExcerpt(i,q);
+  get('h2').textContent=hint.name;
+  theory.innerHTML=hint.html;highlightMathTerms(theory);
+  first.querySelector('div').innerHTML=q[0];
+  first.querySelector('p').textContent=firstMove(i,q[0],q[4]?.method);
+  const next=get('.hint-next'),notice=get('.solution-notice'),toggle=get('.topic-help-solution-toggle');
+  function show(n){
+   step=n;
+   if(n===2&&!solution.hasChildNodes()){
+    onSolutionViewed();
     solution.innerHTML='<div class="hint-example"><b>Текущее задание</b><div class="hint-sample">'+q[0]+'</div></div><div class="hint-example"><b>Разбор решения</b><p>'+q[2]+'</p><p><b>Ответ: <span class="topic-help-answer"></span></b></p></div>';
     solution.querySelector('.topic-help-answer').textContent=String(q[1]);highlightMathTerms(solution);
    }
-   if(show){
-     onSolutionViewed();
-     dialog.querySelector('.solution-notice').hidden=true;
-    }
-   solution.hidden=!show;theory.hidden=show;
-   label.textContent=show?'Решение текущего задания':'Объяснение из учебника';
-   toggle.textContent=show?'Вернуться к объяснению':'Показать решение';toggle.setAttribute('aria-expanded',String(show));
+   theory.hidden=n!==0;first.hidden=n!==1;solution.hidden=n!==2;
+   get('.topic-help-head small').textContent=['Правило из учебника','Первый шаг','Полное решение'][n];
+   next.textContent=n===0?'Показать первый шаг':'К правилу';
+   get('.hint-final').hidden=n===2;
+   notice.hidden=isDone();
+   notice.textContent=viewed()?'Решение уже открыто. Это задание не засчитается.':'Правило и первый шаг не влияют на балл. Если открыть решение, задание не засчитается.';
+   toggle.textContent=viewed()?'Снова открыть решение':'Показать решение';
    dialog.scrollTop=0;
-  };
+   if(dialog.open)get('.topic-help-close').focus({preventScroll:true});
+  }
+  next.onclick=()=>show(step===0?1:0);toggle.onclick=()=>show(2);
+  show(isDone()?2:step);
   const close=()=>dialog.close();dialog.querySelector('.topic-help-close').onclick=close;dialog.querySelector('.topic-help-return').onclick=close;
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});
   dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});},{once:true});
@@ -2537,23 +3004,27 @@ function markAssisted(field,opts){
   el.classList.remove('right');el.classList.add('assisted');
  }
 }
-function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const mixed=free?.mix;if(mixed){i=free.topics[n].i;free.difficulty=free.topics[n].d;cd=free.difficulty;}noteStarted(i);if(mixed)storeTopic(i);else saveResume(i,free?'free':'practice',cd,free);const scrollY=preserveScroll?window.scrollY:0;nav(0);document.body.dataset.area='ex';const exitPractice=()=>{clearTraining();if(mixed)return free.settings.random?workHome():mixOptions(free.settings);if(free)freeConfig(i);else returnLevels(i);};setRouteBack(exitPractice);
+function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const mixed=free?.mix,lesson=free?.lesson,key=lesson?lessonKey(free.settings.grade):sessionKey;if(mixed){i=free.topics[n].i;free.difficulty=free.topics[n].d;cd=free.difficulty;}noteStarted(i);if(lesson){if(chosenGrade!==free.settings.grade)selectGrade(free.settings.grade);}else if(mixed)storeTopic(i);else saveResume(i,free?'free':'practice',cd,free);const scrollY=preserveScroll?window.scrollY:0;nav(0);document.body.dataset.area='ex';const exitPractice=()=>{if(lesson)return goHome();clearTraining();if(mixed)return free.settings.random?workHome():mixOptions(free.settings);if(free)freeConfig(i,free);else returnLevels(i);};setRouteBack(exitPractice);
  const q=qs[n],mc=q[3];let sel=state?.sel??null,done=!!state?.done,solutionViewed=!!state?.solutionViewed;
  const level=free?free.difficulty:cd;
  function checkpoint(){
   try{
-   profileStorage.setItem(sessionKey,JSON.stringify({i,qs,n,ok,free,wrong,level,sel,done,solutionViewed,input:field?.value||''}));
+   profileStorage.setItem(key,JSON.stringify({i,qs,n,ok,free,wrong,level,sel,done,solutionViewed,input:field?.value||''}));
   }catch(e){
-   try{profileStorage.removeItem(sessionKey)}catch(ignore){}
-   if(!$e('session-error'))$e('go').insertAdjacentHTML('beforebegin','<p id="session-error" role="alert">Не удалось сохранить тренировку. После закрытия приложения она может потеряться.</p>');
+   try{profileStorage.removeItem(key)}catch(ignore){}
+   warnSaveFailure();
   }
  }
- $.innerHTML='<div class="practice-header"><button class="iconbtn" id="practice-back" aria-label="Назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><div class="practice-title"><small>'+L[i].gr+' класс · '+LV[free?free.difficulty:cd]+' уровень</small><b>'+L[i].t+'</b></div>'+SFX.quick()+'</div><div class="practice-progress"><span>'+(n+1)+' из '+qs.length+'</span><div class="practice-segments" aria-label="Прогресс">'+Array.from({length:qs.length},(_,j)=>'<i class="'+(j<=n?'filled':'')+'"></i>').join('')+'</div></div><div class="card practice-card'+(mc?'':' numeric')+'">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="in" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml():'')+'<div id="fb" aria-live="polite"></div><button class="btn practice-check" id="go">Проверить</button>'+(!free?'<div class="practice-level-switches">'+[0,1,2].map(d=>'<button type="button" class="back level-switch'+(d===cd?' current':'')+'" data-switch-level="'+d+'" '+(d===cd?'aria-current="true" disabled':!lopen(i,d)?'disabled aria-label="'+LV[d]+' уровень закрыт"':'')+'>'+(!lopen(i,d)?'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+LV[d]+'</button>').join('')+'</div>':'')+footerBackButton('practice-prev',mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-footer"><button class="back" id="section-back">В учебник</button><button class="back" id="b">На главную</button></div>'+(mixed?'':practiceTopicNav(i));
+ $.innerHTML='<div class="practice-header">'+backButton('practice-back',lesson?'Главная':mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-title"><small>'+L[i].gr+' класс · '+LV[free?free.difficulty:cd]+' уровень</small><b>'+L[i].t+'</b></div>'+SFX.quick()+'</div><div class="practice-progress"><span>'+(n+1)+' из '+qs.length+'</span><div class="practice-segments" aria-label="Прогресс">'+Array.from({length:qs.length},(_,j)=>'<i class="'+(j<=n?'filled':'')+'"></i>').join('')+'</div></div><div class="card practice-card'+(mc?'':' numeric')+'">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="in" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml():'')+'<div id="fb" aria-live="polite"></div><button class="btn practice-check" id="go">Проверить</button>'+(!free?'<div class="practice-level-switches">'+[0,1,2].map(d=>'<button type="button" class="back level-switch'+(d===cd?' current':'')+'" data-switch-level="'+d+'" '+(d===cd?'aria-current="true" disabled':!lopen(i,d)?'disabled aria-label="'+LV[d]+' уровень закрыт"':'')+'>'+(!lopen(i,d)?'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+LV[d]+'</button>').join('')+'</div>':'')+footerBackButton('practice-prev',lesson?'Главная':mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-footer"><button class="back" id="section-back">В учебник</button><button class="back" id="b">На главную</button></div>'+(mixed?'':practiceTopicNav(i));
+ if(lesson){
+  $.querySelector('.practice-progress').insertAdjacentHTML('afterend','<div class="lesson-stage">Мой урок · '+lessonStages[free.topics[n].phase]+'</div>');
+  showLessonChange(free.topics[n]);
+ }
  animateQuestion($.querySelector('.practice-card'),$.querySelector('.practice-segments .filled:last-of-type')||$.querySelectorAll('.practice-segments .filled')[n]);
- bindTopicHelp(i,q,free,()=>{if(!done){solutionViewed=true;checkpoint();}},()=>done);bindDraft($.querySelector('.practice-card'),q[0]);highlightMathTerms($.querySelector('.practice-card .q'));if(!mixed)bindPracticeTopicNav(i);
+ bindTopicHelp(i,q,free,()=>{if(!done){solutionViewed=true;checkpoint();}},()=>done,()=>solutionViewed);bindDraft($.querySelector('.practice-card'),q[0]);highlightMathTerms($.querySelector('.practice-card .q'));if(!mixed)bindPracticeTopicNav(i);
  $.querySelectorAll('[data-switch-level]').forEach(btn=>btn.onclick=()=>{const d=Number(btn.dataset.switchLevel);if(lopen(i,d)&&d!==cd)practice(i,d,true);});
  $e('b').onclick=()=>{tab='main';home()};$e('practice-back').onclick=$e('practice-prev').onclick=exitPractice;
- $e('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitPractice),'Тренировка');
+ $e('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitPractice,lesson),'Тренировка');
  const opts=[...$.querySelectorAll('.opt')],field=$e('in');
  opts.forEach(o=>o.onclick=()=>{if(done)return;sel=mc[+o.dataset.v];opts.forEach(x=>x.classList.toggle('sel',x===o));checkpoint()});
  $e('go').onclick=()=>{
@@ -2562,10 +3033,14 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
    if(mc){if(sel===null)return;v=sel}else{const raw=field.value.trim().replace(',','.');if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)){field.focus();return;}v=Number(raw);if(!Number.isFinite(v))return;field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true)}
    done=true;
    const {matches:good,credited}=answerOutcome(v,q[1],solutionViewed);SFX.play(credited?'right':good?'tap':'wrong');if(credited){ok++;resolveMistake(i,q);}else {rememberMistake(i,q);wrong.push(mistakeKey(i,q));}
+   if(lesson){
+    free.results[n]=credited?1:solutionViewed?2:0;
+    adaptLesson(free,qs,n);
+   }
    renderChecked(good,credited,false);
    recordStudyAnswer(i,credited);if(tick())$e('fb').innerHTML+='<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>';
    checkpoint();$e('go').focus();
-  }else{n<qs.length-1?ask(i,qs,n+1,ok,free,false,wrong):mixed?finishMix(i,ok,free,wrong):free?finishFree(i,ok,qs.length,free,wrong):finish(i,ok,qs.length,wrong)}
+  }else{n<qs.length-1?ask(i,qs,n+1,ok,free,false,wrong):lesson?finishLesson(i,ok,free,wrong):mixed?finishMix(i,ok,free,wrong):free?finishFree(i,ok,qs.length,free,wrong):finish(i,ok,qs.length,wrong)}
  };
  function renderChecked(good,credited,restoring){
    opts.forEach(o=>{o.disabled=true;if(String(mc[+o.dataset.v])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong')});
@@ -2582,7 +3057,9 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
   renderChecked(result.matches,result.credited,true);
  }
  checkpoint();window.scrollTo(0,scrollY);
- pausedPractice={i,n,total:qs.length,restore:returnToExerciseView(i,exitPractice)};
+ if(lesson){
+  pendingLessons.set(free.settings.grade,{i,n,total:qs.length,focus:free.settings.focus,restore:returnToExerciseView(i,exitPractice,true)});
+ }else pausedPractice={i,n,total:qs.length,restore:returnToExerciseView(i,exitPractice)};
 }
 function finish(i,ok,total=5,wrong=[]){clearTraining();nav(0);document.body.dataset.area='ex';const exitResult=()=>returnLevels(i);setRouteBack(exitResult);window.scrollTo(0,0);
  const level=cd,needed=Math.ceil(total*.8),pass=ok>=needed,s=ok===total?3:pass?2:0;
@@ -2607,7 +3084,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.1.4';
+const APP_VERSION = '2.2.1';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
