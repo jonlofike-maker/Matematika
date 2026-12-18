@@ -813,7 +813,7 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 
 #g1self .number-pad{margin:0 auto 10px}
 #g1self .number-pad button:disabled{opacity:.55;cursor:default}
-.division-strip{margin:14px 0;min-width:0;max-width:100%}
+.primary-parts{margin:12px 0;min-width:0;text-align:center;font-weight:700;font-size:calc(17px * var(--study-scale))}.primary-whole{background:var(--paper);border:1px solid var(--soft);border-radius:8px;padding:8px;margin-bottom:4px;color:var(--ink)}.primary-parts-row{display:grid;gap:4px}.primary-parts-row>div{padding:8px 2px;min-width:0;background:#D8E8F1;color:#15283E;border:1px solid #648BA6;border-radius:8px}.primary-parts-row>div:nth-child(2){background:#F1E2C1;border-color:#B99B57}.division-strip{margin:14px 0;min-width:0;max-width:100%}
 .division-total{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;color:var(--ink);font-weight:700;font-size:calc(15px * var(--study-scale));text-align:center}
 .division-total::before,.division-total::after{content:'';height:1px;background:var(--soft)}
 .division-brace{border:1px solid var(--soft);border-bottom:0;height:7px;margin:3px 0 5px;border-radius:4px 4px 0 0}
@@ -2222,6 +2222,98 @@ g1viz(g2fraction,'Раздели целое на равные части',n=>'<d
 g1viz(33,'Переводи часы в минуты',n=>'<p style="font-size:24px">'+n+' ч = '+n*60+' мин</p>'+clk(n,0,120),1,6,2);
 g1viz(38,'Меняй длину прямоугольника',n=>rl(n,3,false)+'<p>Периметр: '+n+' + 3 + '+n+' + 3 = '+(2*n+6)+' см.</p>',4,10,6);
 g1viz(g2data,'Меняй количество в группе Б',n=>'<svg viewBox="0 0 180 135" width="100%" style="max-height:180px"><path d="M20 10V110H160" fill="none" stroke="currentColor"/><rect x="42" y="60" width="40" height="50" fill="#648BA6"/><rect x="105" y="'+(110-n*10)+'" width="40" height="'+n*10+'" fill="#D5AA56"/><text x="62" y="55" text-anchor="middle" fill="currentColor">5</text><text x="125" y="'+(105-n*10)+'" text-anchor="middle" fill="currentColor">'+n+'</text><text x="62" y="128" text-anchor="middle" fill="currentColor">А</text><text x="125" y="128" text-anchor="middle" fill="currentColor">Б</text></svg><p>Всего: '+(5+n)+'</p>',1,10,7);
+
+// First-grade pilot: whole-part model and counting by tens, not written column algorithms.
+function primaryParts(total,left,right){
+ const widths=Number.isInteger(left)&&Number.isInteger(right)&&total>0?[left,right]:[1,1];
+ return '<div class="primary-parts" role="img" aria-label="Целое '+total+', части '+left+' и '+right+'"><div class="primary-whole">'+total+'</div><div class="primary-parts-row" style="grid-template-columns:minmax(44px,'+Math.max(widths[0],.15)+'fr) minmax(44px,'+Math.max(widths[1],.15)+'fr)"><div>'+left+'</div><div>'+right+'</div></div></div>';
+}
+function primaryCountSteps(a,op,b){
+ if(![a,b].every(Number.isSafeInteger)||a<0||b<0||a>20||b>20)return null;
+ const add=op==='+',n=add?a+b:a-b;if(n<0||n>20)return null;
+ const steps=[],push=(title,text)=>steps.push({title,text});
+ if(b===0)push('Действие с нулём',a+' '+op+' 0 = '+a+'. Количество не изменилось.');
+ else if(add&&a<10&&n>10&&b<=10){
+  const x=10-a,y=b-x;push('Разложим второе слагаемое',b+' = '+x+' + '+y+'. До 10 не хватает '+x+'.');
+  push('Дополним до десяти',a+' + '+x+' = 10.');
+  push('Прибавим оставшуюся часть','10 + '+y+' = '+n+'.');
+ }else if(!add&&a>10&&n<10&&b<=10){
+  const x=a-10,y=b-x;push('Разложим вычитаемое',b+' = '+x+' + '+y+'.');
+  push('Дойдём до десяти',a+' − '+x+' = 10.');
+  push('Вычтем оставшуюся часть','10 − '+y+' = '+n+'.');
+ }else if(a>=10&&a<20&&b<10&&n>=10&&n<20){
+  const units=a-10;push('Выделим десяток',a+' = 10 + '+units+'.');
+  push('Посчитаем единицы',units+' '+op+' '+b+' = '+(n-10)+'.');
+  push('Соберём число','10 + '+(n-10)+' = '+n+'.');
+ }else{
+  const seq=Array.from({length:b+1},(_,j)=>a+(add?j:-j)).join(' → ');
+  push(add?'Считаем вперёд':'Считаем назад','От числа '+a+' делаем '+b+' шагов: '+seq+'.');
+ }
+ push('Проверим обратным действием',add?n+' − '+b+' = '+a+'.':n+' + '+b+' = '+a+'.');
+ return steps;
+}
+function primaryEquationSteps(q){
+ const t=String(q[0]).trim(),m=t.match(/^(\d+|□)\s*([+−])\s*(\d+|□)\s*=\s*(\d+|□|\?)$/);
+ if(!m||[m[1],m[3],m[4]].filter(x=>x==='□'||x==='?').length!==1||typeof q[1]!=='number')return null;
+ const v=[m[1],m[3],m[4]].map(x=>x==='□'||x==='?'?q[1]:+x),[a,b,c]=v,op=m[2];
+ if(v.some(x=>!Number.isInteger(x)||x<0||x>20)||(op==='+'?a+b:a-b)!==c)return null;
+ if(m[4]==='?'||m[4]==='□')return primaryCountSteps(a,op,b);
+ const whole=op==='+'?c:a,left=op==='+'?a:b,right=op==='+'?b:c;
+ const unknownWhole=op==='−'&&m[1]==='□';
+ const known=unknownWhole?b:m[1]==='□'?b:op==='+'?a:c;
+ const diagram=unknownWhole?primaryParts('?',b,c):op==='+'?primaryParts(whole,m[1]==='□'?'?':a,m[3]==='□'?'?':b):primaryParts(whole,'?',c);
+ const calculation=unknownWhole?b+' + '+c+' = '+a:whole+' − '+known+' = '+q[1];
+ return [{title:'Определим целое и части',html:diagram+'<p>'+(unknownWhole?'Неизвестно целое. Нужно объединить две известные части.':'Известно целое '+whole+' и одна часть '+known+'. Нужно найти другую часть.')+'</p>'},
+ {title:'Вычислим неизвестное число',text:calculation+'.'},
+ {title:'Проверим равенство',text:a+' '+op+' '+b+' = '+c+'.'}];
+}
+function primaryWordPlan(kind,a,b){
+ // Each situation has an explicit arithmetic relation, not a keyword-based rule.
+ const t=a+b, count=(n,forms)=>n+' '+forms[n%100>=11&&n%100<=14?2:n%10===1?0:[2,3,4].includes(n%10)?1:2];
+ const defs={
+  sum:{q:'В пенале '+count(a,['синий карандаш','синих карандаша','синих карандашей'])+' и '+count(b,['зелёный карандаш','зелёных карандаша','зелёных карандашей'])+'. Сколько карандашей в пенале?',n:t,whole:'?',left:a,right:b,reason:'Ищем всё количество: объединяем две группы.',op:'+',x:a,y:b,unit:'карандашей'},
+  rest:{q:'На полке '+count(t,['книга','книги','книг'])+'. Взяли '+count(b,['книгу','книги','книг'])+'. Сколько книг осталось?',n:a,whole:t,left:'?',right:b,reason:'Известно, сколько было и сколько взяли. Ищем оставшуюся часть.',op:'−',x:t,y:b,unit:'книг'},
+  compare:{q:'У Лены '+count(t,['наклейка','наклейки','наклеек'])+', у Димы '+count(a,['наклейка','наклейки','наклеек'])+'. На сколько наклеек у Лены больше?',n:b,whole:t,left:a,right:'?',reason:'Сравниваем количества: из большего вычитаем меньшее.',op:'−',x:t,y:a,unit:'наклеек'},
+  beforeAdd:{q:'В корзину положили '+count(b,['яблоко','яблока','яблок'])+'. Теперь в корзине '+count(t,['яблоко','яблока','яблок'])+'. Сколько яблок было сначала?',n:a,whole:t,left:'?',right:b,reason:'Известно, сколько стало и сколько добавили. Ищем начальную часть.',op:'−',x:t,y:b,unit:'яблок'},
+  beforeTake:{q:'Со стола убрали '+count(b,['тетрадь','тетради','тетрадей'])+', осталось '+count(a,['тетрадь','тетради','тетрадей'])+'. Сколько тетрадей было сначала?',n:t,whole:'?',left:a,right:b,reason:'Чтобы узнать, сколько было, объединяем то, что осталось, и то, что убрали.',op:'+',x:a,y:b,unit:'тетрадей'},
+  change:{q:'На столе было '+count(a,['фишка','фишки','фишек'])+'. После того как добавили несколько фишек, стало '+t+'. Сколько фишек добавили?',n:b,whole:t,left:a,right:'?',reason:'Известно, сколько было и сколько стало. Ищем добавленную часть.',op:'−',x:t,y:a,unit:'фишек'}
+ };
+ return defs[kind]||null;
+}
+function primaryWordQuestion(level){
+ const cap=level===0?10:20,kind=pick(level===0?['sum','rest']:level===1?['sum','rest','compare']:['beforeAdd','beforeTake','change','compare']);
+ const a=rnd(2,cap-2),b=rnd(1,cap-a),p=primaryWordPlan(kind,a,b);
+ const calc=p.x+' '+p.op+' '+p.y+' = '+p.n;
+ return [p.q,p.n,p.reason+' '+calc+'. Ответ: '+p.n+' ('+p.unit+').'];
+}
+function primaryWordSolution(q){
+ const nums=String(q[0]).match(/\d+/g)?.map(Number);if(!nums||nums.length!==2||nums.some(x=>x>20))return null;
+ // The six templates have either original parts or a total as one of the two values.
+ for(const a of [...nums,Math.abs(nums[0]-nums[1])])for(const b of [...nums,Math.abs(nums[0]-nums[1])])for(const kind of ['sum','rest','compare','beforeAdd','beforeTake','change']){
+  const p=primaryWordPlan(kind,a,b);
+  if(p.q!==q[0]||p.n!==q[1]||a<0||b<0||a+b>20)continue;
+  return [{title:'Что известно и что ищем',html:'<p>'+p.reason+'</p>'+primaryParts(p.whole,p.left,p.right)},...primaryCountSteps(p.x,p.op,p.y),{title:'Ответ задачи',text:p.n+' ('+p.unit+').'}];
+ }
+ return null;
+}
+// Original content and fresh variants based on the shared first-grade arithmetic curriculum.
+L[12].th='<p>Число можно разделить на две части. Если соединить части, получится исходное число.</p><h3>Целое и две части</h3>'+primaryParts(9,4,5)+'<p>4 + 5 = 9 и 5 + 4 = 9. Если известны целое и одна часть, другую находим вычитанием: 9 − 4 = 5.</p><h3>Пары, которые дают 10</h3><p>0 + 10, 1 + 9, 2 + 8, 3 + 7, 4 + 6, 5 + 5. Эти пары пригодятся при вычислениях через десяток.</p>'+primaryParts(10,6,'?')+'<p>10 − 6 = 4. Проверка: 6 + 4 = 10.</p>';
+L[g1plus].th='<p>При сложении соединяем две части. Числа, которые складываем, — слагаемые; результат — сумма.</p>'+primaryParts(8,3,5)+'<p>3 + 5 = 8. Можно начать с 5 и прибавить 3: 6, 7, 8. Сумма не меняется при перестановке слагаемых.</p><p>Проверка: 8 − 5 = 3. Если прибавить 0, число не изменится.</p>';
+L[g1minus].th='<p>При вычитании из целого убираем часть или сравниваем два количества. Первое число — уменьшаемое, второе — вычитаемое, результат — разность.</p>'+primaryParts(9,'?',4)+'<p>Начинаем с 9, делаем четыре шага назад: 8, 7, 6, 5. Получаем 9 − 4 = 5.</p><p>Проверяем: 5 + 4 = 9. Вычитание нуля не меняет число.</p>';
+L[g1plus20].th='<p>Сначала определяем, получится ли больше десяти. Если десяток уже есть, считаем его отдельно от единиц.</p>'+g1worked('Без перехода: 14 + 3',['14 = 10 + 4.','4 + 3 = 7.','10 + 7 = 17. Проверка: 17 − 3 = 14.'])+ '<h3>С переходом через 10: 7 + 6</h3>'+primaryParts(6,3,3)+'<p>До 10 не хватает 3. Поэтому 6 разбиваем на 3 и 3.</p>'+g1worked('Решение',['7 + 3 = 10.','10 + 3 = 13.','Проверка: 13 − 6 = 7.']);
+L[g1minus20].th='<p>Раздели двузначное число на десяток и единицы. Если единиц хватает, десяток не меняется.</p>'+g1worked('Без перехода: 18 − 3',['18 = 10 + 8.','8 − 3 = 5.','10 + 5 = 15. Проверка: 15 + 3 = 18.'])+'<h3>С переходом через 10: 14 − 7</h3>'+primaryParts(7,4,3)+'<p>Сначала убираем 4, чтобы дойти до десяти. Затем убираем ещё 3.</p>'+g1worked('Решение',['14 − 4 = 10.','10 − 3 = 7.','Проверка: 7 + 7 = 14.']);
+L[20].th='<p>У задачи есть условие (что известно) и вопрос (что нужно найти). Сначала представляем ситуацию, затем выбираем действие.</p><h3>Найти целое</h3><p>На столе 4 белых и 5 цветных листов. Сколько листов всего?</p>'+primaryParts('?',4,5)+'<p>4 + 5 = 9. Ответ: 9 листов.</p><h3>Найти часть</h3><p>Было 9 листов, 4 взяли. Сколько осталось?</p>'+primaryParts(9,4,'?')+'<p>9 − 4 = 5. Ответ: 5 листов.</p><h3>Найти разницу</h3><p>В первом наборе 8 карточек, во втором 3. На сколько больше карточек в первом?</p>'+primaryParts(8,3,'?')+'<p>8 − 3 = 5. Ответ: на 5 карточек.</p><h3>Обратная задача</h3><p>Добавили 3 листа, стало 8. Сколько было сначала?</p>'+primaryParts(8,'?',3)+'<p>8 − 3 = 5. Проверяем: 5 + 3 = 8.</p>';
+// Stable IDs; no new profile or progress records.
+L[12].g=()=>{const n=rnd(2,10),a=rnd(0,n);return [a+' + □ = '+n,n-a,'Из целого '+n+' вычитаем '+a+'.'];};
+H[12]=[()=>{const n=rnd(5,10),a=rnd(0,n);return ['□ + '+a+' = '+n,n-a,'Целое минус известная часть.'];},()=>{const n=rnd(5,10),a=rnd(0,n);return [n+' − □ = '+a,n-a,'Из целого вычитаем известную часть.'];}];
+L[g1plus].g=()=>g1sum(5);H[g1plus]=[()=>g1sum(10),()=>{const n=rnd(2,10),a=rnd(0,n);return [pick([a+' + □ = '+n,'□ + '+a+' = '+n]),n-a,'Недостающее слагаемое: сумма минус известное слагаемое.'];}];
+L[g1minus].g=()=>g1diff(5);H[g1minus]=[()=>g1diff(10),()=>{const n=rnd(2,10),a=rnd(0,n);return pick([[n+' − □ = '+a,n-a,'Вычитаем известную часть из целого.'],['□ − '+a+' = '+(n-a),n,'Складываем две части.']]);}];
+L[g1plus20].g=()=>{const a=rnd(10,19);return g1add(a,rnd(1,20-a));};
+H[g1plus20]=[()=>{const a=rnd(2,9);return g1add(a,rnd(11-a,9));},()=>{const n=rnd(11,20),a=rnd(1,n-1);return [pick([a+' + □ = '+n,'□ + '+a+' = '+n]),n-a,'Из суммы вычитаем известное слагаемое.'];}];
+L[g1minus20].g=()=>{const a=rnd(11,19);return g1sub(a,rnd(1,a-10));};
+H[g1minus20]=[()=>{const a=rnd(11,18);return g1sub(a,rnd(a-9,9));},()=>{const n=rnd(11,20),a=rnd(1,n);return pick([[n+' − □ = '+a,n-a,'Из уменьшаемого вычитаем разность.'],['□ − '+a+' = '+(n-a),n,'Складываем разность и вычитаемое.']]);}];
+L[20].g=()=>primaryWordQuestion(0);H[20]=[()=>primaryWordQuestion(1),()=>primaryWordQuestion(2)];
+G1VIS[12]={label:'Выбери одну часть числа 10',fn:n=>primaryParts(10,n,10-n)+'<div class="division-equality">'+n+' + '+(10-n)+' = 10</div>',choices:[1,2,3,4,5],start:4};
 
 let TIDX=null;
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -4340,6 +4432,8 @@ function naturalArithmeticSteps(a,op,b,expected,forceWritten=false){
 }
 
 function solutionSteps(i,q){
+ if(i===20){const word=primaryWordSolution(q);if(word)return word;}
+ if(L[i]?.gr===1){const primary=primaryEquationSteps(q);if(primary)return primary;}
  const column=extendedColumnSolution(i,q);if(column)return column;
  // Column exercises encode the operands in a pre element rather than a plain expression.
  const vertical=String(q[0]).match(/^Вычисли в столбик\.<pre class="colm">\s*(\d+)\s*([+−])\s*(\d+)\s*─+<\/pre>$/);
@@ -4716,7 +4810,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.8.4';
+const APP_VERSION = '2.0.9.0';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
