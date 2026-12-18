@@ -624,7 +624,12 @@ body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 .draft-dialog .draft-return{margin-top:9px}
 
 
- .guide-tip{box-sizing:border-box;min-width:0;border:2px solid #e69a0b;background:#ffedaa;color:#182b49;border-radius:14px;padding:8px 13px 13px;margin:12px 0 16px;box-shadow:0 4px 0 #d99211,0 6px 12px #101c3824;overflow-wrap:anywhere}
+html.guide-lock,html.guide-lock body{overflow:hidden!important;overscroll-behavior:none}
+.guide-layer[open]{display:block;position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;overflow:hidden;z-index:2147483647;touch-action:pan-y}
+.guide-layer::backdrop{background:transparent}
+.guide-spot{position:absolute;pointer-events:none;box-shadow:0 0 0 100vmax rgba(9,19,38,.34)}
+.guide-layer .guide-tip{position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:460px;margin:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.guide-tip{box-sizing:border-box;min-width:0;border:2px solid #e69a0b;background:#ffedaa;color:#182b49;border-radius:14px;padding:8px 13px 13px;margin:12px 0 16px;box-shadow:0 4px 0 #d99211,0 6px 12px #101c3824;overflow-wrap:anywhere}
 .guide-tip>b{display:block;font-size:16px;line-height:1.25;color:inherit}
 .guide-tip>p{font-size:14px;line-height:1.4;margin:4px 0 0;color:inherit}
 .guide-actions,.guide-label,.guide-actions .guide-ok{display:flex;align-items:center;gap:5px}
@@ -635,7 +640,7 @@ body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 .guide-target{outline:3px solid #ffb627!important;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
  .guide-tip{animation:guide-arrive .24s ease-out}
- @keyframes guide-arrive{from{transform:translateY(5px);background:#ffd05a}}
+ @keyframes guide-arrive{from{background:#ffd05a}}
 }
 .guide-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin:12px 0}
 .guide-switch input{width:22px;height:22px;flex:none;accent-color:#648BA6}
@@ -1883,7 +1888,7 @@ let tab='main';
 const nav=on=>document.body.classList.toggle('noTabs',!on);
 let routeBack=null,trainingOrigin=null,pausedPractice=null;
 function setRouteBack(fn){routeBack=fn||null;if(routeBack&&!history.state?.mathBack){try{history.pushState({mathBack:true},'');}catch(err){}}}
-window.addEventListener('popstate',event=>{if(event.state?.mathBack)return;const dialogs=document.querySelectorAll('dialog[open]');const dialog=dialogs[dialogs.length-1];const action=routeBack;if(dialog?.open){dialog.close();setRouteBack(action);return;}if(action)action();});
+window.addEventListener('popstate',event=>{if(event.state?.mathBack)return;const dialogs=document.querySelectorAll('dialog[open]');const dialog=dialogs[dialogs.length-1];const action=routeBack;if(guideLayer?.open){setRouteBack(action);return;}if(dialog?.open){dialog.close();setRouteBack(action);return;}if(action)action();});
 function goHome(){tab='main';home();}
 function goProfile(){tab='profile';home();}
 let progressParent='profile',progressY=0;
@@ -2524,7 +2529,7 @@ const GUIDE_KEY='math-guide-v1';
 const GUIDE_ITEMS=[
  {id:'learning',title:'Как устроено обучение',selector:'#resume',tip:'Здесь можно начать или продолжить последнюю тему выбранного класса.',body:'На главной выбери класс и нажми «Начать» или «Продолжить». В разделе «Темы» есть учебник и примеры, а кнопка «Закрепить» открывает тренировку.'},
  {id:'draft',title:'Черновик',selector:'.draft-trigger',tip:'Нажми карандаш, чтобы записать вычисления. Лист увеличивается двумя пальцами или кнопками − и +. Нажми на процент масштаба, чтобы вернуть 100%.',body:'В задании нажми значок карандаша. Пиши на листе в клетку, стирай, отменяй действия или очищай лист. Увеличивай его до 400% двумя пальцами или кнопками − и +. Нажми на число с процентом, чтобы вернуть исходный масштаб (100%). Нажми «Перемещать», чтобы двигать лист одним пальцем, и «К заданию», чтобы вернуться.'},
- {id:'help',title:'Подсказки и решения',selector:'#topic-help',tip:'Нажми «?» для подсказки. Правило и первый шаг не влияют на балл.',body:'Нажми «?» и прочитай правило. Если пока не знаешь, с чего начать, выбери «Показать первый шаг». Вернись к заданию и попробуй решить его самостоятельно. «Показать решение» раскрывает решение именно этой задачи. Если посмотреть его до ответа, даже верный ответ не засчитается в самостоятельный результат.'},
+ {id:'help',title:'Подсказки и решения',selector:'#topic-help',tip:'Нажми «?», чтобы прочитать правило или увидеть первый шаг. Балл сохранится. Если открыть полное решение до ответа, задание не засчитается.',body:'Нажми «?» и прочитай правило. Если пока не знаешь, с чего начать, выбери «Показать первый шаг». Вернись к заданию и попробуй решить его самостоятельно. «Показать решение» раскрывает решение именно этой задачи. Если посмотреть его до ответа, даже верный ответ не засчитается в самостоятельный результат.'},
  {id:'terms',title:'Термины в учебнике',selector:'.stagepanel:not([hidden]) .math-term',tip:'Выделенные математические слова можно нажимать — откроется их определение.',body:'В учебнике и некоторых заданиях математические термины выделены. Нажми на слово, чтобы прочитать его значение, затем закрой окно и продолжи обучение.'},
  {id:'glossary',title:'Словарь терминов',selector:'#math-glossary',tip:'Здесь собраны математические термины. Можно найти нужное слово и прочитать определение.',body:'Во вкладке «Темы» нажми «Словарь» вверху справа. Введи название термина в поиск или выбери его из списка.'},
  {id:'levels',title:'Уровни сложности',selector:'.lv',tip:'Начни с лёгкого уровня. Следующий откроется после четырёх самостоятельных верных ответов из пяти.',body:'В каждой теме есть лёгкий, средний и сложный уровни. Чтобы открыть следующий, реши самостоятельно не менее 4 из 5 заданий. Во время тренировки можно переключаться между открытыми уровнями.'},
@@ -2540,16 +2545,48 @@ function readGuideState(){
  try{const v=JSON.parse(profileStorage.getItem(GUIDE_KEY)||'null');if(v&&typeof v==='object')return {enabled:v.enabled!==false,seen:Array.isArray(v.seen)?v.seen.filter(k=>GUIDE_ITEMS.some(x=>x.id===k)):[]};}catch(e){}
  return {enabled:true,seen:[]};
 }
-let guideState=null,guidePanel=null,guideTarget=null,guideAnchor=null,guideRoot=null,guideRootShown=false,guideIO=null,guideFrame=0,guideOffClick=null;
+let guideState=null,guidePanel=null,guideTarget=null,guideLayer=null,guideRoot=null,guideRootShown=false,guideFrame=0,guideCleanup=null;
 function guideGet(){return guideState||(guideState=readGuideState());}
 function guideSave(){try{profileStorage.setItem(GUIDE_KEY,JSON.stringify(guideGet()));return true;}catch(e){return false;}}
 function guideSeen(id){const state=guideGet();if(!state.seen.includes(id)){state.seen.push(id);guideSave();}}
 function guideClear(){
- if(guideIO){guideIO.disconnect();guideIO=null;}
- if(guideOffClick){guideOffClick();guideOffClick=null;}
+ if(guideCleanup){guideCleanup();guideCleanup=null;}
  if(guideTarget)guideTarget.classList.remove('guide-target');
- if(guidePanel)guidePanel.remove();
- guideTarget=guidePanel=guideAnchor=null;
+ if(guideLayer){
+  document.documentElement.classList.remove('guide-lock');
+  if(guideLayer.open&&guideLayer.close)guideLayer.close();
+  guideLayer.remove();
+ }
+ guideTarget=guidePanel=guideLayer=null;
+}
+function guidePresent(target,panel,okay){
+ const layer=document.createElement('dialog'),spot=document.createElement('div');
+ guideLayer=layer;guideTarget=target;guidePanel=panel;
+ layer.className='guide-layer';spot.className='guide-spot';spot.setAttribute('aria-hidden','true');
+ layer.setAttribute('aria-labelledby','guide-heading');layer.setAttribute('aria-describedby','guide-copy');
+ layer.oncancel=e=>e.preventDefault();
+ layer.append(spot,panel);document.body.append(layer);
+ target.classList.add('guide-target');
+ const rect=target.getBoundingClientRect();
+ if(rect.top<55||rect.bottom>innerHeight-85)target.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});
+ document.documentElement.classList.add('guide-lock');
+ if(layer.showModal)layer.showModal();else layer.setAttribute('open','');
+ function place(){
+  const r=target.getBoundingClientRect(),h=layer.clientHeight,w=layer.clientWidth;
+  const top=Math.max(0,r.top-7),bottom=Math.min(h,r.bottom+7);
+  Object.assign(spot.style,{left:(r.left-7)+'px',top:top+'px',width:(r.width+14)+'px',height:Math.max(0,bottom-top)+'px',borderRadius:(parseFloat(getComputedStyle(target).borderTopLeftRadius)+7)+'px'});
+  const below=h-bottom>=Math.min(250,panel.scrollHeight+34)||h-bottom>=top,room=(below?h-bottom:top)-30;
+  const cramped=room<120;
+  panel.style.maxHeight=Math.max(72,cramped?h-40:room)+'px';
+  const y=cramped?(h-panel.offsetHeight)/2:below?bottom+12:top-12-panel.offsetHeight;
+  panel.style.top=Math.max(10,y)+'px';
+  panel.style.left=Math.max(panel.offsetWidth/2+14,Math.min(w-panel.offsetWidth/2-14,(r.left+r.right)/2))+'px';
+ }
+ place();okay.focus({preventScroll:true});
+ const observer=window.ResizeObserver?new ResizeObserver(place):null;
+ observer?.observe(target);observer?.observe(layer);
+ window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
+ guideCleanup=()=>{observer?.disconnect();window.removeEventListener('resize',place);window.removeEventListener('scroll',place,true);};
 }
 function guideSettings(){
  return '<div class="card setting-panel setting-guide guide-settings"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Руководство</b><p class="sub">Как пользоваться приложением и его возможностями.</p><button class="btn alt" id="guide-open">Открыть руководство</button><label class="guide-switch"><span>Обучающие подсказки</span><input id="guide-enabled" type="checkbox" '+(guideGet().enabled?'checked':'')+'></label><button class="btn alt" id="guide-reset">Повторить обучение интерфейсу</button><p class="sub" id="guide-status" role="status" hidden></p></div>';
@@ -2566,7 +2603,6 @@ function guidePage(){
  $.innerHTML='<h1>Руководство</h1><div class="card guide-manual">'+GUIDE_ITEMS.map(item=>'<details class="guide-section"><summary>'+item.title+'</summary><p>'+item.body+'</p></details>').join('')+'</div><button class="btn alt" id="guide-back-bottom">В настройки</button>';
  mountPageBack('guide-back','Настройки',back,'Руководство');$e('guide-back-bottom').onclick=back;window.scrollTo(0,0);
 }
-function guideDirectChild(el){while(el&&el.parentElement!==$)el=el.parentElement;return el;}
 function guideCandidates(){
  const area=document.body.dataset.area;
  if(area==='diagnostic'||area==='settings'||!learner||!guideGet().enabled)return [];
@@ -2577,20 +2613,15 @@ function guideFind(item){
  let target=[...$.querySelectorAll(item.selector)].find(el=>el.getClientRects().length&&!el.closest('[hidden]'));
  if(!target&&item.id==='errors'&&document.body.dataset.area==='errors')target=$e('review-all')||$.querySelector(':scope > .card');
  if(!target&&item.id==='progress'&&document.body.dataset.area==='pr')target=$.querySelector('.weak-topics')||$.querySelector('.weekly-stats');
- if(!target)return null;
- let anchor=guideDirectChild(target),before=false;
- if(!anchor)return null;
- if(item.id==='levels'){const list=[...$.querySelectorAll('.lv')];anchor=guideDirectChild(list[list.length-1])||anchor;}
- if(item.id==='terms'||anchor.classList.contains('review-help-card'))before=true;
- return {target,anchor,before};
+ return target;
 }
-function guideShow(){
+function guideShow(nextId){
  const root=$.firstElementChild;
  if(root!==guideRoot){guideClear();guideRoot=root;guideRootShown=false;}
- if(!root||guideRootShown||guidePanel||document.querySelector('dialog[open]'))return;
+ if(!root||(guideRootShown&&!nextId)||guidePanel||document.querySelector('dialog[open]'))return;
  for(const item of guideCandidates()){
-  const found=guideFind(item);if(!found)continue;
-  const {target,anchor,before}=found;
+  if(nextId&&item.id!==nextId)continue;
+  const target=guideFind(item);if(!target)continue;
   const panel=document.createElement('aside');panel.className='guide-tip';panel.setAttribute('aria-label','Совет: '+item.title);
   const title=document.createElement('b');title.textContent=item.title;
   const msg=document.createElement('p');msg.textContent=item.tip;
@@ -2598,18 +2629,14 @@ function guideShow(){
   const okay=document.createElement('button');okay.type='button';okay.className='guide-ok';okay.setAttribute('aria-label','Понятно, закрыть подсказку');okay.title='Понятно';const label=document.createElement('span');label.className='guide-label';
   label.innerHTML='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path fill="#ffbc25" d="M9 16c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7Z"/><path d="M10 19h4m-3 3h2M1 9h2m18 0h2M3 2l1.5 1.5M21 2l-1.5 1.5"/></svg>Подсказка';
   okay.innerHTML='Понятно<svg aria-hidden="true" width="18" height="18"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
-  const dismiss=()=>{guideSeen(item.id);guideClear();};
-  okay.onclick=dismiss;
+  title.id='guide-heading';msg.id='guide-copy';
+  okay.onclick=()=>{
+   if(guidePanel!==panel)return;
+   guideSeen(item.id);guideClear();
+   if(item.id==='draft')guideShow('help');
+  };
   actions.append(label,okay);panel.append(actions,title,msg);
-  guideRootShown=true;guidePanel=panel;guideTarget=target;guideAnchor=anchor;
-  // Place in normal flow: no overlay, focus trap, automatic scrolling or blocked controls.
-  if(before)anchor.before(panel);else anchor.after(panel);
-  target.classList.add('guide-target');
-  const onTarget=()=>dismiss();target.addEventListener('click',onTarget,{once:true});guideOffClick=()=>target.removeEventListener('click',onTarget);
-  if('IntersectionObserver' in window){
-   guideIO=new IntersectionObserver(entries=>{if(guidePanel===panel&&entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.5)){guideSeen(item.id);if(guideIO){guideIO.disconnect();guideIO=null;}}},{threshold:.5});
-   guideIO.observe(panel);
-  }else guideSeen(item.id);
+  guideRootShown=true;guidePresent(target,panel,okay);
   break;
  }
 }
@@ -3234,7 +3261,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.2.3';
+const APP_VERSION = '2.2.4';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
