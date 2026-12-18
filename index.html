@@ -480,11 +480,6 @@ body[data-area="diagnostic"] .practice-card>.opts{width:100%;margin:0;position:s
 .stats-detail-summary b{display:block;font-size:20px;margin-top:4px}
 
 
-.div-examples{display:grid;gap:6px;margin:10px 0 14px}
-.div-example-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.div-example-row b{font-size:calc(17px * var(--study-scale));overflow-wrap:anywhere}
-.div-example-row>span{font-size:14px;color:var(--ink);text-align:right}
-.div-tail{background:#FFE5A0;color:#332500;border-radius:4px;padding:0 2px;font-weight:700;white-space:nowrap}
 .div-example-calc p:last-child{margin-bottom:0}
 .div-why{margin:8px 0 20px;border:1px solid var(--line);border-radius:10px;padding:0 10px}
 .div-why summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600;font-size:calc(15px * var(--study-scale))}
@@ -3640,7 +3635,7 @@ function divisibilityRule(k){
  if(k===1)return 'Любое натуральное число делится на 1.';
  if(k===2)return 'Число делится на 2, если его последняя цифра чётная (0, 2, 4, 6 или 8).';
  if(k===3||k===9)return 'Число делится на '+k+', если сумма его цифр делится на '+k+'.';
- if(k===4)return 'Посмотри на две цифры в конце числа. Если число, которое они образуют, делится на 4, то всё число делится на 4. Например, 00 означает два нуля в конце.';
+ if(k===4)return 'Посмотри на две цифры в конце числа. Если число, которое они образуют, делится на 4, то всё число делится на 4.';
  if(k===5)return 'Число делится на 5, если его последняя цифра 0 или 5.';
  if(k===6)return 'Число делится на 6, если оно одновременно делится на 2 и на 3.';
  if(k===7)return 'Возьми последнюю цифру, удвой её и вычти из числа, оставшегося без этой цифры. Если результат делится на 7, исходное число тоже делится. Если не делится, исходное число тоже не делится. Повтори, если результат ещё большой. Если он отрицательный, не учитывай знак минус.';
@@ -3649,8 +3644,8 @@ function divisibilityRule(k){
  if(k===11)return 'Сложи цифры через одну, начиная с первой, затем сложи оставшиеся цифры. Вычти меньшую сумму из большей. Если разность равна 0 или делится на 11, то и исходное число делится на 11.';
  if(k===12)return 'Число делится на 12, если оно одновременно делится на 3 и на 4.';
  if(k===15)return 'Число делится на 15, если оно одновременно делится на 3 и на 5.';
- if(k===25)return 'Число делится на 25 без остатка, если оканчивается на 00 (два нуля подряд), 25, 50 или 75.';
- if(k===100||k===1000)return 'Число делится на '+k+' без остатка, если оканчивается на '+(k===100?'00 (два нуля подряд).':'000 (три нуля подряд).');
+ if(k===25)return 'Число делится на 25 без остатка, если оканчивается на 00, 25, 50 или 75.';
+ if(k===100||k===1000)return 'Число делится на '+k+' без остатка, если оканчивается на '+(k===100?'00.':'000.');
  return 'Число делится на '+k+' нацело, если остаток при делении на '+k+' равен нулю.';
 }
 function divisibilityEvidence(n,k){
@@ -3667,7 +3662,7 @@ function divisibilityEvidence(n,k){
   add('Проверим последнюю цифру','Последняя цифра числа '+n+' — '+last+'. Она '+explanation+'.\nПризнак делимости '+(n%k===0?'выполняется.':'не выполняется.'));
  }else if([4,8,25,100,1000].includes(k)){
   const width=[4,25,100].includes(k)?2:3,tail=n%10**width;
-  add('Возьмём последние '+(width===2?'две цифры':'три цифры'),'Последние цифры числа '+n+': '+String(tail).padStart(width,'0')+'.'+(tail===0?' Это '+(width===2?'два':'три')+' нуля подряд в конце числа.':'')+(k===25?'\n'+(tail%25===0?'Это одно из окончаний 00, 25, 50, 75.':'Это не одно из окончаний 00, 25, 50, 75.') :''));
+  add('Возьмём последние '+(width===2?'две цифры':'три цифры'),'Последние цифры числа '+n+': '+String(tail).padStart(width,'0')+'.'+(k===25?'\n'+(tail%25===0?'Это одно из окончаний 00, 25, 50, 75.':'Это не одно из окончаний 00, 25, 50, 75.') :''));
   add('Проверим полученное число',proof(tail,k)+'\nОно '+verdict(tail,k));
  }else if([6,12,15].includes(k)){
   const a=k===6?2:k===12?4:5;
@@ -3703,22 +3698,13 @@ function divisibilityWhy(k){
  if(k===1)return 'Любое натуральное число можно умножить на 1 и получить то же число.';
  return 'Если удаётся записать число как произведение делителя и целого числа без остатка, оно делится на этот делитель.';
 }
-function divisibilityExampleNumber(n,k){
- const width=[2,5,10].includes(k)?1:[4,25,100].includes(k)?2:[8,1000].includes(k)?3:0,s=String(n);
- if(!width)return s;
- return s.slice(0,Math.max(0,s.length-width))+'<span class="div-tail">'+s.slice(-width)+'</span>';
-}
 function divisibilitySection(k,current=null){
- const examples={1:[23,64],2:[248,247],3:[126,128],4:[316,318],5:[235,237],6:[234,235],7:[203,204],8:[1128,1130],9:[126,127],10:[880,884],11:[2728,2729],12:[324,326],15:[135,137],25:[300,425,650,475,340],100:[1200,1205],1000:[23000,23100]};
- const numbers=(examples[k]||[k*3,k*3+1]).filter(n=>n!==current);
- // If one of the fixed examples is the actual task, substitute a different
- // number of the same outcome. Never expose the task answer in a free hint.
- if(!numbers.some(n=>n%k===0)){for(let m=2;m<12;m++){const n=k*m;if(n!==current&&!numbers.includes(n)){numbers.push(n);break;}}}
- if(k>1&&!numbers.some(n=>n%k!==0)){for(let m=2;m<12;m++){const n=k*m+1;if(n!==current&&!numbers.includes(n)){numbers.push(n);break;}}}
- const rows=numbers.map(n=>'<div class="div-example-row"><b>'+divisibilityExampleNumber(n,k)+'</b><span>'+ (n%k===0?'Делится':'Не делится')+'</span></div>').join('');
- const n=numbers.find(x=>x%k===0);
- const calculation=n===undefined?'':'<div class="rec div-example-calc"><b>Разберём пример: '+divisibilityExampleNumber(n,k)+'</b>'+divisibilityEvidence(n,k).map(step=>'<p>'+step.text.replace(/\n/g,'<br>')+'</p>').join('')+'<p>'+n+' = '+k+' × '+Math.floor(n/k)+'. Остаток 0.</p></div>';
- return '<h3>Делимость на '+k+'</h3><p>'+divisibilityRule(k)+'</p><div class="div-examples" aria-label="Примеры">'+rows+'</div>'+calculation+'<details class="div-why"><summary>Почему это работает?</summary><p>'+divisibilityWhy(k)+'</p></details>';
+ const examples={1:23,2:248,3:126,4:316,5:235,6:234,7:203,8:1128,9:126,10:880,11:2728,12:324,15:135,25:475,100:1200,1000:23000};
+ let n=examples[k]??k*3;
+ // Keep one worked example, but never reveal the task answer in a free hint.
+ if(n===current)n=k*2===current?k*3:k*2;
+ const calculation='<div class="rec div-example-calc"><b>Разберём пример: '+n+'</b>'+divisibilityEvidence(n,k).map(step=>'<p>'+step.text.replace(/\n/g,'<br>')+'</p>').join('')+'<p>'+n+' = '+k+' × '+Math.floor(n/k)+'. Остаток 0.</p></div>';
+ return '<h3>Делимость на '+k+'</h3><p>'+divisibilityRule(k)+'</p>'+calculation+'<details class="div-why"><summary>Почему это работает?</summary><p>'+divisibilityWhy(k)+'</p></details>';
 }
 function divisibilityLessonHtml(){
  return '<h3>Что значит «делится нацело»?</h3><p>Число a делится на натуральное число b без остатка, если a = b × q, где q — целое число. При делении с остатком a = b × q + r, где 0 ≤ r &lt; b. Если r = 0, деление выполнено нацело. Делить на 0 нельзя; на 1 делится любое натуральное число.</p><div class="rec"><b>Пример</b><p>24 = 6 × 4 + 0. Число 24 делится на 6.</p><p>25 = 6 × 4 + 1. Число 25 не делится на 6.</p></div>'+
@@ -4222,7 +4208,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.5.3';
+const APP_VERSION = '2.5.4';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
