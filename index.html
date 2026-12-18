@@ -645,15 +645,17 @@ body[data-area="diagnostic"] .practice-card{padding:18px 11px;gap:13px}
 .review-help-card>.draft-trigger,.practice-card>.draft-trigger{grid-column:auto;grid-row:auto;align-self:start;justify-self:start}
 body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 .draft-inline{position:static;display:flex;gap:6px;width:auto;min-height:44px;height:auto;padding:7px 12px;margin:7px 0;border-radius:11px;font:inherit}
-.draft-dialog{max-width:460px;max-height:92vh;max-height:92dvh}
+.draft-dialog{max-width:460px;max-height:92vh;max-height:92dvh;--draft-grid:#D3E0EE;--draft-edge:#AABED4}
+:root[data-theme="dark"] .draft-dialog{--draft-grid:#536783;--draft-edge:#637895}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .draft-dialog{--draft-grid:#536783;--draft-edge:#637895}}
 .draft-dialog .draft-condition{font-size:15px;line-height:1.35;text-align:center;max-height:120px;overflow:auto;overflow-wrap:anywhere;margin-bottom:9px}
 .draft-condition svg,.draft-condition img{max-width:100%;height:auto}
 .draft-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px}
 .draft-tools button{font:inherit;font-size:12px;font-weight:500;padding:6px 2px;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .draft-tools button[aria-pressed="true"]{background:var(--area-accent);color:#1B2B4B;border-color:var(--area-tint)}
 .draft-tools button:disabled{opacity:.45}
-.draft-canvas{display:block;margin:0 auto;width:100%;height:auto;max-width:400px;aspect-ratio:600/680;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line);border-radius:9px;color:var(--ink);background-color:var(--card);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:20px 20px;cursor:crosshair}
-.draft-viewport{display:block;margin:0 auto;width:100%;max-width:400px;overflow:auto;overscroll-behavior:contain;touch-action:none;border:1px solid var(--line);border-radius:9px;scrollbar-width:none;box-sizing:border-box}
+.draft-canvas{display:block;margin:0 auto;width:100%;height:auto;max-width:400px;aspect-ratio:600/680;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--draft-edge);border-radius:9px;color:var(--ink);background-color:var(--card);background-image:linear-gradient(var(--draft-grid) 1px,transparent 1px),linear-gradient(90deg,var(--draft-grid) 1px,transparent 1px);background-size:20px 20px;cursor:crosshair}
+.draft-viewport{display:block;margin:0 auto;width:100%;max-width:400px;overflow:auto;overscroll-behavior:contain;touch-action:none;border:1px solid var(--draft-edge);border-radius:9px;scrollbar-width:none;box-sizing:border-box}
 .draft-viewport::-webkit-scrollbar{display:none}
 .draft-viewport .draft-canvas{margin:0;max-width:none;border:0;border-radius:0;flex:none}
 .draft-zoom-tools{grid-template-columns:minmax(36px,1fr) minmax(54px,1.2fr) minmax(36px,1fr) minmax(96px,2fr)}
@@ -4208,7 +4210,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.5.4';
+const APP_VERSION = '2.0.5.0';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
