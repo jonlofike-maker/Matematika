@@ -718,6 +718,9 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 #mix-value{font-size:17px;color:var(--ink);font-weight:700}
 .work-options summary{cursor:pointer;font-weight:700;padding:10px 0}
 @media(max-width:370px){.work-modes button{grid-template-columns:1fr;gap:4px;font-size:14px}.work-modes svg{width:22px;height:22px}.work-heading{font-size:17px}}
+</style><style>
+.fb.assisted,.opt.assisted,.practice-answer.assisted,.solution-notice{background:#fff1b8!important;color:#513900!important;border:1px solid #bb8500!important}
+.solution-notice{padding:9px 12px;border-radius:12px;font-size:.92em;line-height:1.35;margin:8px 0}
 </style></head>
 <body>
 <div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
@@ -735,7 +738,7 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 <script>
 // Existing first profile keeps its original storage keys; other profiles use isolated namespaces.
 const PROFILE_REGISTRY_KEY='math-profiles-v1';
-const PROFILE_DATA_KEYS=new Set(['math-guide-v1','mp','ms','math-profile-v1','math-profile-signed-out','math-diagnostic-v1','math-goal','math-study-font','math-started','math-bookmarks','math-mistakes','math-learning-v1','math-grade','math-last-topic','math-resume-v1','math-catalog-layout']);
+const PROFILE_DATA_KEYS=new Set(['math-session-v1','math-guide-v1','mp','ms','math-profile-v1','math-profile-signed-out','math-diagnostic-v1','math-goal','math-study-font','math-started','math-bookmarks','math-mistakes','math-learning-v1','math-grade','math-last-topic','math-resume-v1','math-catalog-layout']);
 const validProfileId=id=>typeof id==='string'&&(id==='legacy'||/^p-[a-z0-9-]{8,80}$/.test(id));
 function readProfileRegistry(){
  try{const r=JSON.parse(localStorage.getItem(PROFILE_REGISTRY_KEY)||'null');if(r&&Array.isArray(r.ids)){const ids=[...new Set(['legacy',...r.ids.filter(validProfileId)])];return {ids,active:ids.includes(r.active)?r.active:'legacy',openOnce:r.openOnce===true};}}catch(e){}
@@ -1481,6 +1484,26 @@ function goProfile(){tab='profile';home();}
 let progressParent='profile';
 function openProgress(from='profile'){progressParent=from;tab='pr';home();}
 function progressBack(){if(progressParent==='main')goHome();else goProfile();}
+const sessionKey='math-session-v1';
+function clearTraining(){
+ pausedPractice=null;
+ try{profileStorage.removeItem(sessionKey)}catch(e){}
+}
+function loadTraining(){
+ const state=readLocalObject(sessionKey);
+ if(!learner||!state)return;
+ const {i,qs,n,ok,free,level,wrong}=state;
+ if(!Number.isInteger(i)||!L[i]||!Array.isArray(qs)||!qs.length||qs.length>30||
+    !Number.isInteger(n)||!qs[n]||!Number.isInteger(ok)||ok<0||ok>n+Number(!!state.done)||
+    !Array.isArray(wrong)||![0,1,2].includes(level)||
+    !qs.every(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[1]!=null&&typeof q[2]==='string'&&(!q[3]||Array.isArray(q[3])))||
+    (free?.mix&&(!free.settings||!Array.isArray(free.topics)||free.topics.length!==qs.length||
+     !free.topics.every(t=>t&&L[t.i]&&[0,1,2].includes(t.d))||free.topics[n].i!==i)))return;
+ pausedPractice={i,n,total:qs.length,restore(){
+  cd=level;tab='ex';trainingOrigin={i,origin:{label:'Главная',go:goHome}};
+  ask(i,qs,n,ok,free,false,wrong,state);
+ }};
+}
 function resumePractice(){if(!pausedPractice)return false;pausedPractice.restore();return true;}
 function backButton(id,label){return '<button type="button" class="iconbtn screen-back-arrow" id="'+id+'" aria-label="Назад: '+label+'" title="Назад: '+label+'"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button>';}
 function footerBackButton(id,label){return '<button type="button" class="back practice-prev" id="'+id+'">Назад<small>'+label+'</small></button>';}
@@ -1783,8 +1806,8 @@ function mistakesPage(from){const dashboard=from===workHome,back=dashboard?workH
 function attachSessionReview(i,keys,exitResult){const items=mistakes.filter(x=>keys.includes(x.key));if(!items.length)return;const button=document.createElement('button');button.type='button';button.className='btn alt';button.textContent='Повторить ошибки этой тренировки ('+items.length+')';const card=$.querySelector('.card');card.after(button);button.onclick=()=>{const current=mistakes.filter(x=>keys.includes(x.key));if(!current.length){button.remove();return;}const restore=returnToExerciseView(i,exitResult);const back=()=>{restore();const count=mistakes.filter(x=>keys.includes(x.key)).length;if(count)button.textContent='Повторить ошибки этой тренировки ('+count+')';else button.remove();};reviewQuestion(current,0,0,back);};}
 function startReview(i,back=mistakesPage){const items=mistakes.filter(x=>i===undefined||x.i===i).slice(0,10);if(!items.length)return back();reviewQuestion(items,0,0,back);}
 function numberPadHtml(){return '<div class="number-pad">'+['1','2','3','4','5','6','7','8','9','−','0','⌫',','].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='⌫'?'Удалить':k)+'">'+k+'</button>').join('')+'</div>';}
-function bindNumberPad(field,isDone,submit){if(!field)return;field.onkeydown=e=>{if(e.key==='Enter')submit();};$.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(isDone())return;const k=b.dataset.key;if(k==='⌫')field.value=field.value.slice(0,-1);else if(k==='−')field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;else if(k===','){if(!/[.,]/.test(field.value))field.value+=',';}else if(field.value.length<24)field.value+=k;});}
-function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);const item=items[n],q=item.q,mc=q[3];let selected=null,done=false,solutionViewed=false;$.innerHTML='<div class="page-context sound-head"><span>Работа над ошибками</span>'+SFX.quick()+'</div><p class="sub">'+(n+1)+' из '+items.length+' · '+L[item.i].gr+' класс<br>'+L[item.i].t+'</p><div class="bar"><i style="width:'+n/items.length*100+'%"></i></div><div class="card review-help-card">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-review-option="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="review-answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml())+'<div id="review-feedback" aria-live="polite"></div><button class="btn" id="review-check">Проверить</button></div><button class="btn alt" id="b">К работе над ошибками</button>';animateQuestion($.querySelector('.review-help-card'));bindTopicHelp(item.i,q,null,()=>{if(!done)solutionViewed=true;});bindDraft($.querySelector('.review-help-card'),q[0]);highlightMathTerms($.querySelector('.review-help-card .q'));mountPageBack('b',reviewBackLabel(back),back);const opts=[...$.querySelectorAll('[data-review-option]')],field=$e('review-answer'),btn=$e('review-check');opts.forEach(b=>b.onclick=()=>{if(done)return;selected=mc[+b.dataset.reviewOption];opts.forEach(x=>x.classList.toggle('sel',x===b))});btn.onclick=()=>{if(done){if(n+1<items.length)return reviewQuestion(items,n+1,correct,back);return reviewFinish(items.length,correct,back);}let a=selected;if(field){const raw=field.value.trim().replace(',','.');if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return;a=Number(raw);if(!Number.isFinite(a))return;}if(a===null)return;done=true;const {matches:good,credited}=answerOutcome(a,q[1],solutionViewed);SFX.play(good?'right':'wrong');if(credited){correct++;resolveMistake(item.i,q);}else rememberMistake(item.i,q);if(field){field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true);}opts.forEach(b=>{b.disabled=true;if(String(mc[+b.dataset.reviewOption])===String(q[1]))b.classList.add('right');else if(b.classList.contains('sel'))b.classList.add('wrong');});animateAnswer(good,$.querySelector('.review-help-card'),field,opts);$e('review-feedback').innerHTML='<div class="fb '+(good?'ok':'no')+'">'+(good?(credited?'Верно! Задание исправлено.':'Верно! Не засчитано: решение было открыто.'):'Правильный ответ: '+q[1])+'<small>'+q[2]+'</small></div>';recordStudyAnswer(item.i,credited);if(tick())$e('review-feedback').innerHTML+='<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>';btn.textContent=n+1<items.length?'Дальше':'Результат';};bindNumberPad(field,()=>done,()=>btn.click());}
+function bindNumberPad(field,isDone,submit,changed=()=>{}){if(!field)return;field.onkeydown=e=>{if(e.key==='Enter')submit();};$.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(isDone())return;const k=b.dataset.key;if(k==='⌫')field.value=field.value.slice(0,-1);else if(k==='−')field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;else if(k===','){if(!/[.,]/.test(field.value))field.value+=',';}else if(field.value.length<24)field.value+=k;changed();});}
+function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);const item=items[n],q=item.q,mc=q[3];let selected=null,done=false,solutionViewed=false;$.innerHTML='<div class="page-context sound-head"><span>Работа над ошибками</span>'+SFX.quick()+'</div><p class="sub">'+(n+1)+' из '+items.length+' · '+L[item.i].gr+' класс<br>'+L[item.i].t+'</p><div class="bar"><i style="width:'+n/items.length*100+'%"></i></div><div class="card review-help-card">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-review-option="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="review-answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml())+'<div id="review-feedback" aria-live="polite"></div><button class="btn" id="review-check">Проверить</button></div><button class="btn alt" id="b">К работе над ошибками</button>';animateQuestion($.querySelector('.review-help-card'));bindTopicHelp(item.i,q,null,()=>{if(!done)solutionViewed=true;},()=>done);bindDraft($.querySelector('.review-help-card'),q[0]);highlightMathTerms($.querySelector('.review-help-card .q'));mountPageBack('b',reviewBackLabel(back),back);const opts=[...$.querySelectorAll('[data-review-option]')],field=$e('review-answer'),btn=$e('review-check');opts.forEach(b=>b.onclick=()=>{if(done)return;selected=mc[+b.dataset.reviewOption];opts.forEach(x=>x.classList.toggle('sel',x===b))});btn.onclick=()=>{if(done){if(n+1<items.length)return reviewQuestion(items,n+1,correct,back);return reviewFinish(items.length,correct,back);}let a=selected;if(field){const raw=field.value.trim().replace(',','.');if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return;a=Number(raw);if(!Number.isFinite(a))return;}if(a===null)return;done=true;const {matches:good,credited}=answerOutcome(a,q[1],solutionViewed);SFX.play(credited?'right':good?'tap':'wrong');if(credited){correct++;resolveMistake(item.i,q);}else rememberMistake(item.i,q);if(field){field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true);}opts.forEach(b=>{b.disabled=true;if(String(mc[+b.dataset.reviewOption])===String(q[1]))b.classList.add('right');else if(b.classList.contains('sel'))b.classList.add('wrong');});if(good&&!credited)markAssisted(field,opts);else animateAnswer(good,$.querySelector('.review-help-card'),field,opts);$e('review-feedback').innerHTML='<div class="fb '+(credited?'ok':good?'assisted':'no')+'">'+(good?(credited?'Верно! Задание исправлено.':'Ответ верный. Задание не засчитано, потому что ты открыл решение.'):'Правильный ответ: '+q[1])+'<small>'+q[2]+'</small></div>';recordStudyAnswer(item.i,credited);if(tick())$e('review-feedback').innerHTML+='<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>';btn.textContent=n+1<items.length?'Дальше':'Результат';};bindNumberPad(field,()=>done,()=>btn.click());}
 function reviewBackLabel(back){return back===workHome?'Упражнения':back===workErrors||back===mistakesPage?'Мои ошибки':back===goHome?'Главная':'Результат тренировки';}
 function reviewFinish(total,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);SFX.play(correct===total?'finish':'tap');$.innerHTML='<div class="page-context">Работа над ошибками</div><h2>Результат повторения</h2><div class="card"><h2 class="mid">'+correct+' из '+total+'</h2><p>Исправлено заданий: '+correct+'. Осталось повторить: '+mistakes.length+'.</p></div>'+(mistakes.length?'<button class="btn" id="review-more">Продолжить повторение<small class="result-detail">Осталось заданий: '+mistakes.length+'</small></button>':'')+'<button class="btn alt" id="b">К работе над ошибками</button>';motionClass($.querySelector('.card'),'motion-result');if($e('review-more'))$e('review-more').onclick=()=>{const next=mistakes.slice(0,back===goHome?5:10);if(next.length)reviewQuestion(next,0,0,back);else back();};mountPageBack('b',reviewBackLabel(back),back);}
 
@@ -1829,6 +1852,7 @@ function openHomeStudy(i,saved,pending){
 }
 function startupResumeChoice(){
  if(!learner)return null;
+ if(pausedPractice)return {i:pausedPractice.i,kind:'pending'};
  const recent=resumeMap.recent;
  if(Number.isInteger(recent)&&L[recent]&&resumeMap[L[recent].gr]?.i===recent)return resumeMap[L[recent].gr];
  if(lastTopic!==null&&L[lastTopic]&&hasStudied(lastTopic)){const r=resumeMap[L[lastTopic].gr];return r?.i===lastTopic?r:{i:lastTopic,kind:'theory'};}
@@ -1843,9 +1867,9 @@ function showStartupResume(){
  dialog.setAttribute('aria-labelledby','startup-resume-title');dialog.setAttribute('aria-describedby','startup-resume-topic');
  dialog.innerHTML='<h2 id="startup-resume-title">Продолжить обучение?</h2><div class="startup-resume-topic" id="startup-resume-topic"><small id="startup-resume-detail"></small><b id="startup-resume-name"></b></div><button type="button" class="btn" id="startup-resume-yes">Продолжить</button><button type="button" class="btn alt" id="startup-resume-home">На главную</button>';
  dialog.querySelector('#startup-resume-name').textContent=L[r.i].t;
- dialog.querySelector('#startup-resume-detail').textContent=L[r.i].gr+' класс · '+(r.kind==='practice'?LV[r.level]+' уровень':r.kind==='free'?'Тренировка':'Учебник');
+ dialog.querySelector('#startup-resume-detail').textContent=L[r.i].gr+' класс · '+(r.kind==='pending'?'Задание '+(pausedPractice.n+1)+' из '+pausedPractice.total:r.kind==='practice'?LV[r.level]+' уровень':r.kind==='free'?'Тренировка':'Учебник');
  const yes=dialog.querySelector('#startup-resume-yes'),homeButton=dialog.querySelector('#startup-resume-home');
- yes.onclick=()=>{dialog.close();openHomeStudy(r.i,r,null);};
+ yes.onclick=()=>{dialog.close();openHomeStudy(r.i,r,pausedPractice);};
  homeButton.onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  document.body.appendChild(dialog);dialog.showModal();yes.focus({preventScroll:true});
@@ -1924,20 +1948,45 @@ function mixOptions(c={}){
  form.onsubmit=e=>{e.preventDefault();if(ids().length)beginMix({grade:chosenGrade,ids:ids(),count:+count.value,difficulty})};
 }
 
+// Each source gets its own pool. Reuse only after trying to expand the pool.
+function trainingSeries(plan,generate){
+ const banks=new Map(),used=new Set(),batch=[];
+ let previous=null;
+ for(const step of plan){
+  const key=step.i+'-'+step.d;
+  if(!banks.has(key))banks.set(key,{items:new Map(),played:new Set(),tries:0});
+  const bank=banks.get(key);
+  let next;
+  while(bank.tries<500){
+   bank.tries++;
+   const q=generate(step);
+   bank.items.set(q[0],q);
+   if(!used.has(q[0])){next=q;break;}
+  }
+  if(!next){
+   const all=[...bank.items.values()];
+   const candidates=all.filter(q=>q[0]!==previous);
+   const options=candidates.length?candidates:all;
+   if(options.every(q=>bank.played.has(q[0])))bank.played.clear();
+   next=pick(options.filter(q=>!bank.played.has(q[0])));
+  }
+  previous=next[0];used.add(previous);bank.played.add(previous);batch.push(next);
+ }
+ return batch;
+}
 function beginMix(settings){
- const pool=[],qs=[],topics=[],seen=new Set();
+ const pool=[],topics=[];
  for(let n=0;n<settings.count;n++){
   if(!pool.length)pool.push(...settings.ids);
   const i=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
   const d=settings.random?Math.max(0,masteredLevel(i)):settings.difficulty;
-  let q;
-  for(let k=0;k<15;k++){q=d?H[i][d-1]():L[i].g();if(!seen.has(q[0]))break}
-  seen.add(q[0]);topics.push({i,d});qs.push(q);
+  topics.push({i,d});
  }
+ const qs=trainingSeries(topics,({i,d})=>d?H[i][d-1]():L[i].g());
  ask(topics[0].i,qs,0,0,{mix:true,settings,topics});
 }
 function finishMix(i,ok,c,wrong){
- pausedPractice=null;const s=c.settings;
+ clearTraining();const s=c.settings;
  setRouteBack(workHome);window.scrollTo(0,0);SFX.play(ok===s.count?'finish':'tap');
  $.innerHTML='<div class="page-context">'+(s.random?'Случайные задачи':'Своя тренировка')+'</div><h2>Результат тренировки</h2><div class="card"><h2 class="mid">'+ok+' из '+s.count+'</h2><p class="mid">'+(ok===s.count?'Все задания решены самостоятельно!':'Остальные задания можно повторить в разделе «Мои ошибки».')+'</p></div><button class="btn" id="mix-again">Ещё раз</button>'+(s.random?'':'<button class="btn alt" id="mix-edit">Изменить параметры</button>')+'<button class="btn alt" id="mix-return">К упражнениям</button>';
  attachSessionReview(i,wrong,workHome);mountPageBack('mix-back','Упражнения',workHome);
@@ -1997,7 +2046,7 @@ function applyStudyBackup(b){
  const writes={'mp':JSON.stringify(b.progress),'math-bookmarks':JSON.stringify(b.bookmarks),'math-started':JSON.stringify(b.started),'math-mistakes':JSON.stringify(b.mistakes),'ms':JSON.stringify(b.streak),'math-grade':String(b.grade),'math-last-topic':b.lastTopic===null?null:String(b.lastTopic),'math-goal':String(b.goal),'math-study-font':String(b.font),[LEARNING_KEY]:JSON.stringify(b.learning||blankLearning()),[RESUME_KEY]:JSON.stringify(b.resume||{})};
  const old={};Object.keys(writes).forEach(k=>old[k]=profileStorage.getItem(k));
  try{for(const [k,v] of Object.entries(writes))v===null?profileStorage.removeItem(k):profileStorage.setItem(k,v);}catch(err){for(const [k,v] of Object.entries(old)){try{v===null?profileStorage.removeItem(k):profileStorage.setItem(k,v);}catch(e){}}throw Error('Не удалось сохранить данные на устройстве.');}
- prog=b.progress;bookmarks=new Set(b.bookmarks);startedTopics=new Set(b.started);mistakes=b.mistakes.map(neutralMistake);sx=b.streak;learning=b.learning||blankLearning();resumeMap=b.resume||{};chosenGrade=b.grade;lastTopic=b.lastTopic;GOAL=b.goal;studyScale=b.font;pausedPractice=null;document.documentElement.style.setProperty('--study-scale',String(studyScale));
+ prog=b.progress;bookmarks=new Set(b.bookmarks);startedTopics=new Set(b.started);mistakes=b.mistakes.map(neutralMistake);sx=b.streak;learning=b.learning||blankLearning();resumeMap=b.resume||{};chosenGrade=b.grade;lastTopic=b.lastTopic;GOAL=b.goal;studyScale=b.font;clearTraining();document.documentElement.style.setProperty('--study-scale',String(studyScale));
 }
 function bindDailyGoalSettings(){
  const setButtons=(selector,active)=>$.querySelectorAll(selector).forEach(el=>{const is=Number(el.dataset.studyFont||el.dataset.dailyGoal)===active;el.classList.toggle('selected',is);el.setAttribute('aria-pressed',String(is));});
@@ -2117,7 +2166,7 @@ function settingsTab(){
  if(window.mathUpdates) window.mathUpdates.render();
 }
 function resetLearningProgress(){
- const keys=['mp','ms','math-mistakes','math-started','math-last-topic',DIAG_KEY,'math-grade',LEARNING_KEY,RESUME_KEY];
+ const keys=['math-session-v1','mp','ms','math-mistakes','math-started','math-last-topic',DIAG_KEY,'math-grade',LEARNING_KEY,RESUME_KEY];
  const prior={};const grade=profileStart();
  try{for(const k of keys)prior[k]=profileStorage.getItem(k);for(const k of keys)if(k!=='math-grade')profileStorage.removeItem(k);profileStorage.setItem('math-grade',String(grade));}
  catch(e){for(const k of Object.keys(prior)){try{prior[k]===null?profileStorage.removeItem(k):profileStorage.setItem(k,prior[k]);}catch(err){}}return false;}
@@ -2178,8 +2227,11 @@ function freeTask(i,c){
  if(op==='add'){const a=rnd(1,max-1),b=rnd(1,max-a);return g1add(a,b);}
  const a=rnd(2,max),b=rnd(1,a);return g1sub(a,b);
 }
-function startFree(i,c){pausedPractice=null;const qs=[],seen=new Set();for(let k=0;k<500&&qs.length<c.count;k++){const q=freeTask(i,c);if(!seen.has(q[0])){seen.add(q[0]);qs.push(q);}}if(!qs.length)return freeConfig(i);ask(i,qs,0,0,c);}
-function finishFree(i,ok,total,c,wrong=[]){pausedPractice=null;nav(0);document.body.dataset.area='ex';const exitResult=()=>freeConfig(i);setRouteBack(exitResult);window.scrollTo(0,0);SFX.play(ok===total?'finish':'tap');$.innerHTML='<div class="page-context">Тренировки</div><h2>Результат тренировки</h2><div class="card"><h2 class="mid"><small class="topic-grade">'+L[i].gr+' класс</small>'+L[i].t+'</h2><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(ok===total?'Все ответы верны!':'Ошибки сохранены для повторения.')+'</p><p class="sub">'+freeOpNames[c.op]+' · '+['Лёгкая','Средняя','Сложная'][c.difficulty]+' сложность</p></div><button class="btn" id="free-again">Ещё раз</button><button class="btn alt" id="free-edit">Изменить параметры</button><button class="btn alt" id="section-back">В учебник</button><button class="btn alt" id="b">На главную</button>';motionClass($.querySelector('.card'),'motion-result');attachSessionReview(i,wrong,exitResult);$e('free-again').onclick=()=>startFree(i,c);mountPageBack('free-edit','Настройки упражнений',exitResult);$e('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');$e('b').onclick=()=>{tab='main';home()};}
+function startFree(i,c){
+ const plan=Array.from({length:c.count},()=>({i,d:c.difficulty}));
+ ask(i,trainingSeries(plan,()=>freeTask(i,c)),0,0,c);
+}
+function finishFree(i,ok,total,c,wrong=[]){clearTraining();nav(0);document.body.dataset.area='ex';const exitResult=()=>freeConfig(i);setRouteBack(exitResult);window.scrollTo(0,0);SFX.play(ok===total?'finish':'tap');$.innerHTML='<div class="page-context">Тренировки</div><h2>Результат тренировки</h2><div class="card"><h2 class="mid"><small class="topic-grade">'+L[i].gr+' класс</small>'+L[i].t+'</h2><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(ok===total?'Все ответы верны!':'Ошибки сохранены для повторения.')+'</p><p class="sub">'+freeOpNames[c.op]+' · '+['Лёгкая','Средняя','Сложная'][c.difficulty]+' сложность</p></div><button class="btn" id="free-again">Ещё раз</button><button class="btn alt" id="free-edit">Изменить параметры</button><button class="btn alt" id="section-back">В учебник</button><button class="btn alt" id="b">На главную</button>';motionClass($.querySelector('.card'),'motion-result');attachSessionReview(i,wrong,exitResult);$e('free-again').onclick=()=>startFree(i,c);mountPageBack('free-edit','Настройки упражнений',exitResult);$e('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');$e('b').onclick=()=>{tab='main';home()};}
 
 function topicNeighborCaption(i,target){return (L[i].gr!==L[target].gr?L[target].gr+' класс · ':'')+L[target].t;}
 function practiceTopicNeighbors(i){
@@ -2191,7 +2243,7 @@ function practiceTopicNav(i){
 }
 function bindPracticeTopicNav(i){
  const allowed=practiceTopicNeighbors(i).map(x=>x.id);
- $.querySelectorAll('[data-neighbor-topic]').forEach(b=>b.onclick=()=>{const target=Number(b.dataset.neighborTopic);if(!allowed.includes(target))return;pausedPractice=null;levels(target);});
+ $.querySelectorAll('[data-neighbor-topic]').forEach(b=>b.onclick=()=>{const target=Number(b.dataset.neighborTopic);if(!allowed.includes(target))return;clearTraining();levels(target);});
 }
 function levels(i,origin=null){
  trainingOrigin={i,origin};storeTopic(i);nav(1);tab='ex';mark();const previous=levelBack(i);setRouteBack(previous.go);
@@ -2450,12 +2502,12 @@ function bindDraft(card,question,inline=false){
 
 function topicHelpButton(){return '<button type="button" class="topic-help-button" id="topic-help" aria-label="Подсказка к заданию" aria-haspopup="dialog">?</button>';}
 function answerOutcome(value,expected,solutionViewed=false){const matches=String(value)===String(expected);return {matches,credited:matches&&!solutionViewed};}
-function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{}){
+function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{},isDone=()=>false){
  const trigger=$e('topic-help');if(!trigger)return;
  trigger.onclick=()=>{
   if(document.getElementById('topic-help-dialog'))return;
   const dialog=document.createElement('dialog');dialog.id='topic-help-dialog';dialog.className='topic-help-dialog';dialog.setAttribute('aria-labelledby','topic-help-title');
-  dialog.innerHTML='<div class="topic-help-head"><div><small>Объяснение из учебника</small><h2 id="topic-help-title"></h2></div><button type="button" class="iconbtn topic-help-close" aria-label="Закрыть пояснение">×</button></div><button type="button" class="btn alt topic-help-solution-toggle" aria-controls="topic-help-solution" aria-expanded="false">Показать решение</button><div class="th topic-help-content" id="topic-help-theory"></div><div class="th topic-help-content" id="topic-help-solution" hidden></div><button type="button" class="btn topic-help-return">Вернуться к заданию</button>';
+  dialog.innerHTML='<div class="topic-help-head"><div><small>Объяснение из учебника</small><h2 id="topic-help-title"></h2></div><button type="button" class="iconbtn topic-help-close" aria-label="Закрыть пояснение">×</button></div><div class="solution-notice" role="note" '+(isDone()?'hidden':'')+'>Если открыть решение, задание не засчитается.</div><button type="button" class="btn alt topic-help-solution-toggle" aria-controls="topic-help-solution" aria-expanded="false">Показать решение</button><div class="th topic-help-content" id="topic-help-theory"></div><div class="th topic-help-content" id="topic-help-solution" hidden></div><button type="button" class="btn topic-help-return">Вернуться к заданию</button>';
   const label=dialog.querySelector('.topic-help-head small'),theory=dialog.querySelector('#topic-help-theory'),solution=dialog.querySelector('#topic-help-solution'),toggle=dialog.querySelector('.topic-help-solution-toggle');
   const hint=textbookTaskExcerpt(i,q);dialog.querySelector('h2').textContent=hint.name;theory.innerHTML=hint.html;highlightMathTerms(theory);
   toggle.onclick=()=>{
@@ -2464,7 +2516,10 @@ function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{}){
     solution.innerHTML='<div class="hint-example"><b>Текущее задание</b><div class="hint-sample">'+q[0]+'</div></div><div class="hint-example"><b>Разбор решения</b><p>'+q[2]+'</p><p><b>Ответ: <span class="topic-help-answer"></span></b></p></div>';
     solution.querySelector('.topic-help-answer').textContent=String(q[1]);highlightMathTerms(solution);
    }
-   if(show)onSolutionViewed();
+   if(show){
+     onSolutionViewed();
+     dialog.querySelector('.solution-notice').hidden=true;
+    }
    solution.hidden=!show;theory.hidden=show;
    label.textContent=show?'Решение текущего задания':'Объяснение из учебника';
    toggle.textContent=show?'Вернуться к объяснению':'Показать решение';toggle.setAttribute('aria-expanded',String(show));
@@ -2476,33 +2531,60 @@ function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{}){
   document.body.appendChild(dialog);dialog.showModal();dialog.querySelector('.topic-help-close').focus({preventScroll:true});
  };
 }
-function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[]){const mixed=free?.mix;if(mixed){i=free.topics[n].i;free.difficulty=free.topics[n].d;cd=free.difficulty;}noteStarted(i);if(mixed)storeTopic(i);else saveResume(i,free?'free':'practice',cd,free);const scrollY=preserveScroll?window.scrollY:0;nav(0);document.body.dataset.area='ex';const exitPractice=()=>{pausedPractice=null;if(mixed)return free.settings.random?workHome():mixOptions(free.settings);if(free)freeConfig(i);else returnLevels(i);};setRouteBack(exitPractice);
- const q=qs[n],mc=q[3];let sel=null,done=false,solutionViewed=false;
+function markAssisted(field,opts){
+ if(field)field.classList.add('assisted');
+ for(const el of opts)if(el.classList.contains('right')){
+  el.classList.remove('right');el.classList.add('assisted');
+ }
+}
+function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const mixed=free?.mix;if(mixed){i=free.topics[n].i;free.difficulty=free.topics[n].d;cd=free.difficulty;}noteStarted(i);if(mixed)storeTopic(i);else saveResume(i,free?'free':'practice',cd,free);const scrollY=preserveScroll?window.scrollY:0;nav(0);document.body.dataset.area='ex';const exitPractice=()=>{clearTraining();if(mixed)return free.settings.random?workHome():mixOptions(free.settings);if(free)freeConfig(i);else returnLevels(i);};setRouteBack(exitPractice);
+ const q=qs[n],mc=q[3];let sel=state?.sel??null,done=!!state?.done,solutionViewed=!!state?.solutionViewed;
+ const level=free?free.difficulty:cd;
+ function checkpoint(){
+  try{
+   profileStorage.setItem(sessionKey,JSON.stringify({i,qs,n,ok,free,wrong,level,sel,done,solutionViewed,input:field?.value||''}));
+  }catch(e){
+   try{profileStorage.removeItem(sessionKey)}catch(ignore){}
+   if(!$e('session-error'))$e('go').insertAdjacentHTML('beforebegin','<p id="session-error" role="alert">Не удалось сохранить тренировку. После закрытия приложения она может потеряться.</p>');
+  }
+ }
  $.innerHTML='<div class="practice-header"><button class="iconbtn" id="practice-back" aria-label="Назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m14 5-7 7 7 7M7 12h14"/></svg></button><div class="practice-title"><small>'+L[i].gr+' класс · '+LV[free?free.difficulty:cd]+' уровень</small><b>'+L[i].t+'</b></div>'+SFX.quick()+'</div><div class="practice-progress"><span>'+(n+1)+' из '+qs.length+'</span><div class="practice-segments" aria-label="Прогресс">'+Array.from({length:qs.length},(_,j)=>'<i class="'+(j<=n?'filled':'')+'"></i>').join('')+'</div></div><div class="card practice-card'+(mc?'':' numeric')+'">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="in" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml():'')+'<div id="fb" aria-live="polite"></div><button class="btn practice-check" id="go">Проверить</button>'+(!free?'<div class="practice-level-switches">'+[0,1,2].map(d=>'<button type="button" class="back level-switch'+(d===cd?' current':'')+'" data-switch-level="'+d+'" '+(d===cd?'aria-current="true" disabled':!lopen(i,d)?'disabled aria-label="'+LV[d]+' уровень закрыт"':'')+'>'+(!lopen(i,d)?'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+LV[d]+'</button>').join('')+'</div>':'')+footerBackButton('practice-prev',mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-footer"><button class="back" id="section-back">В учебник</button><button class="back" id="b">На главную</button></div>'+(mixed?'':practiceTopicNav(i));
  animateQuestion($.querySelector('.practice-card'),$.querySelector('.practice-segments .filled:last-of-type')||$.querySelectorAll('.practice-segments .filled')[n]);
- bindTopicHelp(i,q,free,()=>{if(!done)solutionViewed=true;});bindDraft($.querySelector('.practice-card'),q[0]);highlightMathTerms($.querySelector('.practice-card .q'));if(!mixed)bindPracticeTopicNav(i);
+ bindTopicHelp(i,q,free,()=>{if(!done){solutionViewed=true;checkpoint();}},()=>done);bindDraft($.querySelector('.practice-card'),q[0]);highlightMathTerms($.querySelector('.practice-card .q'));if(!mixed)bindPracticeTopicNav(i);
  $.querySelectorAll('[data-switch-level]').forEach(btn=>btn.onclick=()=>{const d=Number(btn.dataset.switchLevel);if(lopen(i,d)&&d!==cd)practice(i,d,true);});
  $e('b').onclick=()=>{tab='main';home()};$e('practice-back').onclick=$e('practice-prev').onclick=exitPractice;
  $e('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitPractice),'Тренировка');
  const opts=[...$.querySelectorAll('.opt')],field=$e('in');
- opts.forEach(o=>o.onclick=()=>{if(done)return;sel=mc[+o.dataset.v];opts.forEach(x=>x.classList.toggle('sel',x===o))});
+ opts.forEach(o=>o.onclick=()=>{if(done)return;sel=mc[+o.dataset.v];opts.forEach(x=>x.classList.toggle('sel',x===o));checkpoint()});
  $e('go').onclick=()=>{
   if(!done){
    let v;
    if(mc){if(sel===null)return;v=sel}else{const raw=field.value.trim().replace(',','.');if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)){field.focus();return;}v=Number(raw);if(!Number.isFinite(v))return;field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true)}
    done=true;
-   const {matches:good,credited}=answerOutcome(v,q[1],solutionViewed);SFX.play(good?'right':'wrong');if(credited){ok++;resolveMistake(i,q);}else {rememberMistake(i,q);wrong.push(mistakeKey(i,q));}
-   opts.forEach(o=>{o.disabled=true;if(String(mc[+o.dataset.v])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong')});
-   animateAnswer(good,$.querySelector('.practice-card'),field,opts);
-   $e('fb').innerHTML=good?'<div class="fb ok">'+(credited?'Верно! 🎉':'Верно! Не засчитано: решение было открыто.')+'<small>'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
+   const {matches:good,credited}=answerOutcome(v,q[1],solutionViewed);SFX.play(credited?'right':good?'tap':'wrong');if(credited){ok++;resolveMistake(i,q);}else {rememberMistake(i,q);wrong.push(mistakeKey(i,q));}
+   renderChecked(good,credited,false);
    recordStudyAnswer(i,credited);if(tick())$e('fb').innerHTML+='<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>';
-   $e('go').textContent=n<qs.length-1?'Дальше':'Результат';$e('go').focus();
+   checkpoint();$e('go').focus();
   }else{n<qs.length-1?ask(i,qs,n+1,ok,free,false,wrong):mixed?finishMix(i,ok,free,wrong):free?finishFree(i,ok,qs.length,free,wrong):finish(i,ok,qs.length,wrong)}
  };
- bindNumberPad(field,()=>done,()=>$e('go').onclick());window.scrollTo(0,scrollY);
+ function renderChecked(good,credited,restoring){
+   opts.forEach(o=>{o.disabled=true;if(String(mc[+o.dataset.v])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong')});
+   if(good&&!credited)markAssisted(field,opts);else if(!restoring)animateAnswer(good,$.querySelector('.practice-card'),field,opts);
+   $e('fb').innerHTML=good?'<div class="fb '+(credited?'ok':'assisted')+'">'+(credited?'Верно! 🎉':'Ответ верный. Задание не засчитано, потому что ты открыл решение.')+'<small>'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
+   $e('go').textContent=n<qs.length-1?'Дальше':'Результат';
+ }
+ bindNumberPad(field,()=>done,()=>$e('go').onclick(),checkpoint);
+ if(field){field.value=state?.input||'';field.oninput=checkpoint;}
+ if(mc&&sel!==null)opts.forEach(o=>o.classList.toggle('sel',mc[+o.dataset.v]===sel));
+ if(done){
+  if(field){field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true);}
+  const result=answerOutcome(mc?sel:Number(field.value.replace(',','.')),q[1],solutionViewed);
+  renderChecked(result.matches,result.credited,true);
+ }
+ checkpoint();window.scrollTo(0,scrollY);
  pausedPractice={i,n,total:qs.length,restore:returnToExerciseView(i,exitPractice)};
 }
-function finish(i,ok,total=5,wrong=[]){pausedPractice=null;nav(0);document.body.dataset.area='ex';const exitResult=()=>returnLevels(i);setRouteBack(exitResult);window.scrollTo(0,0);
+function finish(i,ok,total=5,wrong=[]){clearTraining();nav(0);document.body.dataset.area='ex';const exitResult=()=>returnLevels(i);setRouteBack(exitResult);window.scrollTo(0,0);
  const level=cd,needed=Math.ceil(total*.8),pass=ok>=needed,s=ok===total?3:pass?2:0;
  const unlock=pass&&level<2&&pg(i)[level]<2;SFX.play(unlock?'unlock':pass?'finish':'wrong');
  if(pass){const a=pg(i).slice();a[level]=Math.max(a[level],s);prog[i]=a;save()}
@@ -2518,14 +2600,14 @@ function finish(i,ok,total=5,wrong=[]){pausedPractice=null;nav(0);document.body.
  if($b('r'))$b('r').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');
  mountPageBack('result-back','Выбор уровня',exitResult);$b('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');$b('a').onclick=()=>practice(i,level);$b('h').onclick=()=>{tab='main';home()};
 }
-loadLearner();loadResumeMap();const savedAtStartup=savedProfiles();const pickAtStartup=!directProfileOpen&&(savedAtStartup.length>1||(!learner&&savedAtStartup.length>0));if(pickAtStartup)profileChooser(false);else{if(directProfileOpen&&learner)tab='profile';home();}
+loadLearner();loadResumeMap();loadTraining();const savedAtStartup=savedProfiles();const pickAtStartup=!directProfileOpen&&(savedAtStartup.length>1||(!learner&&savedAtStartup.length>0));if(pickAtStartup)profileChooser(false);else{if(directProfileOpen&&learner)tab='profile';home();}
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
 if(!pickAtStartup&&!directProfileOpen)showStartupResume();
 initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.1.3';
+const APP_VERSION = '2.1.4';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);

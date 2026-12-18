@@ -1,5 +1,5 @@
 // Release version must match APP_VERSION in index.html.
-const VERSION = '2.1.3';
+const VERSION = '2.1.4';
 const PREFIX = 'math-' + self.registration.scope + '-';
 const CACHE = PREFIX + VERSION;
 const ROOT = new URL(self.registration.scope);
@@ -48,3 +48,4 @@ self.addEventListener('fetch',e=>{
     e.respondWith((async()=>{const hit=await cached(url.href);return hit&&hit.ok?hit:fetch(req);})());
   }
 });
+
