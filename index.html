@@ -798,7 +798,32 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .setting-section-body .guide-switch{margin:4px 0}
 .setting-section-body .setting-touch>.setting-title,.setting-section-body .setting-motion>.setting-title,.setting-section-body .setting-sound>.setting-title{display:none}
 .setting-section-body .setting-touch label,.setting-section-body .setting-motion label{margin-top:0!important;margin-bottom:0!important}
-</style>
+
+.ld-example{margin:12px 0 22px;min-width:0}
+.ld-stage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.ld-stage p,.solution-step-body .ld-board{margin:0 0 10px}
+.ld-board{display:flex;align-items:flex-start;justify-content:center;gap:0;overflow-x:auto;padding:14px 6px;background:var(--card);border:1px solid var(--soft);border-radius:10px;color:var(--ink);font-size:clamp(18px,5vw,28px);line-height:1.45}
+.ld-board pre{margin:0!important;padding:0!important;font:inherit!important;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace!important;white-space:pre!important;color:inherit!important;background:none!important;border:0!important;letter-spacing:0}
+.ld-side{border-left:2px solid currentColor;min-width:2.5ch}
+.ld-side pre{padding:0 .4em!important}
+.ld-side .ld-divisor{border-bottom:2px solid currentColor!important}
+.ld-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ld-actions .btn{flex:1 1 120px;margin:0;min-height:44px;font-size:inherit}
+.ld-result{color:var(--ok);font-weight:700;margin:10px 0 0!important}
+
+#g1self .number-pad{margin:0 auto 10px}
+#g1self .number-pad button:disabled{opacity:.55;cursor:default}
+.division-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.division-groups>div{display:flex;align-items:center;justify-content:center;min-height:42px;background:var(--paper);border:1px solid var(--soft);border-radius:8px;padding:6px}
+
+.method-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 14px}
+.method-tabs button{border:1px solid var(--soft);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;font:inherit;font-size:clamp(13px,3.7vw,17px);padding:8px 5px;white-space:normal;line-height:1.2}
+.method-tabs button.on{background:var(--paper);border:2px solid var(--ink);font-weight:700}
+.alternative-method summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center}
+.alternative-method .th{margin-top:8px}
+#topic-help-other .alt-show{white-space:normal;min-height:48px;line-height:1.3}
+.written-mul-board{font:700 clamp(20px,6vw,28px)/1.4 ui-monospace,Consolas,monospace;white-space:pre;overflow-x:auto;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:10px;padding:12px;margin:12px 0}
+ .lesson-diagram{margin:8px 0 14px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}.lesson-diagram svg{display:block;width:100%;max-height:200px}.lesson-diagram figcaption{font-size:.9em;color:var(--soft);padding:4px 8px}.lesson-method ol{padding-left:1.4em}.lesson-method li{margin:4px 0}</style>
 <style>
 .work-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .work-modes button{display:grid;grid-template-columns:30px 1fr;align-items:center;align-content:center;text-align:left;gap:7px;min-height:94px;border:1.4px solid var(--ink);border-radius:16px;background:var(--wash);color:var(--ink);padding:10px;box-shadow:0 3px 0 #192c4717;line-height:1.18;font-size:16px;font-weight:700}
@@ -1158,7 +1183,7 @@ if(!Array.isArray(prog))prog=[];
 prog=prog.map(v=>Array.isArray(v)?v:[v||0,0,0]);
 const pg=i=>prog[i]||[0,0,0],LV=['Лёгкий','Средний','Сложный'],lopen=(i,j)=>!j||pg(i)[j-1]>=2;let cd=0;
 const gcd=(a,b)=>b?gcd(b,a%b):a,f=x=>String(+x.toFixed(2)).replace('.',','),pn=(p,lo,hi)=>{const u=100/gcd(p,100),a=Math.ceil(lo/u);return u*rnd(a,Math.max(a,Math.floor(hi/u)))};
-const pcQ=(p,n)=>{const r=n*p/100;return['Сколько будет '+p+'% от '+n+'?',r,p%10?'1% = '+n+' ÷ 100 = '+f(n/100)+'. '+p+'% = '+f(n/100)+' × '+p+' = '+r+'.':'10% = '+f(n/10)+'. '+p+'% — это '+p/10+' раз по 10%: '+f(n/10)+' × '+p/10+' = '+r+'.']};
+const pcQ=(p,n)=>{const r=n*p/100;return['Сколько будет '+p+'% от '+n+'?',r,'1% = '+n+' ÷ 100 = '+f(n/100)+'. '+p+'% = '+f(n/100)+' × '+p+' = '+r+'.']};
 const pt=(lo,hi,easy)=>{const k=rnd(0,3),p=easy?rnd(5,50):rnd(5,90),n=pn(p,lo,hi),s=n*p/100;
  if(k==0){const q=rnd(1,99),b=pn(q,lo/5,hi/5),a=b*q/100;return['Сколько процентов составляет '+a+' от '+b+'?',q,a+' ÷ '+b+' × 100 = '+q+'.']}
  if(k==1)return['Товар стоил '+priceCoins(n)+'. Скидка '+p+'%. Сколько он стоит со скидкой?',n-s,'Скидка: '+n+' × '+p+' ÷ 100 = '+s+'. Цена: '+n+' − '+s+' = '+(n-s)+'.'];
@@ -1169,7 +1194,7 @@ const ph=()=>{const k=rnd(0,3),p=rnd(5,60),n=pn(p,100,600),s=n*p/100;
  if(k==1)return['Цена выросла на '+p+'% и стала '+priceCoins((n+s))+'. Какой она была?',n,'Стало '+(100+p)+'% от прежней. 1% = '+(n+s)+' ÷ '+(100+p)+' = '+f(n/100)+'. Было: '+f(n/100)+' × 100 = '+n+'.'];
  if(k==2){const c=pn(p,20,200),g=c*p/100;return['В классе '+c+' учеников, '+p+'% — девочки. Сколько мальчиков?',c-g,'Девочек: '+c+' × '+p+' ÷ 100 = '+g+'. Мальчиков: '+c+' − '+g+' = '+(c-g)+'.']}
  const q=rnd(1,99),b=pn(q,40,200),a=b*q/100;return['Сколько процентов составляет '+a+' от '+b+'?',q,a+' ÷ '+b+' × 100 = '+q+'.']};
-L[7].th+='<p>Для <b>любого</b> процента работает универсальный способ: найди 1% (раздели число на 100) и умножь на число процентов. 13% от 200: 1% = 2, значит 13% = 2 × 13 = <b>26</b>.</p>';
+L[7].th='<p>Процент — одна сотая часть числа. Запись 1% означает 1/100. Всё число составляет 100%.</p><p>Для <b>любого</b> процента работает универсальный способ: найди 1% (раздели число на 100) и умножь на число процентов. 13% от 200: 1% = 2, значит 13% = 2 × 13 = <b>26</b>.</p>';
 L[7].g=()=>{const p=rnd(0,2)?rnd(1,99):pick([10,20,25,50,75]);return pcQ(p,pn(p,20,200))};
 H[7]=[()=>{const p=rnd(1,99);return pcQ(p,pn(p,100,500))},()=>{const p=rnd(1,99);return pcQ(p,pn(p,300,1000))}];
 L[8].g=()=>pt(50,300,1);
@@ -1864,7 +1889,7 @@ L[0].t='Числа до 100';L[1].t='Сложение до 100';L[2].t='Вычи
 L[0].th='<p><b>Правило.</b> Числа до 100 идут по порядку. Каждое следующее число на 1 больше предыдущего: после 47 идёт 48, перед 47 стоит 46.</p><p><b>Десятки.</b> Десять десятков — это 100. Считаем десятками: 10, 20, 30, 40, 50, 60, 70, 80, 90, 100.</p><p><b>Как найти число перед 30.</b> Нужно вычесть 1: 30 − 1 = 29. Значит, перед 30 стоит 29.</p><p><b>Десятки и единицы.</b> В числе 47 четыре десятка и семь единиц.</p>';
 L[1].th='<p><b>Правило.</b> Складываем по частям: сначала десятки, потом единицы.</p><p><b>1. Пример 34 + 25.</b></p>'+OL(['Разбиваем второе число: 25 = 20 + 5.','Прибавляем десятки: 34 + 20 = 54.','Прибавляем единицы: 54 + 5 = 59.'])+'<div class="rec">34 + 25 = 34 + 20 + 5 = 54 + 5 = <b>59</b></div><p><b>2. Если единицы дают больше 10.</b> 38 + 7: до 40 не хватает 2, потому что 38 + 2 = 40. Берём эти 2 из числа 7: 7 = 2 + 5. Сначала 38 + 2 = 40, потом 40 + 5 = 45.</p><div class="rec">38 + 7 = 38 + 2 + 5 = 40 + 5 = <b>45</b></div>';
 L[2].th='<p><b>Правило.</b> Вычитаем по частям: сначала десятки, потом единицы.</p><p><b>1. Пример 59 − 24.</b></p>'+OL(['Разбиваем вычитаемое: 24 = 20 + 4.','Вычитаем десятки: 59 − 20 = 39.','Вычитаем единицы: 39 − 4 = 35.'])+'<div class="rec">59 − 24 = 59 − 20 − 4 = 39 − 4 = <b>35</b></div><p><b>2. Если единиц не хватает.</b> 52 − 7: сначала вычтем 2, чтобы получить 50: 52 − 2 = 50. Нужно вычесть ещё 5, потому что 7 = 2 + 5. Тогда 50 − 5 = 45.</p><div class="rec">52 − 7 = 52 − 2 − 5 = 50 − 5 = <b>45</b></div><p><b>Проверка.</b> Прибавь разность к вычитаемому: 35 + 24 = 59, верно.</p>';
-L[3].th='<p><b>Правило.</b> Умножение — это сложение одинаковых слагаемых. Запись 4 × 3 значит «4 взять 3 раза»: 4 + 4 + 4 = 12.</p><p><b>Названия.</b> В записи 4 × 3 = 12 числа 4 и 3 — <b>множители</b>, число 12 — <b>произведение</b>.</p><p><b>Переместительное свойство.</b> 4 × 3 = 3 × 4 = 12. Если забыл один пример, переставь множители.</p><p><b>Особые случаи.</b> Любое число × 1 равно этому числу: 7 × 1 = 7. Любое число × 0 равно 0: 7 × 0 = 0.</p><p><b>Как запомнить таблицу.</b> Таблица на 2: 2, 4, 6, 8, 10… Таблица на 3: 3, 6, 9, 12… Это счёт «прыжками».</p>';
+L[3].th='<p><b>Правило.</b> Умножение — это сложение одинаковых слагаемых. Запись 4 × 3 значит «4 взять 3 раза»: 4 + 4 + 4 = 12.</p><p><b>Названия.</b> В записи 4 × 3 = 12 числа 4 и 3 — <b>множители</b>, число 12 — <b>произведение</b>.</p><p><b>Переместительное свойство.</b> 4 × 3 = 3 × 4 = 12. Если забыл один пример, переставь множители.</p><p><b>Особые случаи.</b> Любое число × 1 равно этому числу: 7 × 1 = 7. Любое число × 0 равно 0: 7 × 0 = 0.</p>';
 L[4].th='<p><b>Правило.</b> Деление — это разделить на равные части или узнать, сколько раз одно число помещается в другом.</p><p><b>Пример.</b> 12 ÷ 3: сколько раз по 3 помещается в 12? Проверяем: 3 × 4 = 12. Значит, 12 ÷ 3 = 4.</p><p><b>Названия.</b> В записи 12 ÷ 3 = 4 число 12 — <b>делимое</b>, 3 — <b>делитель</b>, 4 — <b>частное</b>.</p><p><b>Связь с умножением.</b> Из 3 × 4 = 12 получаем два деления: 12 ÷ 3 = 4 и 12 ÷ 4 = 3.</p><p><b>Особые случаи.</b> Число ÷ 1 равно этому числу: 9 ÷ 1 = 9. Число ÷ само себя равно 1: 9 ÷ 9 = 1. На 0 делить нельзя.</p>';
 L.push(
 {t:'Десятки и единицы',e:'💯',th:'<p><b>Правило.</b> Двузначное число состоит из десятков и единиц. В числе 47 четыре десятка (это 40) и семь единиц (это 7).</p><p><b>Разрядные слагаемые.</b> Число можно записать суммой десятков и единиц: 47 = 40 + 7.</p><p><b>Как найти десятки и единицы.</b> Первая цифра — десятки, вторая — единицы. В числе 63 шесть десятков и три единицы.</p><p><b>Чётные и нечётные.</b> Если число оканчивается на 0, 2, 4, 6 или 8, оно <b>чётное</b>: его можно разделить на пары без остатка. Если на 1, 3, 5, 7 или 9 — <b>нечётное</b>. Число 48 чётное, число 35 нечётное.</p>',
@@ -1940,8 +1965,8 @@ L.push(
  g(){const a=rnd(101,999);let b=rnd(101,999);const z=rnd(0,9);if(z<3)b=Math.floor(a/100)*100+rnd(0,99);if(z==9)b=a;if(b<101)b=a+7>999?a-7:a+7;const r=a==b?'равно':a>b?'больше':'меньше';return signCompare(a,b,cmpTxt(a,b))}},
 {t:'Сложение и вычитание до 1000',e:'🧾',th:'<p><b>Правило.</b> Складываем и вычитаем в столбик: единицы под единицами, десятки под десятками, сотни под сотнями. Считаем справа налево.</p><p><b>1. Сложение 358 + 267.</b></p>'+OL(['Единицы: 8 + 7 = 15. Пишем 5, запоминаем 1 десяток.','Десятки: 5 + 6 + 1 = 12. Пишем 2, запоминаем 1 сотню.','Сотни: 3 + 2 + 1 = 6. Пишем 6.','Ответ: 625.'])+'<p><b>2. Вычитание 503 − 178.</b></p>'+OL(['Единицы: из 3 нельзя вычесть 8, а десятков в числе 503 нет. Занимаем у сотен: 5 сотен — это 4 сотни и 10 десятков. Из этих 10 десятков 1 десяток превращаем в 10 единиц. Теперь в числе 4 сотни, 9 десятков и 13 единиц.','13 − 8 = 5. Пишем 5.','Десятки: 9 − 7 = 2. Пишем 2.','Сотни: 4 − 1 = 3. Пишем 3.','Ответ: 325.'])+'<p><b>Проверка.</b> 325 + 178 = 503, верно.</p>',
  g(){return col3(0,0)}},
-{t:'Таблица умножения и деления',e:'✖️',th:'<p><b>Правило.</b> Таблицу умножения нужно знать наизусть: на ней основаны деление и все сложные вычисления.</p><p><b>Если забыл ответ,</b> найди его другим способом. 7 × 6: известно, что 7 × 5 = 35. Нужно прибавить ещё одно число 7: 35 + 7 = 42.</p><p><b>Переместительное свойство.</b> 7 × 6 = 6 × 7. Если знаешь один пример, знаешь и второй.</p><p><b>Деление проверяют умножением.</b> 42 ÷ 7: думаем «7 умножить на сколько даёт 42?». 7 × 6 = 42, значит 42 ÷ 7 = 6.</p><p><b>Особые случаи.</b> Число × 1 равно этому числу. Число × 0 равно 0. Делить на 0 нельзя.</p>',
- g(){const a=rnd(2,9),b=rnd(2,9),k=rnd(0,2);if(k==0)return[a+' × '+b+' = ?',a*b,'По таблице: '+a+' × '+b+' = '+a*b+'. Если забыл: '+a+' × '+(b-1)+' = '+a*(b-1)+', и ещё '+a+': '+a*(b-1)+' + '+a+' = '+a*b+'.'];if(k==1)return[a*b+' ÷ '+a+' = ?',b,'Думаем: '+a+' умножить на сколько даёт '+a*b+'? '+a+' × '+b+' = '+a*b+', значит '+a*b+' ÷ '+a+' = '+b+'.'];return[a+' × ? = '+a*b+'. Чему равно ?',b,'Неизвестный множитель = произведение ÷ известный множитель: '+a*b+' ÷ '+a+' = '+b+'.']}},
+{t:'Таблица умножения и деления',e:'✖️',th:'<p><b>Правило.</b> Таблицу умножения нужно знать наизусть: на ней основаны деление и все сложные вычисления.</p><p><b>Переместительное свойство.</b> 7 × 6 = 6 × 7. Если знаешь один пример, знаешь и второй.</p><p><b>Деление проверяют умножением.</b> 42 ÷ 7: думаем «7 умножить на сколько даёт 42?». 7 × 6 = 42, значит 42 ÷ 7 = 6.</p><p><b>Особые случаи.</b> Число × 1 равно этому числу. Число × 0 равно 0. Делить на 0 нельзя.</p>',
+ g(){const a=rnd(2,9),b=rnd(2,9),k=rnd(0,2);if(k==0)return[a+' × '+b+' = ?',a*b,'По таблице: '+a+' × '+b+' = '+a*b+'. Проверка: '+a*b+' ÷ '+b+' = '+a+'.'];if(k==1)return[a*b+' ÷ '+a+' = ?',b,'Думаем: '+a+' умножить на сколько даёт '+a*b+'? '+a+' × '+b+' = '+a*b+', значит '+a*b+' ÷ '+a+' = '+b+'.'];return[a+' × ? = '+a*b+'. Чему равно ?',b,'Неизвестный множитель = произведение ÷ известный множитель: '+a*b+' ÷ '+a+' = '+b+'.']}},
 {t:'Внетабличное умножение и деление',e:'🧮',th:'<p><b>Умножение двузначного числа на однозначное.</b> Разбиваем двузначное число на десятки и единицы.</p><p><b>1. Пример 14 × 3.</b></p>'+OL(['Разбиваем 14 на 10 и 4.','10 × 3 = 30.','4 × 3 = 12.','Складываем: 30 + 12 = 42.'])+'<div class="rec">14 × 3 = (10 + 4) × 3 = 30 + 12 = <b>42</b></div><p><b>Деление двузначного числа на однозначное.</b> Разбиваем делимое на части, которые делятся на делитель.</p><p><b>2. Пример 52 ÷ 4.</b></p>'+OL(['Берём круглое число, которое делится на 4: 40 (так как 40 ÷ 4 = 10). Остаётся 52 − 40 = 12.','40 ÷ 4 = 10.','12 ÷ 4 = 3.','Складываем: 10 + 3 = 13.'])+'<div class="rec">52 ÷ 4 = (40 + 12) ÷ 4 = 10 + 3 = <b>13</b></div><p><b>Проверка деления умножением:</b> 13 × 4 = 52, верно.</p>',
  g(){return rnd(0,1)?mul2(11,29,2,4):div2(11,19,2,4)}},
 {t:'Деление с остатком',e:'➗',th:'<p><b>Правило.</b> Не все числа делятся нацело. 17 поровну на 5 не разделить. Находим наибольшее число, которое делится на 5 и не больше 17: это 15, потому что 5 × 3 = 15. Остаток — то, что осталось: 17 − 15 = 2.</p><p><b>Запись:</b> 17 ÷ 5 = 3 (остаток 2).</p><p><b>Проверка:</b> частное × делитель + остаток = делимое. 3 × 5 + 2 = 17, верно.</p><p><b>Важно.</b> Остаток всегда меньше делителя. Если получился остаток 5 или больше при делении на 5, частное найдено неверно.</p><p><b>Пример 29 ÷ 6.</b> Таблица на 6: 6, 12, 18, 24, 30. Число 30 больше 29, поэтому берём 24 = 6 × 4. Остаток 29 − 24 = 5. Ответ: 4 (остаток 5).</p>',
@@ -2058,7 +2083,34 @@ g1viz(g1clock,'Передвигай часовую стрелку',n=>clk(n,0,15
 g1viz(21,'Измерь отрезок',n=>'<svg viewBox="0 0 320 80" width="100%"><rect x="10" y="32" width="300" height="38" rx="4" fill="#D5AA56" opacity=".3"/>'+Array.from({length:11},(_,j)=>'<path d="M'+(10+j*30)+' 32v13" stroke="currentColor"/><text x="'+(10+j*30)+'" y="62" text-anchor="middle" font-size="11" fill="currentColor">'+j+'</text>').join('')+'<path d="M10 20H'+(10+n*30)+'" stroke="#648BA6" stroke-width="5" stroke-linecap="round"/></svg><p>Длина: '+n+' см.</p>',1,10,4);
 function g1lessonExtra(i){const v=G1VIS[i];return (v?'<div class="card"><b>Посмотри и попробуй</b><p class="sub">'+v.label+'</p><div id="g1visual" aria-live="polite">'+v.fn(v.start)+'</div><input id="g1slider" aria-label="'+v.label+'" type="range" min="'+v.min+'" max="'+v.max+'" value="'+v.start+'" style="padding:0;border:0;width:100%;accent-color:#648BA6"></div>':'')+'<div class="card"><b>Проверь себя</b><div id="g1self"></div></div>';}
 function g1bind(i){const v=G1VIS[i],sl=$e('g1slider');if(v&&sl)sl.oninput=()=>{$e('g1visual').innerHTML=v.fn(+sl.value)};const box=$e('g1self');if(!box)return;
-function draw(){const q=L[i].g();box.innerHTML='<p>'+q[0]+'</p>'+(q[3]?'<div class="opts">'+q[3].map((o,j)=>'<button class="opt" data-g1="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="g1answer" inputmode="numeric" placeholder="Ответ">')+'<button class="btn" id="g1check">Проверить</button><div id="g1feedback" aria-live="polite"></div>';bindDraft(box,q[0],true);highlightMathTerms(box.querySelector('p'));let sel=null;const opts=box.querySelectorAll('[data-g1]');opts.forEach(b=>b.onclick=()=>{sel=q[3][+b.dataset.g1];opts.forEach(x=>x.classList.toggle('sel',x===b))});$e('g1check').onclick=()=>{const field=$e('g1answer'),a=field?field.value.trim():sel;if(a===null||a==='')return;const ok=String(a)===String(q[1]);SFX.play(ok?'right':'wrong');if(ok)resolveMistake(i,q);else rememberMistake(i,q);if(field)field.disabled=true;opts.forEach(o=>{o.disabled=true;if(String(q[3][+o.dataset.g1])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong');});animateAnswer(ok,null,field,opts);$e('g1feedback').innerHTML='<div class="fb '+(ok?'ok':'no')+'">'+(ok?'Верно!':'Ответ: '+q[1])+ '<small>'+q[2]+'</small></div>';$e('g1check').textContent='Другой пример';$e('g1check').onclick=draw;};}draw();}
+function draw(){
+ const q=L[i].g();
+ box.innerHTML='<p>'+q[0]+'</p>'+(q[3]?'<div class="opts">'+q[3].map((o,j)=>'<button class="opt" data-g1="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="g1answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml())+'<button class="btn" id="g1check">Проверить</button><div id="g1feedback" aria-live="polite"></div>';
+ bindDraft(box,q[0],true);highlightMathTerms(box.querySelector('p'));
+ let sel=null,done=false;const opts=box.querySelectorAll('[data-g1]'),field=$e('g1answer'),btn=$e('g1check');
+ opts.forEach(b=>b.onclick=()=>{if(done)return;sel=q[3][+b.dataset.g1];opts.forEach(x=>x.classList.toggle('sel',x===b));});
+ btn.onclick=()=>{
+  if(done){draw();return;}
+  let a=sel;
+  if(field){
+   const raw=field.value.trim().replace(',','.');
+   if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)||!Number.isFinite(Number(raw))){field.focus();return;}
+   a=Number(raw);
+  }
+  if(a===null||a==='')return;
+  done=true;
+  const ok=String(a)===String(q[1]);SFX.play(ok?'right':'wrong');
+  if(ok)resolveMistake(i,q);else rememberMistake(i,q);
+  if(field){field.disabled=true;box.querySelectorAll('[data-key]').forEach(b=>b.disabled=true);}
+  opts.forEach(o=>{o.disabled=true;if(String(q[3][+o.dataset.g1])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong');});
+  animateAnswer(ok,null,field,opts);
+  $e('g1feedback').innerHTML='<div class="fb '+(ok?'ok':'no')+'">'+(ok?'Верно!':'Ответ: '+q[1])+'<small>'+q[2]+'</small></div>';
+  btn.textContent='Другой пример';
+ };
+ bindNumberPad(field,()=>done,()=>btn.click());
+}
+ draw();
+}
 
 
 /* Refine first-grade pedagogy; preserve lesson IDs and saved progress. */
@@ -2107,7 +2159,8 @@ L[34].g=()=>{const a=rnd(5,40),b=rnd(5,40);return g2q('Два товара ст�
 H[34]=[()=>{const a=rnd(10,49);return g2q('Цена '+coins(a)+'. Заплатили 50 монет. Сколько сдачи?',50-a,'Оплата минус цена.')},()=>{const a=rnd(10,40),b=rnd(10,40);return g2q('Покупки стоят '+a+' и '+priceCoins(b)+'. Заплатили 100 монет. Сколько сдачи?',100-a-b,'Вычитаем общую цену из оплаты.')}];
 L[0].th='<p>Числа до 100 удобно представлять десятками и единицами. 47 — четыре десятка и семь единиц: 40 + 7.</p><p>После 49 идёт 50: девять единиц и ещё одна образуют новый десяток.</p><p>100 — десять десятков.</p>';
 L[3].th+='<p>Например, четыре группы по три кружка:</p>'+Array.from({length:4},()=>'<div style="margin:5px 0">'+g1dots(3)+'</div>').join('')+'<p>3 × 4 = 12.</p>';
-L[4].th+='<p>12 кружков разделим на три равные группы:</p>'+Array.from({length:3},()=>'<div style="margin:5px 0">'+g1dots(4)+'</div>').join('')+'<p>В каждой группе 4 кружка.</p>';
+L[4].th='<p>Деление показывает, сколько предметов будет в каждой равной группе, или сколько одинаковых групп получится.</p><p><b>Запись:</b> 18 ÷ 9. Число 18 — делимое, 9 — делитель. Результат называется частным.</p><h3>1. Разделим поровну</h3><p>Возьмём 18 кружков и разложим их в 9 равных групп: сначала по одному, затем ещё по одному.</p><div class="division-groups" role="img" aria-label="Девять групп по два кружка">'+Array.from({length:9},()=>'<div>'+g1dots(2)+'</div>').join('')+'</div><p>В каждой группе получилось по 2 кружка. Значит, 18 ÷ 9 = 2.</p><h3>2. Найдём частное по таблице умножения</h3><p>Чтобы разделить 18 на 9, найдём в таблице умножения число, которое при умножении на 9 даёт 18.</p><div class="rec"><p>9 × 1 = 9</p><p>9 × 2 = 18</p><p>18 ÷ 9 = 2</p></div><p><b>Проверка:</b> 2 × 9 = 18.</p><p>Деление на 1 не меняет число. Ненулевое число при делении на себя даёт 1. Ноль можно делить на любое ненулевое число. На 0 делить нельзя.</p>';
+L[4].g=()=>{const d=rnd(2,9),q=rnd(2,9),n=d*q;return[n+' ÷ '+d+' = ?',q,'По таблице умножения на '+d+' находим: '+d+' × '+q+' = '+n+'. Значит, '+n+' ÷ '+d+' = '+q+'. Проверка: '+q+' × '+d+' = '+n+'.'];};
 L[28].th+='<p>Записываем разряды строго друг под другом:</p>'+vert(47,'+',25)+'<p>Ответ 72. Сначала единицы, затем десятки.</p>';
 L[38].th+='<p>Периметр — длина всей границы фигуры, а не её площадь.</p>'+rl(6,3,false)+'<p>6 + 3 + 6 + 3 = 18 см.</p>';
 const g2order=[0,26,g2ten,27,1,2,g2cross,28,29,30,3,g2multi,4,g2divide,36,35,g2fraction,31,32,g2capacity,33,34,g2patterns,g2data,37,38,g2sym];
@@ -2156,7 +2209,7 @@ function bindSearch(open){
 
 
 
-const nodeHtml=i=>{const l=L[i];return '<button class="node" data-i="'+i+'"><span class="ic">'+l.e+'</span><span><b>'+l.t+'</b><small>'+LV.map((n,j)=>n+(pg(i)[j]>=2?' '+'★'.repeat(pg(i)[j]):lopen(i,j)?'':' 🔒')).join(' · ')+'</small></span></button>'};
+const nodeHtml=i=>{const l=L[i];return '<button class="node" data-i="'+i+'"><span class="ic">'+l.e+'</span><span><b>'+l.t+'</b><small>'+LV.map((n,j)=>n+(pg(i)[j]>=1?' '+'★'.repeat(pg(i)[j]):lopen(i,j)?'':' 🔒')).join(' · ')+'</small></span></button>'};
 let tab='main';
 const nav=on=>document.body.classList.toggle('noTabs',!on);
 let routeBack=null,trainingOrigin=null,pausedPractice=null;
@@ -2240,14 +2293,216 @@ const rowHtml=i=>'<button class="row" data-r="'+i+'"><span class="ic sm">'+L[i].
 
 
 /* Additional curriculum, stable append-only topic IDs. */
+// Long division: one arithmetic model for textbook and actual solution.
+function longDivisionPlan(a,b){
+ if(!Number.isSafeInteger(a)||a<0||!Number.isSafeInteger(b)||b<1||a>1e9||b>1e9)return null;
+ const digits=String(a).split('').map(Number),steps=[];let rem=0,started=false;
+ for(let j=0;j<digits.length;j++){
+  const partial=rem*10+digits[j];
+  if(!started&&partial<b&&j<digits.length-1){rem=partial;continue;}
+  started=true;
+  const digit=Math.floor(partial/b),product=digit*b;
+  rem=partial-product;steps.push({end:j,partial,digit,product,rem,brought:digits[j]});
+ }
+ return {a,b,q:Math.floor(a/b),r:rem,steps};
+}
+function ldBoard(p,count){
+ const rows=[' '+p.a],steps=p.steps.slice(0,count);
+ const align=(v,end)=>' '.repeat(Math.max(0,end+2-String(v).length))+v;
+ steps.forEach((s,j)=>{
+  if(j)rows.push(align(s.partial,s.end));
+  rows.push(' '.repeat(Math.max(0,s.end+1-String(s.product).length))+'−'+s.product);
+  rows.push(align('─'.repeat(String(s.partial).length),s.end));
+ });
+ if(steps.length){const s=steps[steps.length-1];rows.push(align(s.rem,s.end));}
+ const quotient=steps.map(s=>s.digit).join('');
+ return '<div class="ld-board" role="img" aria-label="Деление '+p.a+' на '+p.b+' столбиком'+(quotient?', записанные цифры частного: '+quotient:'')+'"><pre>'+rows.join('\n')+'</pre><div class="ld-side"><pre class="ld-divisor">'+p.b+'</pre><pre>'+ (quotient||'\u00a0') +'</pre></div></div>';
+}
+function ldStepText(p,j){
+ const s=p.steps[j];
+ const intro=j===0?'Берём '+(s.end===0?'первую цифру':'первые '+(s.end+1)+' цифры')+': '+s.partial+'.': 'Сносим следующую цифру '+s.brought+'. Получаем '+s.partial+'.';
+ return intro+' Подбираем цифру частного: '+p.b+' × '+s.digit+' = '+s.product+', а '+p.b+' × '+(s.digit+1)+' = '+(s.product+p.b)+' — уже больше '+s.partial+'. Записываем '+s.digit+' под делителем. Вычитаем: '+s.partial+' − '+s.product+' = '+s.rem+'.'+(s.digit===0&&j>0?' Ноль в частном пропускать нельзя.':'')+(j===p.steps.length-1?' Цифр больше нет.':'');
+}
+function ldVerify(p){return p.a+' ÷ '+p.b+' = '+p.q+(p.r?' (остаток '+p.r+')':'')+'. Проверка: '+p.b+' × '+p.q+(p.r?' + '+p.r:'')+' = '+p.a+'.';}
+function ldExample(a,b){
+ const p=longDivisionPlan(a,b);
+ return '<div class="ld-example" data-dividend="'+a+'" data-divisor="'+b+'"><div class="ld-stage" aria-live="polite"><p>Запиши '+a+' слева, а '+b+' справа от уголка.</p>'+ldBoard(p,0)+'</div><div class="ld-actions"><button type="button" class="btn ld-next">Следующий шаг</button><button type="button" class="btn alt ld-reset" disabled>Сначала</button></div></div>';
+}
+function ldRule(){return '<p>При делении многозначных чисел делимое записываем слева, делитель — справа, частное — под делителем.</p><ol><li>Начинаем слева: берём столько цифр делимого, чтобы полученное число было не меньше делителя.</li><li>Подбираем наибольшую цифру от 0 до 9, на которую можно умножить делитель, не превысив полученное число.</li><li>Умножаем делитель на найденную цифру, записываем произведение под числом и вычитаем.</li><li>Сносим следующую цифру и повторяем. Если новое число меньше делителя, записываем 0 в частное и продолжаем.</li><li>Когда цифры закончились, получаем частное и остаток. Остаток всегда меньше делителя. Если всё делимое меньше делителя, частное равно 0, а остаток — делимому.</li></ol><p><b>Проверка:</b> делитель × частное + остаток = делимое.</p>';}
+function ldTextbook(){return ldRule()+'<h3>Деление на однозначное число: 864 ÷ 4</h3>'+ldExample(864,4)+'<h3>Деление на двузначное число: 936 ÷ 12</h3>'+ldExample(936,12)+'<h3>Ноль в частном: 1005 ÷ 5</h3>'+ldExample(1005,5)+'<h3>Деление с остатком: 847 ÷ 6</h3>'+ldExample(847,6);}
+function bindLongDivisionExamples(root){
+ root.querySelectorAll('.ld-example').forEach(el=>{
+  const p=longDivisionPlan(+el.dataset.dividend,+el.dataset.divisor),stage=el.querySelector('.ld-stage'),next=el.querySelector('.ld-next'),reset=el.querySelector('.ld-reset');let n=0;
+  function render(){
+   stage.innerHTML='<p class="ld-caption">'+(n?'Шаг '+n+' из '+p.steps.length+': '+ldStepText(p,n-1):'Запиши '+p.a+' слева, а '+p.b+' справа от уголка.')+'</p>'+ldBoard(p,n)+(n===p.steps.length?'<p class="ld-result">'+ldVerify(p)+'</p>':'');
+   next.disabled=n===p.steps.length;next.textContent=next.disabled?'Пример разобран':'Следующий шаг';reset.disabled=n===0;
+  }
+  next.onclick=()=>{if(n<p.steps.length){n++;render();}};reset.onclick=()=>{n=0;render();};render();
+ });
+}
+function ldTask(q){const m=String(q[0]).match(/^(\d+)\s*÷\s*(\d+)\s*=\s*\?$/);return m?longDivisionPlan(+m[1],+m[2]):null;}
+function ldTopic(i){return L[i]?.t==='Деление в столбик';}
+function ldHint(q){
+ const p=ldTask(q),examples=[[864,4],[936,12],[1005,5],[847,6]];
+ const [a,b]=examples.find(([a,b])=>!p||(a!==p.a&&Math.floor(a/b)!==p.q))||[864,4];
+ return {name:'Деление в столбик',html:ldRule()+'<h3>Разберём другой пример: '+a+' ÷ '+b+'</h3>'+ldExample(a,b)};
+}
+
+// Written multiplication: each digit is processed with its carry.
+function writtenSumPlan(a,b,op){
+ if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<0||a>9999999||b>9999999||(op==='−'&&a<b))return null;
+ const w=Math.max(String(a).length,String(b).length),steps=[];let carry=0;
+ for(let j=0;j<w;j++){
+  const x=Math.floor(a/10**j)%10,y=Math.floor(b/10**j)%10,prior=carry;
+  let z=op==='+'?x+y+prior:x-y-prior;carry=op==='+'?Math.floor(z/10):Number(z<0);
+  const digit=op==='+'?z%10:(z+10)%10;
+  steps.push({x,y,prior,z,carry,digit,j});
+ }
+ return {a,b,op,steps,result:op==='+'?a+b:a-b,carry};
+}
+function writtenSumSteps(p){
+ const names=['Единицы','Десятки','Сотни','Тысячи','Десятки тысяч','Сотни тысяч','Миллионы'];
+ const width=Math.max(String(p.result).length,String(p.a).length,String(p.b).length)+2;
+ const s=p.steps.map((x,j)=>{
+  let explain=p.op==='+'?x.x+' + '+x.y+(x.prior?' + '+x.prior:'')+' = '+x.z+'.':x.x+(x.prior?' − 1 (заняли ранее)':'')+' − '+x.y+' = '+x.z+'.';
+  if(p.op==='−'&&x.carry)explain+=' Занимаем единицу следующего разряда: '+(x.x-x.prior+10)+' − '+x.y+' = '+x.digit+'.';
+  explain+=' Записываем '+x.digit+'.'+(p.op==='+'&&x.carry?' Переносим '+x.carry+' в следующий разряд.':'');
+  const digits=p.steps.slice(0,j+1).map(v=>v.digit).reverse().join('');
+  const line=(j===p.steps.length-1?String(p.result):digits).padStart(width);
+  const html='<p>'+explain+'</p><pre class="written-mul-board">'+String(p.a).padStart(width)+'\n'+p.op+String(p.b).padStart(width-1)+'\n'+'─'.repeat(width)+'\n'+line+'</pre>';
+  return {title:names[j],html};
+ });
+ s.push({title:'Проверяем обратным действием',text:p.op==='+'?p.result+' − '+p.b+' = '+p.a+'.':p.result+' + '+p.b+' = '+p.a+'.'});
+ return s;
+}
+function extendedColumnSolution(i,q){
+ if(i!==113)return null;
+ const m=String(q[0]).match(/^(\d+)\s*([+−])\s*(\d+)(?:\s*−\s*(\d+))?\s*=\s*\?$/);
+ if(!m)return null;
+ const p=writtenSumPlan(+m[1],+m[3],m[2]);if(!p)return null;
+ if(m[4]){
+  const r=writtenSumPlan(p.result,+m[4],'−');if(!r||r.result!==Number(q[1]))return null;
+  return writtenSumSteps(p).concat(writtenSumSteps(r));
+ }
+ return p.result===Number(q[1])?writtenSumSteps(p):null;
+}
+
+function writtenMulPlan(a,b){
+ if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<0||a>999999||b>9999)return null;
+ const rows=String(b).split('').reverse().map((digit,j)=>{
+  let carry=0;
+  const d=+digit,operations=String(a).split('').reverse().map((x,k)=>{
+   const add=carry,z=+x*d+add;carry=Math.floor(z/10);
+   return {x:+x,add,z,write:z%10,carry,last:k===String(a).length-1};
+  });
+  return {d,j,operations,n:a*d};
+ });
+ return {a,b,result:a*b,rows};
+}
+function writtenMulBoard(p,count,complete=false){
+ const w=Math.max(String(p.result).length+1,String(p.a).length+2,String(p.b).length+2);
+ const line='─'.repeat(w),align=n=>String(n).padStart(w),rows=[align(p.a),'×'+String(p.b).padStart(w-1),line];
+ p.rows.slice(0,count).forEach((r,j)=>{const n=String(r.n);rows.push((j===p.rows.length-1&&j>0&&complete?'+':' ')+n.padStart(w-1-j)+' '.repeat(j));});
+ if(complete&&p.rows.length>1)rows.push(line,align(p.result));
+ return '<pre class="written-mul-board" role="img" aria-label="Умножение '+p.a+' на '+p.b+' столбиком">'+rows.join('\n')+'</pre>';
+}
+function writtenMulSteps(p){
+ const result=p.rows.map((r,j)=>{
+  let text='Умножаем верхнее число на '+r.d+' '+(['единиц','десятков','сотен','тысяч'][j]||'')+'. Начинаем справа.';
+  text+=' '+r.operations.map(o=>o.x+' × '+r.d+(o.add?' + '+o.add:'')+' = '+o.z+'. '+(o.last?'Записываем '+o.z+' в оставшиеся разряды.':'Пишем '+o.write+(o.carry?', переносим '+o.carry+' в следующий разряд.':', переноса нет.'))).join(' ');
+  if(j)text+=' Эту строку сдвигаем влево на '+j+' разряд'+(j===1?'':'а')+'.';
+  return {title:'Умножаем на '+r.d+' ('+(['единицы','десятки','сотни','тысячи'][j])+')',html:'<p>'+text+'</p>'+writtenMulBoard(p,j+1)};
+ });
+ if(p.rows.length>1)result.push({title:'Складываем неполные произведения',html:'<p>'+p.rows.map(r=>r.n*10**r.j).join(' + ')+' = '+p.result+'.</p>'+writtenMulBoard(p,p.rows.length,true)});
+ result.push({title:'Проверяем делением',text:p.b?p.result+' ÷ '+p.b+' = '+p.a+'.':'Произведение равно нулю, поскольку второй множитель — 0.'});
+ return result;
+}
+function writtenMulRule(){return '<p>Умножение многозначных чисел выполняем по разрядам, в столбик: единицы под единицами, десятки под десятками.</p><ol><li>Умножь каждую цифру верхнего числа на цифру единиц нижнего, начиная справа. Если результат двузначный, запиши единицы и перенеси десятки в следующий разряд.</li><li>Умножь верхнее число на цифру десятков нижнего. Запиши новое неполное произведение со сдвигом на один разряд влево. Повтори для сотен и других разрядов.</li><li>Сложи неполные произведения, учитывая разряды.</li></ol>';}
+function writtenMulExample(a,b){const p=writtenMulPlan(a,b);return '<h3>Пример: '+a+' × '+b+'</h3>'+writtenMulSteps(p).map(x=>'<div class="rec"><b>'+x.title+'</b>'+(x.html||'<p>'+x.text+'</p>')+'</div>').join('');}
+function writtenMulTopic(i){return i===77;}
+function writtenMulQuestion(q){const m=String(q[0]).match(/^(\d+)\s*×\s*(\d+)\s*=\s*\?$/);if(!m)return null;const p=writtenMulPlan(+m[1],+m[2]);return p&&p.result===Number(q[1])?p:null;}
+function writtenMulHint(q){const p=writtenMulQuestion(q),pair=[[124,23],[236,17],[132,4]].find(([a,b])=>!p||a!==p.a&&a*b!==p.result);return {name:L[77].t,html:writtenMulRule()+writtenMulExample(...pair)};}
+// Alternative methods never use the current exercise as the free worked example.
+function altFormat(n){return String(Number(n.toPrecision(12))).replace('.',',');}
+function altCalc(kind,a,b,op='+'){
+ if(kind==='table'){
+  if(b<2||b>10||a<2||a>10)return null;
+  const base=b>5?5:b-1;
+  return {answer:a*b,body:'<p>'+a+' × '+b+' = ?</p><p>Если известен пример '+a+' × '+base+' = '+a*base+', прибавь ещё '+(b-base===1?'одну группу':'группы: '+(b-base))+' по '+a+'.</p><p>'+a*base+' + '+a*(b-base)+' = <b>'+a*b+'</b>.</p>'};
+ }
+
+ if(kind==='mul'){
+  const x=b>=10?b:a,y=b>=10?a:b,parts=String(x).split('').map((d,j)=>+d*10**(String(x).length-1-j)).filter(Boolean);
+  if(parts.length<2)return null;
+  return {answer:a*b,body:'<p>'+a+' × '+b+' = ?</p><p>Разложим '+x+' на '+parts.join(' + ')+'.</p><p>'+parts.map(n=>y+' × '+n+' = '+y*n).join('<br>')+'</p><p><b>'+parts.map(n=>y*n).join(' + ')+' = '+a*b+'</b></p>'};
+ }
+ if(kind==='div'){
+  const q=a/b;if(!Number.isInteger(q)||q<10)return null;
+  const t=Math.floor(q/10)*10,u=q-t;
+  return {answer:q,body:'<p>'+a+' ÷ '+b+' = ?</p><p>Выберем наибольшее круглое число десятков, которое подходит: '+b+' × '+t+' = '+b*t+'. Следующие десять дали бы '+b*(t+10)+', это больше '+a+'.</p><p>Остаётся '+a+' − '+b*t+' = '+b*u+'.</p><p>'+b*u+' ÷ '+b+' = '+u+'.</p><p><b>'+t+' + '+u+' = '+q+'</b></p>'};
+ }
+ if(kind==='round'){
+  const t=Math.round(b/10)*10,delta=t-b,plus=op==='+',n=plus?a+b:a-b,m=plus?a+t:a-t;
+  if(!delta||t===0||(!plus&&m<0))return null;
+  return {answer:n,body:'<p>'+a+' '+op+' '+b+' = ?</p><p>Заменим '+b+' близким круглым числом '+t+'.</p><p>'+a+' '+op+' '+t+' = '+m+'.</p><p>Компенсируем разницу '+Math.abs(delta)+': '+m+' '+((plus?-delta:delta)>=0?'+':'−')+' '+Math.abs(delta)+' = <b>'+n+'</b>.</p>'};
+ }
+ if(kind==='percent'){
+  const divisors={5:20,10:10,20:5,25:4,50:2,75:4},d=divisors[b];
+  if(!d)return null;
+  const k=b===75?3:1,r=a*k/d;
+  return {answer:r,body:'<p>Найдём '+b+'% от '+a+'.</p><p>'+b+'% = '+k+'/'+d+'. Значит, делим число на '+d+(k===3?' и умножаем на 3':'')+'.</p><p>'+a+' ÷ '+d+' = '+altFormat(a/d)+(k===3?'; '+altFormat(a/d)+' × 3 = '+altFormat(r):'')+'.</p><p><b>Ответ: '+altFormat(r)+'</b></p>'};
+ }
+ return null;
+}
+function alternateMethod(i,q=null){
+ let kind,description,examples;
+ const column=[28,41,113].includes(i);
+ if(i===3||i===42){kind='table';description='Если одно произведение забыто, можно восстановить его из уже известного примера, добавив одинаковые группы. Основной способ — таблица умножения.';examples=[[7,6],[8,4],[6,9]];}
+ else if(i===77){kind='mul';description='Разложение на разрядные слагаемые удобно для устного умножения, когда отдельные произведения легко посчитать.';examples=[[124,23],[136,12],[24,3]];}
+ else if(i===78){kind='div';description='Делим с помощью удобных кратных делителя. Этот способ удобен, если можно быстро подобрать круглое частное.';examples=[[936,12],[568,8],[624,6]];}
+ else if(column||i===1||i===2){kind='round';description='Округляем одно число до ближайшего десятка, затем компенсируем разницу. Это удобно для чисел, близких к круглым.';examples=i===2?[[53,29,'−'],[71,38,'−']]:[[47,29,'+'],[86,38,'+']];}
+ else if(i===7){kind='percent';description='Некоторые проценты удобнее представить обыкновенной дробью. 50% = 1/2, 25% = 1/4, 75% = 3/4, 20% = 1/5, 10% = 1/10, 5% = 1/20. Для остальных используй основной способ.';examples=[[120,25],[180,25],[80,25]];}
+ else return null;
+ let actual=null,parsed=null;
+ if(q){
+  const t=String(q[0]).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+  if(kind==='percent'){
+   const m=t.match(/(\d+)%\s+от\s+(\d+)/);
+   if(m)parsed=[+m[2],+m[1]];
+  }else{
+   const m=t.match(/^(?:Вычисли в столбик\.?\s*)?(\d+)\s*([+−–×÷-])\s*(\d+)\s*(?:=\s*\?|─+|$)/);
+   if(m){
+    const op=m[2]==='+'?'+':'−';
+    if((kind==='mul'||kind==='table')&&m[2]==='×'||kind==='div'&&m[2]==='÷'||kind==='round'&&/[+−–-]/.test(m[2]))parsed=[+m[1],+m[3],op];
+   }
+  }
+  if(!parsed)return null;
+  if(kind==='round')examples=parsed[2]==='−'?[[53,29,'−'],[71,38,'−'],[84,19,'−']]:[[47,29,'+'],[86,38,'+'],[132,39,'+']];
+  // In grade 3, division by a single digit may use compatible partial dividends.
+  // Suppress additional tab if a method is not useful for this task.
+  actual=altCalc(kind,...parsed);
+  if(!actual||Math.abs(actual.answer-Number(q[1]))>1e-8)return null;
+ }
+ const pair=examples.find(e=>!parsed||(e[0]!==parsed[0]&&Math.abs(altCalc(kind,...e).answer-Number(q[1]))>1e-8));
+ if(!pair)return null;
+ const example=altCalc(kind,...pair);
+ return {kind,description,example:example.body,actual:actual?.body||null,answer:actual?.answer};
+}
+function alternativeTextbook(i){
+ const a=alternateMethod(i);
+ return a?'<details class="card alternative-method"><summary>Другой способ решения</summary><div class="th"><p>'+a.description+'</p>'+(a.kind==='table'?'<p>Для запоминания таблицы удобно считать равными шагами: на 2 — 2, 4, 6, 8, 10; на 3 — 3, 6, 9, 12.</p>':'')+'<div class="rec"><b>Пример</b>'+a.example+'</div></div></details>':'';
+}
+
 function upperCourse(){
  const N=(a,b)=>rnd(a,b), P=a=>pick(a), F=x=>String(Math.round(x*1000000)/1000000).replace('.',','), Q=(q,a,e)=>[q,typeof a==='number'?Math.round(a*1000000)/1000000:a,e];
  const mc=(q,a,options,e)=>[q,String(a),e,[...new Set([String(a),...options.map(String)])].sort(()=>Math.random()-.5)];
  const lesson=(rule,steps)=>'<p>'+rule+'</p>'+workedExamples(steps);
  const add=(gr,t,e,rule,steps,gen,geo=false)=>{const i=L.length;L.push({t,e,gr,sec:geo?'geo':'math',th:lesson(rule,steps),g:()=>gen(0)});H[i]=[()=>gen(1),()=>gen(2)];ORD.push(i);};
  add(4,'Многозначные числа','123','Каждая цифра имеет разряд: единицы, десятки, сотни, тысячи, десятки тысяч. Значение цифры зависит от её места. Чтобы найти число, следующее за данным, прибавь 1.','В числе 34 582 цифра 4 означает 4 тысячи.|4 × 1000 = 4000.|Всего десятков: 3458, так как 34 582 = 3458 × 10 + 2.'.split('|'),d=>{let n=N(10000,99999)*(d===2?10:1)+d,k=N(0,2);if(k===0)return Q('Какое число идёт сразу после '+n+'?',n+1,'Прибавляем 1: '+n+' + 1 = '+(n+1)+'.');if(k===1)return Q('Сколько всего десятков в числе '+n+'?',Math.floor(n/10),'Делим на 10 и берём целую часть: '+Math.floor(n/10)+'.');return Q('Сколько всего сотен в числе '+n+'?',Math.floor(n/100),'Делим на 100 и берём целую часть: '+Math.floor(n/100)+'.');});
- add(4,'Умножение многозначных чисел','×','Разложи множитель на удобные части и умножь на каждую, затем сложи результаты. При записи в столбик учитывай разряд каждой цифры.',['124 × 23 = 124 × (20 + 3).','124 × 20 = 2480; 124 × 3 = 372.','2480 + 372 = 2852.'],d=>{let a=N(101,499+500*d),b=d?N(11,29+20*d):N(2,9),t=Math.floor(b/10)*10,u=b%10;return Q(a+' × '+b+' = ?',a*b,'Разложи множитель: '+a+' × '+t+' + '+a+' × '+u+' = '+a*t+' + '+a*u+' = '+a*b+'.');});
- add(4,'Деление многозначных чисел','÷','Деление проверяется умножением. При делении в столбик последовательно дели, умножай, вычитай и сноси следующую цифру.',['936 ÷ 12.','12 × 70 = 840. Осталось 96.','12 × 8 = 96, значит частное 78.'],d=>{let b=d?N(11,25+15*d):N(2,9),a=N(12,75+80*d);return Q(a*b+' ÷ '+b+' = ?',a,'Ищем частное: '+b+' × '+a+' = '+a*b+'. Проверка умножением подтверждает ответ '+a+'.');});
+ add(4,'Умножение многозначных чисел','×','Умножение в столбик.',[],d=>{let a=N(101,499+500*d),b=d?N(11,29+20*d):N(2,9);return Q(a+' × '+b+' = ?',a*b,'Проверка делением: '+a*b+' ÷ '+b+' = '+a+'.');});
+ L[L.length-1].th=writtenMulRule()+writtenMulExample(124,23);
+ add(4,'Деление в столбик','÷','Деление многозначных чисел в столбик.',[],d=>{let b=d?N(11,25+15*d):N(2,9),a=N(12,75+80*d);return Q(a*b+' ÷ '+b+' = ?',a,'Проверка: '+b+' × '+a+' = '+a*b+'.');});
+ L[L.length-1].th=ldTextbook();
  add(4,'Величины и единицы измерения','↔','Перед вычислением переведи величины в одинаковые единицы. 1 км = 1000 м; 1 кг = 1000 г; 1 час = 60 минут.',['3 км 250 м = 3000 м + 250 м.','3000 + 250 = 3250 м.'],d=>{let [u,v,m]=P([['км','м',1000],['кг','г',1000],['ч','мин',60],['м','см',100]]),a=N(2,9+5*d),b=N(1,m-1);return d===0?Q(a+' '+u+' = ? '+v,a*m,a+' × '+m+' = '+a*m+' '+v+'.'):d===1?Q(a+' '+u+' '+b+' '+v+' = ? '+v,a*m+b,'Переводим: '+a+' × '+m+' + '+b+' = '+(a*m+b)+'.'):Q(a+' '+u+' − '+b+' '+v+' = ? '+v,a*m-b,'Переводим в '+v+': '+a*m+' − '+b+' = '+(a*m-b)+'.');});
  add(4,'Скорость, время и расстояние','→','Расстояние равно скорости, умноженной на время: S = v × t. Скорость равна расстоянию, делённому на время. Время равно расстоянию, делённому на скорость.',['Машина ехала 60 км/ч 3 часа.','S = 60 × 3 = 180 км.'],d=>{let v=N(3,18+12*d)*5,t=N(2,8+d),a=v*t;return d===0?Q('Скорость '+v+' км/ч, время '+t+' ч. Какое расстояние (км)?',a,'S = v × t = '+v+' × '+t+' = '+a+'.'):d===1?Q('За '+t+' ч проехали '+a+' км. Найди скорость (км/ч).',v,'v = S ÷ t = '+a+' ÷ '+t+' = '+v+'.'):Q('Расстояние '+a+' км, скорость '+v+' км/ч. Сколько часов?',t,'t = S ÷ v = '+a+' ÷ '+v+' = '+t+'.');});
  add(4,'Площадь и периметр прямоугольника','▭','Периметр — сумма длин всех сторон: P = 2(a + b). Площадь — произведение длины и ширины: S = a × b.',['Длина 8 см, ширина 5 см.','P = 2 × (8 + 5) = 26 см.','S = 8 × 5 = 40 см².'],d=>{let a=N(4,20),b=N(2,a-1);return d===0?Q('Длина '+a+' см, ширина '+b+' см. Площадь (см²)?',a*b,'S = '+a+' × '+b+' = '+a*b+'.'):d===1?Q('Длина '+a+' см, ширина '+b+' см. Периметр (см)?',2*(a+b),'P = 2 × ('+a+' + '+b+') = '+2*(a+b)+'.'):Q('Площадь '+a*b+' см², ширина '+b+' см. Длина (см)?',a,'Длина = площадь ÷ ширина: '+a*b+' ÷ '+b+' = '+a+'.');},true);
@@ -3030,7 +3285,7 @@ const GUIDE_ITEMS=[
  {id:'formulas',title:'Справочник формул',selector:'#formula-open',tip:'Найди формулу по названию или классу и посмотри пример.',body:'В разделе «Темы» открой справочник формул. Выбери класс кнопками 1–9 либо «Все», чтобы найти формулы по всем классам. Кнопка «К теме» открывает соответствующий урок.'},
  {id:'interactive-figure',title:'Интерактивный чертёж',selector:'.math-visual-controls input',tip:'Передвигай ползунок и наблюдай, как меняются рисунок и вычисления.',body:'В учебнике некоторые темы содержат интерактивный чертёж. Меняй параметры ползунками и наблюдай результат.'},
  {id:'glossary',title:'Словарь терминов',selector:'#math-glossary',tip:'Здесь собраны математические термины. Можно найти нужное слово и прочитать определение.',body:'Во вкладке «Темы» нажми «Словарь» вверху справа. Введи название термина в поиск или выбери его из списка.'},
- {id:'levels',title:'Уровни сложности',selector:'.lv',tip:'Начни с лёгкого уровня. Следующий откроется после четырёх самостоятельных верных ответов из пяти.',body:'В каждой теме есть лёгкий, средний и сложный уровни. Чтобы открыть следующий, реши самостоятельно не менее 4 из 5 заданий. Во время тренировки можно переключаться между открытыми уровнями.'},
+ {id:'levels',title:'Уровни сложности',selector:'.lv',tip:'Начни с лёгкого уровня. Следующий откроется после четырёх самостоятельных верных ответов из пяти.',body:'В каждой теме есть лёгкий, средний и сложный уровни. За 3 самостоятельных верных ответа из 5 получишь одну звезду, за 4 — две, за 5 — три. Чтобы открыть следующий уровень, реши самостоятельно не менее 4 из 5 заданий. Во время тренировки можно переключаться между открытыми уровнями.'},
  {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на флажок, чтобы сохранить эту тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если снять флажок в списке, его можно вернуть до ухода со страницы.'},
  {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. Чтобы исправить ошибку, реши два задания подряд без ошибок и без просмотра полного решения.'},
  {id:'daily-lesson-ex',title:'Урок на сегодня',selector:'#my-lesson',tip:'Выбери класс и начни персональный урок. Здесь видна дневная цель.',body:'Открой «Урок на сегодня» во вкладке «Упражнения» после выбора класса. Здесь виден дневной прогресс всех тренировок. Длина урока подбирается по оставшейся цели, но можно выбрать 5, 10 или 20 заданий. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
@@ -3374,14 +3629,61 @@ function openFormulaReference(back,prefs={grade:0,query:'',y:0,offset:0}){
  render();restoreScroll(prefs.y);
 }
 
+
+// Each topic has a specific worked procedure and concrete verification, keyed by stable ID.
+const LESSON_METHODS={"0":[["Раздели число на десятки и единицы","Назови число по разрядам","Для следующего числа прибавь одну единицу"],"47 = 40 + 7; обратная проверка: 40 + 7 = 47."],"1":[["Разложи второе число на десятки и единицы","Прибавь десятки, затем единицы","Если единиц стало 10 или больше, собери новый десяток"],"38 + 25 = 38 + 20 + 5 = 63; проверка: 63 − 25 = 38."],"2":[["Раздели вычитаемое на десятки и единицы","Вычти каждую часть по очереди","Если нужно, разменяй десяток на 10 единиц"],"63 − 25 = 63 − 20 − 5 = 38; проверка: 38 + 25 = 63."],"3":[["Определи, сколько предметов в каждой группе","Определи количество одинаковых групп","Запиши произведение и найди его по таблице"],"4 × 3 = 12; проверка: 4 + 4 + 4 = 12."],"4":[["Определи делимое и делитель","Найди в таблице умножения произведение, равное делимому","Запиши второй множитель как частное"],"18 ÷ 9 = 2; проверка: 9 × 2 = 18."],"5":[["Вычисли действия внутри скобок","Выполни умножение и деление слева направо","Выполни сложение и вычитание слева направо"],"2 + 3 × 4 = 2 + 12 = 14; умножение сделано раньше сложения."],"6":[["Определи целое","По знаменателю выясни количество равных частей","По числителю выясни, сколько частей берём"],"3/4 от 20: 20 ÷ 4 × 3 = 15; одна часть 5, четыре части дают 20."],"7":[["Прими исходное число за 100%","Раздели его на 100, чтобы найти 1%","Умножь на нужное число процентов"],"15% от 200: 200 ÷ 100 × 15 = 30; 30 ÷ 200 × 100 = 15%."],"8":[["Укажи, какая величина соответствует 100%","Запиши отношение известной части и целого","Найди искомое и учти увеличение или уменьшение"],"200 при скидке 15%: скидка 30, цена 170; 170 + 30 = 200."],"9":[["Назови неизвестный компонент","Примени соответствующее обратное действие","Подставь найденное значение в исходное уравнение"],"x + 5 = 12 → x = 7; 7 + 5 = 12."],"10":[["Считай предметы по одному","Каждый предмет отмечай только один раз","Назови последнее число"],"● ● ● ● ● → 5; пересчитай в обратном направлении: всё равно 5."],"11":[["Сравни количества или отметки на числовой прямой","Поставь знак открытой стороной к большему числу","Если числа равны, запиши знак равенства"],"4 &lt; 7; прочитай: четыре меньше семи."],"12":[["Определи целое и известную часть","Вычти известную часть из целого","Соедини две части обратно"],"7 − 3 = 4; 3 + 4 = 7."],"13":[["Определи, добавляют предметы или убирают","Запиши нужный знак действия","Посчитай результат"],"3 + 4 = 7; 7 − 4 = 3."],"14":[["Выдели один десяток","Посчитай оставшиеся единицы","Запиши десятки и единицы по разрядам"],"10 + 6 = 16; в записи 16 один десяток и шесть единиц."],"15":[["Определи, сколько не хватает до 10 или сколько единиц нужно убрать до 10","Раздели второе число на две части","Выполни действия последовательно"],"8 + 5 = 8 + 2 + 3 = 13; 13 − 5 = 8."],"16":[["Уточни, откуда начинается счёт","Назови первый предмет","Считай по очереди, пока не найдёшь нужное место"],"🐱 🐶 🐭: собака вторая слева и вторая справа."],"17":[["Посмотри на знак действия","Назови компоненты слева от равенства","Назови результат справа"],"9 − 4 = 5: уменьшаемое 9, вычитаемое 4, разность 5; 5 + 4 = 9."],"18":[["Определи, чего не хватает: части или целого","Выбери обратное действие","Подставь найденное число вместо пропуска"],"□ + 3 = 8 → 8 − 3 = 5; 5 + 3 = 8."],"19":[["Назови первое число","Прибавляй один и тот же шаг","Продолжи столько раз, сколько требуется"],"5 → 10 → 15 → 20; каждая разность равна 5."],"20":[["Прочитай вопрос","Нарисуй известные количества и искомое","Выбери сложение или вычитание"],"Было 5, добавили 3: 5 + 3 = 8; 8 − 3 = 5."],"21":[["Поставь начало отрезка у нулевой отметки линейки","Прочитай отметку конца","При переводе вспомни 1 дм = 10 см"],"3 дм = 30 см; 30 ÷ 10 = 3 дм."],"22":[["Посчитай стороны и углы","Проверь, есть ли прямые углы","Назови фигуру по её признакам"],"△: три стороны и три угла. У квадрата четыре равные стороны и четыре прямых угла."],"23":[["Встань мысленно лицом в нужную сторону","Найди предмет, относительно которого спрашивают","Определи положение второго предмета"],"🍎 🍐 🍇: груша между яблоком и виноградом, слева от винограда."],"24":[["Сравни соседние элементы","Сформулируй правило изменения","Примени его к следующему элементу"],"2, 4, 6, 8: 4 − 2 = 2, 6 − 4 = 2, 8 − 6 = 2."],"25":[["Прочитай название строки","Прочитай название столбца","Найди клетку на их пересечении"],"Если в строке «А» и столбце «Пн» стоит 4, ответ 4. Проверь оба заголовка."],"26":[["Прочитай цифру десятков","Умножь её на десять","Прибавь цифру единиц"],"63 = 6 × 10 + 3; разложение возвращает 63."],"27":[["Сравни десятки","Если они одинаковы, сравни единицы","Запиши знак сравнения"],"45 &gt; 38, потому что 4 десятка больше 3 десятков."],"28":[["Запиши разряды один под другим","Выполни действие с единицами, затем десятками","Учти перенос или размен десятка"],"47 + 25 = 72: 7 + 5 = 12, пишем 2 и переносим 1; 72 − 25 = 47."],"29":[["Выбери применяемое свойство сложения","Переставь или сгруппируй слагаемые","Сравни результат с исходным выражением"],"23 + 45 = 45 + 23 = 68; 68 − 45 = 23."],"30":[["Найди самые внутренние скобки","Вычисли их значение","Перепиши выражение и продолжи в правильном порядке"],"(20 − 5) + 3 = 15 + 3 = 18; сначала выполнены скобки."],"31":[["Выбери общую единицу длины","Переведи величины по таблице единиц","Выполни действие только после перевода"],"2 м + 30 см = 200 см + 30 см = 230 см; это 2 м 30 см."],"32":[["Прочитай массы и единицы","Если требуется сумма или разность, запиши действие","Подпиши килограммы"],"7 кг + 3 кг = 10 кг; 10 кг − 3 кг = 7 кг."],"33":[["Прочитай короткую часовую стрелку","Прочитай минутную стрелку, считая деления по 5","При переводе используй 60 минут в часе"],"2 ч 15 мин = 135 мин; 135 мин = 2 × 60 + 15."],"34":[["Найди полную стоимость покупок","Вычти стоимость из уплаченной суммы","Укажи сдачу"],"50 − (24 + 16) = 10; 40 + 10 = 50."],"35":[["Найди, что требуется узнать сначала","Запиши первое действие","Используй его результат во втором действии"],"12 − 3 − 2 = 9 − 2 = 7; 7 + 2 + 3 = 12."],"36":[["Определи, сказано «на» или «в»","Выбери сложение или вычитание для «на», умножение или деление для «в»","Выполни действие"],"8 на 3 больше — 11; в 3 раза больше — 24. Проверка: 11 − 8 = 3, 24 ÷ 8 = 3."],"37":[["Найди вершины и соединяющие их отрезки","Проверь, замкнута ли ломаная","При проверке прямого угла используй угол прямоугольника"],"У незамкнутой ломаной из 4 последовательных точек 3 звена; у квадрата 4 стороны."],"38":[["Подпиши длины всех сторон","Сложи их","Для равных сторон можно использовать умножение"],"Прямоугольник 5 см на 3 см: 5 + 3 + 5 + 3 = 16 см; 2 × (5 + 3) = 16 см."],"39":[["Выдели сотни, десятки и единицы","Умножь цифры на значения разрядов","Сложи разрядные слагаемые"],"346 = 300 + 40 + 6; 300 + 40 + 6 = 346."],"40":[["Сравни сотни","При равенстве сотен сравни десятки","Если и они равны, сравни единицы"],"634 &gt; 581: сотен 6 больше, чем 5."],"41":[["Запиши разряды один под другим","Считай от единиц к сотням","При необходимости переноси или занимай один старший разряд"],"358 + 267 = 625; 625 − 267 = 358."],"42":[["Определи множители или делитель","Найди равенство в таблице","Свяжи умножение и деление обратным действием"],"7 × 6 = 42; 42 ÷ 7 = 6 и 42 ÷ 6 = 7."],"43":[["Для умножения разложи множитель по разрядам","Для деления выбери слагаемые, каждое из которых делится без остатка","Сложи результаты отдельных действий"],"52 ÷ 4 = 40 ÷ 4 + 12 ÷ 4 = 13; 13 × 4 = 52."],"44":[["Найди наибольшее кратное делителя, не превышающее делимое","Выдели частное и вычти это кратное","Укажи остаток"],"29 = 6 × 4 + 5; остаток 5 меньше 6."],"45":[["Определи количество равных частей","Раздели целое на это количество","Возьми требуемое число частей"],"Четверть 12: 12 ÷ 4 = 3; 3 × 4 = 12."],"46":[["Определи, какие единицы нужно перевести","Используй 1 км = 1000 м и 1 см = 10 мм","Умножай при переходе к меньшим единицам"],"2 км = 2000 м; 2000 ÷ 1000 = 2 км."],"47":[["Выбери одинаковые единицы массы","Переведи через соотношение 1 кг = 1000 г, 1 ц = 100 кг, 1 т = 1000 кг","Выполни вычисление"],"3 ц = 300 кг; 300 ÷ 100 = 3 ц."],"48":[["Уточни, между какими единицами нужен перевод","Используй календарь для месяцев и дней","Для постоянных соотношений выполни умножение или деление"],"2 суток = 48 ч; 48 ÷ 24 = 2. Не все месяцы имеют 30 дней."],"49":[["Определи, сколько единичных квадратов укладывается в фигуре","У прямоугольника умножь длину на ширину в одинаковых единицах","Запиши квадратные единицы"],"4 см × 3 см = 12 см²; 3 ряда по 4 квадрата дают 12."],"50":[["Соедини каждый предмет первой группы с одним предметом второй","Посмотри, остались ли непарные предметы","Сравни количества"],"● ● ● ● и ● ● ●: один предмет без пары, 4 больше 3."],"51":[["Посчитай предметы","Если предметов нет, запиши 0","Отличай число от цифр, которыми оно записано"],"Пустая коробка: 0 предметов. Число 10 записано цифрами 1 и 0."],"52":[["Найди начальное число","При сложении двигайся вправо, при вычитании — влево","Отсчитай нужное число равных шагов"],"3 → 4 → 5 → 6: три шага вправо, 3 + 3 = 6. Назад получим 3."],"53":[["Назови первое слагаемое","Добавь по одному второе количество","Назови последнее число"],"3 + 2 → 4 → 5; проверка: 5 − 2 = 3."],"54":[["Назови исходное количество","Убери столько предметов, сколько указано","Посчитай оставшиеся"],"7 − 3 = 4; 4 + 3 = 7."],"55":[["Выдели десяток и единицы","При необходимости дополни число до 10","Прибавь оставшиеся единицы"],"8 + 5 = 10 + 3 = 13; 13 − 5 = 8."],"56":[["Выдели десяток и единицы","Если нужно, сначала вычти до круглого десятка","Убери остаток вычитаемого"],"13 − 5 = 10 − 2 = 8; 8 + 5 = 13."],"57":[["Прочитай выражение слева направо","Вычисли первое действие","Подставь результат во второе"],"4 + 3 − 2 = 7 − 2 = 5; 5 + 2 = 7."],"58":[["Посмотри на показание весов","Назови число и единицу массы","Сравни или сложи показания в килограммах"],"3 кг + 2 кг = 5 кг; 5 кг − 2 кг = 3 кг."],"59":[["Определи, сколько литров было","При добавлении сложи, при расходе вычти","Назови ответ в литрах"],"5 л − 2 л = 3 л; 3 л + 2 л = 5 л."],"60":[["Посмотри на короткую стрелку","При целых часах длинная стрелка стоит на 12","Назови час"],"Короткая стрелка на 4, длинная на 12 — 4 часа."],"61":[["Назови день недели","Отсчитай по порядку указанное количество дней","После воскресенья снова начни с понедельника"],"Понедельник → вторник → среда: через два дня среда."],"62":[["Отметь точки","Посмотри, ограничена ли линия концами","Посчитай звенья ломаной"],"A •────• B: отрезок AB имеет два конца."],"63":[["Рассмотри форму тела","Найди плоские или круглые поверхности","Сравни признаки куба, шара, цилиндра и конуса"],"Куб имеет 6 квадратных граней, а шар не имеет плоских граней."],"64":[["Разложи предметы по парам","Если все предметы в парах, число чётное","Если один остался, число нечётное"],"6 = 2 + 2 + 2 — чётное; 7 = 2 + 2 + 2 + 1 — нечётное."],"65":[["Сложи стоимости монет","Сравни с ценой","Если уплачено больше, вычисли сдачу"],"Цена 8, монета 10: сдача 2; 8 + 2 = 10."],"66":[["Собери группы по 10","Посчитай десятки","Добавь оставшиеся единицы"],"4 десятка и 2 единицы — 42; 40 + 2 = 42."],"67":[["Представь круглые числа десятками","Сложи или вычти количество десятков","Умножь результат на 10"],"30 + 40 = 7 десятков = 70; 70 − 40 = 30."],"68":[["Определи ближайший десяток в нужном направлении","Разбей второе число на подходящие части","Выполни оба действия"],"38 + 7 = 38 + 2 + 5 = 45; 45 − 7 = 38."],"69":[["Выбери строку таблицы первого множителя","Найди столбец второго","Прочитай произведение"],"3 × 4 = 12; 3 + 3 + 3 + 3 = 12."],"70":[["Запиши известное произведение","Раздели произведение на один из множителей","Получи другой множитель"],"3 × 4 = 12; 12 ÷ 3 = 4; 4 × 3 = 12."],"71":[["Раздели целое на 2, 3 или 4 равные части","Найди размер одной части","Укажи, какая это доля"],"Треть 12 = 12 ÷ 3 = 4; три части дают 12."],"72":[["Запиши начальный объём","Сложи все добавления и вычти расходы","Подпиши литры"],"20 + 15 − 8 = 27 л; 27 + 8 − 15 = 20 л."],"73":[["Прочитай обозначения осей или заголовки таблицы","Определи высоту нужного столбца по шкале","Сравни или сложи значения по вопросу"],"Столбцы А = 4, Б = 7: всего 11, разница 3; 7 − 4 = 3."],"74":[["Сравни первые соседние элементы","Определи число или действие, которое повторяется","Проверь правило на всей известной части ряда"],"4, 7, 10, 13: каждый шаг +3; следующий 16."],"75":[["Найди предполагаемую ось симметрии","Сравни точки по обе стороны оси","Проверь, что при сгибании части совпадут"],"У квадрата ось через середины противоположных сторон: половины совпадают."],"76":[["Определи разряд каждой цифры справа налево","Запиши числовое значение цифры","Сложи все разрядные слагаемые"],"34 582 = 30 000 + 4000 + 500 + 80 + 2; сумма возвращает исходное число."],"77":[["Запиши множители единицами под единицами","Умножай справа налево с переносами","Сдвинь строки неполных произведений и сложи их"],"124 × 23 = 2852; 2852 ÷ 23 = 124."],"78":[["Начни делить с первых цифр делимого","Запиши цифру частного, умножь, вычти и снеси следующую цифру","Не пропускай нули в частном"],"936 ÷ 12 = 78; 12 × 78 = 936. При остатке добавь его к произведению."],"79":[["Выбери общую единицу измерения","Переведи все данные в неё","Вычисли и подпиши единицу результата"],"3 км 250 м = 3250 м; 3250 м = 3 км 250 м."],"80":[["Запиши данные и искомое в единицах, согласованных по времени","Выбери S = vt, v = S/t или t = S/v","Подставь данные и вычисли"],"60 км/ч × 3 ч = 180 км; 180 ÷ 3 = 60 км/ч."],"81":[["Определи, нужна площадь или периметр","Подставь длину и ширину в S = ab или P = 2(a+b)","Запиши см² или см соответственно"],"8 см × 6 см = 48 см²; P = 2 × (8 + 6) = 28 см."],"82":[["Определи делитель","Примени подходящий признак делимости или выполни деление","Если остаток 0, число делится нацело"],"126 делится на 9: 1 + 2 + 6 = 9; 9 × 14 = 126."],"83":[["Выпиши делители чисел или разложи числа на простые множители","Для НОД выбери максимальный общий делитель","Для НОК найди наименьшее общее кратное"],"НОД(12,18) = 6; НОК(12,18) = 36; 6 × 36 = 12 × 18."],"84":[["Определи, равны ли знаменатели","Если нужно, приведи дроби к общему знаменателю","Сравни или выполни действие с числителями"],"1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2; 1/2 − 1/6 = 1/3."],"85":[["Запиши число целыми и дробными разрядами","При сложении и вычитании выровняй запятые","Выполни действие и поставь запятую под запятыми"],"2,35 + 1,4 = 3,75; 3,75 − 1,4 = 2,35."],"86":[["При умножении временно убери запятые","Отсчитай в результате общее количество дробных цифр","При делении перенеси запятую в обоих числах так, чтобы делитель стал целым"],"1,2 × 0,3 = 0,36; 0,36 ÷ 0,3 = 1,2."],"87":[["Совмести центр транспортира с вершиной","Совмести нулевую отметку с одним лучом","Прочитай градусную меру второго луча"],"90° — прямой угол, 45° — острый, 120° — тупой."],"88":[["Определи положение числа относительно нуля","Сравни числа на числовой прямой","Для модуля возьми расстояние до нуля"],"−5 &lt; −2; |−5| = 5. Модуль неотрицателен."],"89":[["Определи знак результата по знакам двух чисел","Выполни действие с модулями","Запиши результат с нужным знаком"],"(−6) × 4 = −24; −24 ÷ 4 = −6."],"90":[["Запиши отношения в одинаковом порядке","Перемножь крайние и средние члены","Реши полученное уравнение"],"3/5 = x/20 → 5x = 60 → x = 12; 3 × 20 = 5 × 12."],"91":[["Умножь множитель перед скобками на каждое слагаемое","Собери подобные слагаемые","Сложи их коэффициенты"],"3(x + 2) − x = 2x + 6; при x = 2 обе записи дают 10."],"92":[["Раскрой скобки и приведи подобные","Выполни одинаковые действия с обеими частями, оставив неизвестное","Раздели на коэффициент при x, если он ненулевой"],"3x + 7 = 22 → 3x = 15 → x = 5; 3 × 5 + 7 = 22."],"93":[["Начни в начале координат","Отложи первую координату по горизонтали","Отложи вторую по вертикали"],"A(−2; 3): 2 клетки влево, 3 вверх, II четверть."],"94":[["Определи основание и показатель","Раскрой степень как произведение одинаковых множителей","При преобразовании используй правило для одинаковых оснований"],"2³ × 2² = 2⁵ = 32; 8 × 4 = 32."],"95":[["Раздели числовой коэффициент и буквенную часть","Найди одинаковые буквенные части со степенями","Сложи только коэффициенты подобных членов"],"3x² + 5x² − x = 8x² − x; при x = 2 обе записи дают 30."],"96":[["Распознай квадрат суммы, разности или разность квадратов","Подставь выражения в соответствующую формулу","Раскрой и приведи подобные"],"(x + 4)² = x² + 8x + 16; при x = 2 обе стороны равны 36."],"97":[["Определи коэффициенты k и b в y = kx + b","Подставь два значения x и вычисли y","Построй две точки и проведи прямую"],"y = 2x + 1: (0;1), (2;5); 2 × 2 + 1 = 5."],"98":[["Приведи оба уравнения к стандартной форме","Выбери подстановку или сложение для исключения переменной","Найди вторую переменную и проверь пару"],"x + y = 7, x − y = 1 → x = 4, y = 3; 4 + 3 = 7 и 4 − 3 = 1."],"99":[["Отметь известные углы треугольника","Примени сумму 180° и свойства равных сторон","Найди неизвестный угол"],"Углы 50° и 60°: третий 70°; 50 + 60 + 70 = 180."],"100":[["Проверь, что подкоренное число неотрицательно","Найди неотрицательное число, квадрат которого равен ему","Запиши арифметический корень"],"√81 = 9; 9² = 81, при этом 9 ≥ 0."],"101":[["Определи a, b, c и проверь a ≠ 0","Вычисли D = b² − 4ac и определи число корней","При D ≥ 0 используй формулу корней"],"x² − 5x + 6 = 0: D = 1, x = 2 или 3; подстановка обоих даёт 0."],"102":[["Собери переменные в одной части, числа в другой","Раздели обе части на коэффициент","Если он отрицательный, поменяй знак неравенства"],"−2x &lt; 6 → x &gt; −3; x = 0 подходит, x = −4 не подходит."],"103":[["Найди допустимые значения переменной","Разложи числитель и знаменатель на множители","Сокращай только общие ненулевые множители или приводи к общему знаменателю"],"(x² − 4)/(x − 2) = x + 2 при x ≠ 2; при x = 3 значение 5."],"104":[["Найди прямой угол и гипотенузу","Запиши c² = a² + b²","Вычисли неизвестную сторону и возьми положительный корень"],"Катеты 3 и 4: c = √25 = 5; 3² + 4² = 5²."],"105":[["Определи вид фигуры","Подпиши основания и перпендикулярную высоту","Выбери формулу площади для этой фигуры"],"Трапеция с основаниями 6, 10 и высотой 4: (6 + 10) × 4 ÷ 2 = 32."],"106":[["Определи первый член a₁ и разность d","Найди aₙ = a₁ + (n − 1)d","Для суммы используй Sₙ = n(a₁ + aₙ)/2"],"2, 5, 8, 11: d = 3, a₄ = 11; S₄ = 4 × (2 + 11)/2 = 26."],"107":[["Определи первый член b₁ и знаменатель q","Найди bₙ = b₁qⁿ⁻¹","Для суммы конечной прогрессии используй формулу или сложи члены"],"3, 6, 12, 24: q = 2, b₄ = 3 × 2³ = 24; S₄ = 45."],"108":[["Определи знак a и направление ветвей","Найди вершину x₀ = −b/(2a), затем y₀","Найди дополнительные точки, учитывая симметрию"],"y = x² − 6x + 5: вершина (3; −4), корни 1 и 5; f(1) = f(5) = 0."],"109":[["Перечисли равновозможные исходы","Посчитай благоприятные исходы","Раздели их число на общее число исходов"],"Чётная грань кубика: 3 из 6, P = 1/2; 0 ≤ P ≤ 1."],"110":[["Вычти координаты начала вектора из координат конца","Для суммы складывай одноимённые координаты","Длину вычисли как √(x² + y²)"],"A(1;2), B(4;6): AB = (3;4), длина 5; 3² + 4² = 25."],"111":[["Отметь выбранный острый угол","Определи противолежащий и прилежащий катеты и гипотенузу","Выбери sin, cos или tg и подставь длины"],"При катетах 3 и 4 и гипотенузе 5: sin α = 3/5, cos α = 4/5; 9/25 + 16/25 = 1."],"112":[["Найди разряд округления","Посмотри на следующую справа цифру","Увеличь нужный разряд при 5–9, остальные справа замени нулями"],"3486 до сотен = 3500; разность 14 меньше 50."],"113":[["Запиши числа так, чтобы разряды совпадали","Выполни действие от младших к старшим разрядам с переносами или заимствованием","Проверь обратным действием"],"12 345 + 6789 = 19 134; 19 134 − 6789 = 12 345."],"114":[["Выполни самые внутренние скобки","В каждой части соблюдай порядок умножения и деления","Закончи сложением и вычитанием"],"(48 − 12) ÷ 6 + 9 × 2 = 6 + 18 = 24."],"115":[["Запиши цену за одну вещь, количество и стоимость","Выбери формулу C = p × n или обратное действие","Подпиши денежные единицы"],"30 × 4 = 120; 120 ÷ 4 = 30."],"116":[["Приведи длину, ширину и высоту к одной единице","Вычисли V = abc или V = a³ для куба","Запиши кубические единицы"],"2 × 3 × 4 = 24 см³; 4 слоя по 6 см³ дают 24."],"117":[["Найди общий делитель числителя и знаменателя","Раздели оба на него или умножь оба на одно ненулевое число","При необходимости повтори сокращение"],"12/18 = 2/3; 12 × 3 = 18 × 2."],"118":[["Для перевода в неправильную дробь умножь целое на знаменатель и прибавь числитель","Для обратного перевода раздели числитель с остатком","Запиши целую часть и остаток"],"2 1/3 = 7/3; 7 = 3 × 2 + 1."],"119":[["При умножении перемножь числители и знаменатели","При делении на ненулевую дробь переверни вторую и умножь","Сократи итоговую дробь"],"2/3 ÷ 4/5 = 2/3 × 5/4 = 5/6; 5/6 × 4/5 = 2/3."],"120":[["Сравни целые части и цифры дробных разрядов слева направо","Для округления найди заданный разряд","По соседней цифре реши, увеличивать ли его"],"3,476 ≈ 3,48 до сотых; разность 0,004 меньше 0,005."],"121":[["Сложи все значения","Посчитай количество значений","Раздели сумму на количество"],"Среднее 4, 7 и 10 равно 21 ÷ 3 = 7; 7 × 3 = 21."],"122":[["Определи знаки и модули чисел","При вычитании замени его сложением противоположного числа","Сложи модули при одинаковых знаках или вычти меньший из большего при разных"],"−7 + 3 = −4; −4 − 3 = −7."],"123":[["Запиши масштаб и переведи единицы в одинаковые","Для реального расстояния умножь длину на плане на знаменатель масштаба","Для расстояния на плане раздели"],"Масштаб 1:1000: 3 см → 3000 см = 30 м; 3000 ÷ 1000 = 3 см."],"124":[["Определи, постоянное отношение или произведение у величин","Запиши y = kx или y = k/x","Найди k по известной паре и вычисли неизвестное"],"При y = 3x: x = 4, y = 12; 12/4 = 3. При y = 12/x: x = 4, y = 3; 4 × 3 = 12."],"125":[["Найди радиус или раздели диаметр на два","Выбери C = 2πr или S = πr²","Подставь число и укажи линейные либо квадратные единицы"],"r = 3 см: C = 6π см, S = 9π см²; диаметр 6 см, C = πd."],"126":[["Упорядочь ряд","Найди средний элемент или среднее двух центральных","Для моды посчитай частоты, для размаха вычти минимум из максимума"],"2, 3, 3, 7, 10: медиана 3, мода 3, размах 8."],"127":[["Найди общий множитель или узнаваемую формулу","Вынеси множитель за скобки или примени формулу","Повтори, если возможна дальнейшая факторизация"],"6x² + 9x = 3x(2x + 3); раскрытие скобок возвращает 6x² + 9x."],"128":[["Раскрой скобки и приведи подобные","Вычти одно и то же выражение из обеих частей, чтобы собрать x в одной стороне","Раздели на ненулевой коэффициент"],"5x + 2 = 3x + 10 → 2x = 8 → x = 4; 22 = 22."],"129":[["Отметь параллельные прямые и секущую","Определи тип пары углов","Используй равенство или сумму 180°"],"Если один внутренний односторонний угол 110°, другой 70°; 110 + 70 = 180."],"130":[["Сопоставь соответствующие вершины","Проверь один из трёх признаков равенства","Сделай вывод о равенстве соответствующих элементов"],"Две стороны 3 и 4 с углом 60° равны соответственно у двух треугольников: выполняется первый признак."],"131":[["Выбери вершину и противоположную сторону","Для медианы найди середину, для биссектрисы половины угла, для высоты перпендикуляр","Подпиши построенный отрезок"],"Медиана к стороне 10 см делит её на 5 и 5 см; высота образует 90° с прямой стороны."],"132":[["Проверь допустимость подкоренных выражений","Выдели полный квадрат и вынеси его корень","Собери подобные радикалы"],"√72 = √(36 × 2) = 6√2; (6√2)² = 72."],"133":[["Приведи уравнение к виду x² + bx + c = 0","Найди сумму −b и произведение c","Подбери корни или проверь уже найденные"],"x² − 7x + 12 = 0: 3 + 4 = 7, 3 × 4 = 12; корни 3 и 4."],"134":[["Запиши ограничения на знаменатели","Умножь обе части на общий ненулевой знаменатель","Реши новое уравнение и отбрось недопустимые корни"],"6/(x − 1) = 3, x ≠ 1 → x = 3; 6/(3 − 1) = 3."],"135":[["Сопоставь углы и соответствующие стороны","Определи коэффициент подобия","Составь пропорцию и найди длину"],"Стороны 3, 4, 5 и 6, 8, 10: коэффициент 2, все отношения равны."],"136":[["Найди дугу, на которую опирается угол","Определи, центральный это угол или вписанный","Используй отношение 2:1 для одной и той же дуги"],"Дуга 100° даёт центральный угол 100° и вписанный 50°; 2 × 50 = 100."],"137":[["Найди действительные нули трёхчлена","Отметь их на числовой прямой и определи знак на интервалах","Выбери интервалы по знаку неравенства и учти строгость"],"x² − 4 &gt; 0: x &lt; −2 или x &gt; 2; при x = 3 выражение 5, при x = 0 равно −4."],"138":[["Вырази одну переменную через другую или выполни подходящее преобразование","Реши полученное уравнение и восстанови вторую переменную","Проверь каждую пару в обоих исходных уравнениях"],"x + y = 5, xy = 6: пары (2;3), (3;2); сумма 5 и произведение 6."],"139":[["Разбей выбор на последовательные этапы","Посчитай допустимые варианты для каждого этапа","Перемножь числа, если для каждого предыдущего выбора одинаково много продолжений"],"3 футболки и 2 брюки: 3 × 2 = 6 сочетаний; можно перечислить по 2 для каждой футболки."],"140":[["Запиши sin²α + cos²α = 1","Вырази квадрат неизвестной функции","При извлечении корня учти четверть или условие об остром угле"],"При остром α и sin α = 3/5: cos α = 4/5; 9/25 + 16/25 = 1."],"141":[["Определи число сторон n","Вычисли сумму внутренних углов (n − 2) × 180°","Для правильного многоугольника раздели сумму на n"],"Правильный шестиугольник: сумма 720°, один угол 120°; 6 × 120° = 720°."]};
+
+function lessonDiagramHtml(i){
+ const frame=(label,body,caption)=>'<figure class="lesson-diagram"><svg viewBox="0 0 280 150" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg><figcaption>'+caption+'</figcaption></figure>';
+ const tx=(x,y,t)=>'<text x="'+x+'" y="'+y+'" fill="currentColor" font-size="12" text-anchor="middle">'+t+'</text>';
+ const line=(x1,y1,x2,y2,attr='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="currentColor" stroke-width="1.7" '+attr+'/>';
+ if(i===7||i===8){
+  const cells=Array.from({length:100},(_,n)=>'<rect x="'+(75+n%10*12)+'" y="'+(8+Math.floor(n/10)*12)+'" width="10" height="10" rx="1" fill="'+(n<15?'#39845d':'var(--line)')+'"/>').join('');
+  return frame('15 из 100 клеток закрашены',cells+tx(135,144,'15 / 100 = 15%'),'15 закрашенных клеток из 100 — это 15%.');
+ }
+ if(i===97||i===108){
+  const x=t=>25+(t+1)*31,y=t=>96-t*10;
+  let grid='';for(let t=-1;t<=7;t++){grid+=line(x(t),10,x(t),139,'opacity=".15"');grid+=tx(x(t),119,t);}
+  for(let t=-4;t<=8;t++){grid+=line(16,y(t),276,y(t),'opacity=".15"');if(t%2===0&&t!==0)grid+=tx(10,y(t)+4,t);}
+  grid+=line(16,y(0),276,y(0))+line(x(0),10,x(0),139)+tx(274,98,'x')+tx(x(0)+10,15,'y');
+  if(i===97){
+   const path=line(x(-1),y(-1),x(3),y(7),'style="stroke:#39845d;stroke-width:3"');
+   return frame('График y = 2x + 1',grid+path+'<circle cx="'+x(0)+'" cy="'+y(1)+'" r="4" fill="#39845d"/><circle cx="'+x(2)+'" cy="'+y(5)+'" r="4" fill="#39845d"/>'+tx(x(0)+20,y(1)-5,'(0;1)')+tx(x(2)+22,y(5)-5,'(2;5)'),'Линейная функция y = 2x + 1 проходит через две показанные точки.');
+  }
+  const ps=Array.from({length:51},(_,k)=>{const t=.5+k*.1;return x(t)+','+y(t*t-6*t+5);}).join(' ');
+  return frame('График y = x² − 6x + 5',grid+'<polyline points="'+ps+'" fill="none" stroke="#39845d" stroke-width="3"/><circle cx="'+x(3)+'" cy="'+y(-4)+'" r="3" fill="#39845d"/>','Парабола пересекает ось x при x = 1 и x = 5; вершина (3; −4).');
+ }
+ if(i===110){
+  return frame('Вектор с координатами 3 и 4',line(25,120,260,120)+line(25,120,25,10)+line(65,100,125,100,'stroke-dasharray="4 4"')+line(125,100,125,20,'stroke-dasharray="4 4"')+'<path d="M65 100L125 20l-14 6m14 -6l-3 15" fill="none" stroke="#39845d" stroke-width="3"/>'+tx(55,113,'A')+tx(135,18,'B')+tx(95,114,'3')+tx(140,62,'4'),'От A до B: 3 единицы вправо, 4 вверх. Длина вектора — 5.');
+ }
+ if(i===129)return frame('Параллельные прямые и секущая',line(15,43,265,43)+line(15,105,265,105)+line(165,8,95,142)+tx(142,62,'α')+tx(142,96,'β'),'Секущая пересекает две параллельные прямые. Односторонние внутренние углы дают 180°.');
+ if(i===130||i===135){
+  const a=i===130?'M25 120L85 120L25 40Z M145 120L205 120L145 40Z':'M25 120L55 120L25 80Z M145 120L205 120L145 40Z';
+  return frame(i===130?'Два равных прямоугольных треугольника':'Два подобных треугольника','<path d="'+a+'" fill="none" stroke="currentColor" stroke-width="2"/>'+tx(42,136,'3')+tx(14,i===130?76:104,'4')+tx(175,136,i===130?'3':'6')+tx(132,80,i===130?'4':'8'),i===130?'Соответствующие катеты равны, углы между ними прямые.':'Отношения соответствующих катетов равны 2; треугольники подобны.');
+ }
+ if(i===131)return frame('Медиана к середине стороны','<path d="M36 125L244 125L102 15Z" fill="none" stroke="currentColor" stroke-width="2"/>'+line(102,15,140,125,'style="stroke:#39845d;stroke-width:3"')+tx(36,141,'B')+tx(244,141,'C')+tx(102,12,'A')+tx(140,141,'M')+tx(86,119,'5')+tx(195,119,'5'),'Медиана AM соединяет вершину A с серединой стороны BC: BM = MC.');
+ if(i===136)return frame('Вписанный и центральный углы','<circle cx="140" cy="75" r="53" fill="none" stroke="currentColor" stroke-width="2"/><path d="M99 109L140 75L181 109M99 109L140 22L181 109" fill="none" stroke="#39845d" stroke-width="2"/>'+tx(140,90,'O')+tx(89,119,'A')+tx(190,119,'B')+tx(140,15,'C'),'Центральный ∠AOB вдвое больше вписанного ∠ACB на той же дуге AB.');
+ if(i===141){
+  const points=Array.from({length:6},(_,j)=>(140+57*Math.cos(j*Math.PI/3))+','+(75+57*Math.sin(j*Math.PI/3))).join(' ');
+  return frame('Правильный шестиугольник','<polygon points="'+points+'" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>'+Array.from({length:6},(_,j)=>line(140,75,140+57*Math.cos(j*Math.PI/3),75+57*Math.sin(j*Math.PI/3),'opacity=".45"')).join('')+tx(140,79,'6 × 60°'),'Правильный шестиугольник: все стороны равны, внутренние углы по 120°.');
+ }
+ return '';
+}
+
+function lessonMethodHtml(i){
+ const d=LESSON_METHODS[i];
+ if(!d)return '';
+ return '<section class="card th lesson-method"><h3>Как решать</h3><ol>'+d[0].map(t=>'<li>'+t+'</li>').join('')+'</ol><h3>Пример и проверка</h3>'+lessonDiagramHtml(i)+'<div class="rec lesson-check-example">'+d[1]+'</div></section>';
+}
+
 function theory(i,back=null,backLabel='Все темы',initialStage=0,sourceTopic=i){
  if(backLabel!=='К карточке'){noteStarted(i);saveResume(i);}nav(1);tab='book';mark();const grade=L[i].gr,prev=pv(i),next=nx(i),samePrev=prev!==undefined,sameNext=next!==undefined;
  const goBack=back||(()=>{tab='book';home();});setRouteBack(goBack);
- const extra=grade<=2,visual=extra&&G1VIS[i],stages=[['Изучи','<div class="card th">'+L[i].th+'</div>'+interactiveModelHtml(i)]];
+ const extra=grade<=2,visual=extra&&G1VIS[i],stages=[['Изучи','<div class="card th"><h3 class="lesson-theory-title">Теория и основное правило</h3>'+L[i].th+'</div>'+interactiveModelHtml(i)+lessonMethodHtml(i)+alternativeTextbook(i)]];
  if(extra){const html=g1lessonExtra(i);if(visual){const split=html.indexOf('<div class="card"><b>Проверь себя');stages[0][1]+=html.slice(0,split);stages.push(['Проверь',html.slice(split)]);}else stages.push(['Проверь',html]);}
  $.innerHTML='<div class="lesson-sticky"><div class="page-context sound-head unified-back-row">'+backButton('lesson-back',backLabel)+'<span>Учебник</span>'+SFX.quick()+'</div></div><div class="dashhead"><h2><small class="topic-grade">'+grade+' класс</small>'+L[i].t+'</h2><button class="iconbtn" id="bookmark-toggle" aria-label="'+bookmarkLabel(i)+'">'+bookmarkIcon(i)+'</button></div>'+(stages.length>1?'<div class="stagebar">'+stages.map((p,j)=>'<button data-stage="'+j+'">'+(j+1)+'. '+p[0]+'</button>').join('')+'</div>':'')+stages.map((p,j)=>'<section class="stagepanel" data-panel="'+j+'" '+(j?'hidden':'')+'>'+p[1]+'</section>').join('')+'<button class="btn" id="lesson-next">Дальше</button><div id="lesson-neighbors" hidden style="display:flex;gap:8px">'+(samePrev?'<button class="btn alt" id="pk">Предыдущая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,prev)+'</small></button>':'')+(sameNext?'<button class="btn alt" id="sk">Следующая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,next)+'</small></button>':'')+'</div> ';
  let stage=0;const buttons=[...$.querySelectorAll('[data-stage]')],panels=[...$.querySelectorAll('[data-panel]')];function show(j){stage=j;panels.forEach((p,k)=>p.hidden=k!==j);buttons.forEach((b,k)=>{b.classList.toggle('on',k===j);b.setAttribute('aria-pressed',String(k===j));});$e('lesson-next').textContent=j===stages.length-1?(backLabel==='К карточке'?'К карточке':'Закрепить'):'Дальше';$e('lesson-neighbors').style.display=j===stages.length-1&&backLabel!=='К карточке'?'flex':'none';}
- buttons.forEach(b=>b.onclick=()=>show(+b.dataset.stage));$e('lesson-next').onclick=()=>{if(stage<stages.length-1){show(stage+1);window.scrollTo(0,0);}else if(i===sourceTopic&&['К карточке','Выбор уровня','Настройки упражнений','Тренировка','Результат тренировки'].includes(backLabel))goBack();else {const y=window.scrollY;levels(i,{label:'Учебник',go:()=>{theory(i,back,backLabel,stage,sourceTopic);restoreScroll(y);}});}};$e('lesson-back').onclick=goBack;$e('bookmark-toggle').onclick=()=>{if(bookmarks.has(i))bookmarks.delete(i);else bookmarks.add(i);saveStudy();$e('bookmark-toggle').innerHTML=bookmarkIcon(i);$e('bookmark-toggle').setAttribute('aria-label',bookmarkLabel(i));};if($e('pk'))$e('pk').onclick=()=>theory(prev,back,backLabel,0,sourceTopic);if($e('sk'))$e('sk').onclick=()=>theory(next,back,backLabel,0,sourceTopic);if(extra)g1bind(i);bindInteractiveModel();addLessonContents();$.querySelectorAll('.stagepanel .card.th, :scope > .dashhead > h2').forEach(highlightMathTerms);show(Math.min(initialStage,stages.length-1));window.scrollTo(0,0);
+ buttons.forEach(b=>b.onclick=()=>show(+b.dataset.stage));$e('lesson-next').onclick=()=>{if(stage<stages.length-1){show(stage+1);window.scrollTo(0,0);}else if(i===sourceTopic&&['К карточке','Выбор уровня','Настройки упражнений','Тренировка','Результат тренировки'].includes(backLabel))goBack();else {const y=window.scrollY;levels(i,{label:'Учебник',go:()=>{theory(i,back,backLabel,stage,sourceTopic);restoreScroll(y);}});}};$e('lesson-back').onclick=goBack;$e('bookmark-toggle').onclick=()=>{if(bookmarks.has(i))bookmarks.delete(i);else bookmarks.add(i);saveStudy();$e('bookmark-toggle').innerHTML=bookmarkIcon(i);$e('bookmark-toggle').setAttribute('aria-label',bookmarkLabel(i));};if($e('pk'))$e('pk').onclick=()=>theory(prev,back,backLabel,0,sourceTopic);if($e('sk'))$e('sk').onclick=()=>theory(next,back,backLabel,0,sourceTopic);if(extra)g1bind(i);bindInteractiveModel();addLessonContents();$.querySelectorAll('.stagepanel .card.th, :scope > .dashhead > h2').forEach(highlightMathTerms);bindLongDivisionExamples($);show(Math.min(initialStage,stages.length-1));window.scrollTo(0,0);
 }
 
 /* Free practice: independent operation, difficulty and session length. */
@@ -3440,7 +3742,7 @@ function bindPracticeTopicNav(i){
 }
 function levels(i,origin=null){
  trainingOrigin={i,origin};storeTopic(i);nav(1);tab='ex';mark();const previous=levelBack(i);setRouteBack(previous.go);
- $.innerHTML='<div class="page-context">Тренировки</div><h2><small class="topic-grade">'+L[i].gr+' класс</small>'+L[i].t+'</h2><p class="sub">Следующий уровень откроется, когда наберёшь 4 из 5.</p>'+LV.map((n,j)=>'<button class="node lv" data-j="'+j+'"'+(lopen(i,j)?'':' disabled')+'><span class="ic">'+(lopen(i,j)?'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">'+Array.from({length:3},(_,k)=>'<rect x="'+(3+k*7)+'" y="'+(17-k*5)+'" width="4" height="'+(4+k*5)+'" rx="1" opacity="'+(k<=j?1:.2)+'"/>').join('')+'</svg>':'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>')+'</span><span><b>'+n+'</b><small>'+(lopen(i,j)?(pg(i)[j]>=2?'Пройден '+'★'.repeat(pg(i)[j]):'Ещё не пройден'):'Сначала пройди предыдущий')+'</small></span></button>').join('')+(FREE_IDS.includes(i)?'<button class="btn alt" id="free-open">Настроить упражнения</button>':'')+'<button class="btn alt" id="bk">📖 В учебник</button><button class="btn alt" id="b">На главную</button>'+practiceTopicNav(i);
+ $.innerHTML='<div class="page-context">Тренировки</div><h2><small class="topic-grade">'+L[i].gr+' класс</small>'+L[i].t+'</h2><p class="sub">Следующий уровень откроется, когда наберёшь 4 из 5.</p>'+LV.map((n,j)=>'<button class="node lv" data-j="'+j+'"'+(lopen(i,j)?'':' disabled')+'><span class="ic">'+(lopen(i,j)?'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">'+Array.from({length:3},(_,k)=>'<rect x="'+(3+k*7)+'" y="'+(17-k*5)+'" width="4" height="'+(4+k*5)+'" rx="1" opacity="'+(k<=j?1:.2)+'"/>').join('')+'</svg>':'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>')+'</span><span><b>'+n+'</b><small>'+(lopen(i,j)?(pg(i)[j]>=2?'Пройден '+'★'.repeat(pg(i)[j]):pg(i)[j]===1?'★ · Ещё не пройден':'Ещё не пройден'):'Сначала пройди предыдущий')+'</small></span></button>').join('')+(FREE_IDS.includes(i)?'<button class="btn alt" id="free-open">Настроить упражнения</button>':'')+'<button class="btn alt" id="bk">📖 В учебник</button><button class="btn alt" id="b">На главную</button>'+practiceTopicNav(i);
  const returnsToBook=previous.label==='Учебник';
  if(returnsToBook)$e('b').remove();
  mountPageBack('b',previous.label,previous.go);bindPracticeTopicNav(i);window.scrollTo(0,0);
@@ -3458,6 +3760,8 @@ function practice(i,d=0,preserveScroll=false){pausedPractice=null;cd=d;
  ask(i,qs,0,0,null,preserveScroll);
 }
 function textbookTaskExcerpt(i,q){
+ if(ldTopic(i))return ldHint(q);
+ if(writtenMulTopic(i))return writtenMulHint(q);
  const source=String(L[i].th||''),title=L[i].t;
  const plain=html=>String(html||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim().toLowerCase();
  const t=plain(q[0]);
@@ -3782,6 +4086,10 @@ function divisibilityLessonHtml(){
  '<h3>Как проверить любой другой делитель?</h3><p>Раздели число на делитель. Найди целую часть частного, умножь её на делитель и вычти произведение из исходного числа. Если остаток 0 — число делится.</p><div class="rec"><b>Пример: делимость на 13</b><p>13 × 19 = 247.</p><p>250 − 247 = 3. Остаток 3, значит 250 не делится на 13.</p><p>247 − 247 = 0, значит 247 делится на 13.</p></div><h3>Важно</h3><p>Если число делится на два взаимно простых числа, оно делится и на их произведение. Взаимно простые числа имеют только один общий положительный делитель — 1. Например, делимость на 3 и 4 даёт делимость на 12, но делимость на 2 и 4 не гарантирует делимость на 8: число 12 делится на 2 и 4, но не на 8.</p>';
 }
 function firstMove(i,question,method){
+ if(i===113)return "Запиши числа первого действия в столбик: единицы под единицами, десятки под десятками. Начни с правого разряда; учти перенос или заимствование.";
+ if(writtenMulTopic(i))return "Запиши множители столбиком, единицы под единицами. Начни с умножения на цифру единиц нижнего числа справа налево, переносы записывай в следующий разряд.";
+ if(i===4&&/^\d+\s*÷\s*\d+\s*=\s*\?$/.test(question))return "Вспомни таблицу умножения на делитель. Найди в ней произведение, равное делимому. Второй множитель будет частным.";
+ if(ldTopic(i))return "Запиши делимое слева, делитель справа. Начни с первых цифр делимого: возьми столько, чтобы полученное число было не меньше делителя. Подбери первую цифру частного.";
  const t=question.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
  if(method)return method;
  const divisible=t.match(/^Делится ли (\d+) на (\d+) без остатка\?$/);
@@ -3938,6 +4246,13 @@ function arithmeticSolution(expression,expected){
 }
 
 function solutionSteps(i,q){
+ const column=extendedColumnSolution(i,q);if(column)return column;
+ if(writtenMulTopic(i)){const p=writtenMulQuestion(q);if(p)return writtenMulSteps(p);}
+ if(ldTopic(i)){
+  const p=ldTask(q);
+  if(p&&p.r===0&&p.q===q[1])return [...p.steps.map((_,j)=>({title:j?'Сносим следующую цифру':'Начинаем деление',html:'<p>'+ldStepText(p,j)+'</p>'+ldBoard(p,j+1)})),{title:'Проверим умножением',text:ldVerify(p)}];
+ }
+
  const text=String(q[0]).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
  const fmt=n=>String(Number(n.toPrecision(12))).replace('-', '−').replace('.',',');
  const same=n=>typeof q[1]==='number'&&Number.isFinite(n)&&Math.abs(n-q[1])<1e-8;
@@ -4106,16 +4421,18 @@ function solutionSteps(i,q){
 
 function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{},isDone=()=>false,viewed=()=>false,review=false){
  const trigger=$e('topic-help');if(!trigger)return;
- let step=0,revealed=1;
+ let step=0,revealed=1,otherRevealed=false; const alternative=alternateMethod(i,q);
  trigger.onclick=()=>{
   if(review&&isDone())step=0;
   if(document.getElementById('topic-help-dialog'))return;
   const dialog=document.createElement('dialog');dialog.id='topic-help-dialog';dialog.className='topic-help-dialog';dialog.setAttribute('aria-labelledby','topic-help-title');
   dialog.innerHTML=`<div class="topic-help-head"><div><small aria-live="polite"></small><h2 id="topic-help-title"></h2></div>
    <button type="button" class="iconbtn topic-help-close" aria-label="Закрыть подсказку">×</button></div>
+   ${alternative?'<div class="method-tabs" role="group" aria-label="Способ решения"><button type="button" data-method="main">Основной способ</button><button type="button" data-method="other">Другой способ</button></div>':''}
    <section id="topic-help-theory" class="th topic-help-content"></section>
    <section id="topic-first" class="topic-help-content" hidden><div class="hint-sample"></div><p></p></section>
    <section id="topic-help-solution" class="th topic-help-content" hidden></section>
+   ${alternative?'<section id="topic-help-other" class="th topic-help-content" hidden><p>'+alternative.description+'</p><div class="hint-example"><b>Другой пример</b>'+alternative.example+'</div><div class="solution-notice alt-cost" role="note"></div><button type="button" class="btn alt alt-show">Решить текущее задание другим способом</button><div class="hint-example alt-answer" hidden></div></section>':''}
    <button type="button" class="btn alt hint-next"></button>
    <button type="button" class="btn topic-help-return">Вернуться к заданию</button>
    <div class="hint-final"><div class="solution-notice" id="hint-cost" role="note"></div>
@@ -4124,14 +4441,26 @@ function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{},isDone=()=>false,vi
   const theory=get('#topic-help-theory'),first=get('#topic-first'),solution=get('#topic-help-solution');
   const hint=textbookTaskExcerpt(i,q);
   get('h2').textContent=hint.name;
-  theory.innerHTML=hint.html;highlightMathTerms(theory);
+  theory.innerHTML=hint.html;highlightMathTerms(theory);bindLongDivisionExamples(theory);
+  const other=get('#topic-help-other');
+  if(other){
+   const altButton=get('.alt-show'),altAnswer=get('.alt-answer'),altCost=get('.alt-cost');
+   const renderOther=()=>{
+    altCost.hidden=isDone();altCost.textContent=viewed()?'Решение уже открыто. Задание не засчитается.':review?'Если открыть решение текущего задания, прогресс этой ошибки будет сброшен.':'Другой пример не влияет на балл. Если открыть решение текущего задания, оно не засчитается.';
+    altButton.hidden=otherRevealed;altAnswer.hidden=!otherRevealed;
+    if(otherRevealed)altAnswer.innerHTML='<b>Текущее задание</b>'+alternative.actual;
+   };
+   altButton.onclick=()=>{if(!isDone()&&!viewed())onSolutionViewed();otherRevealed=true;renderOther();highlightMathTerms(altAnswer);};
+   get('[data-method="main"]').onclick=()=>show(0);get('[data-method="other"]').onclick=()=>show(3);
+   renderOther();highlightMathTerms(other);
+  }
   first.querySelector('div').innerHTML=q[0];
   first.querySelector('p').textContent=firstMove(i,q[0],q[4]?.method);
   const next=get('.hint-next'),notice=get('.solution-notice'),toggle=get('.topic-help-solution-toggle');
   function show(n){
    step=n;
    if(n===2&&!solution.hasChildNodes()){
-    onSolutionViewed();
+    if(!viewed())onSolutionViewed();
     solution.innerHTML='<div class="hint-example"><b>Текущее задание</b><div class="hint-sample">'+q[0]+'</div></div><div class="solution-progress sub" aria-live="polite"></div><div class="solution-list"></div><button type="button" class="btn solution-step-next"></button><div class="solution-answer hint-example" hidden></div>';
     const steps=solutionSteps(i,q),list=solution.querySelector('.solution-list'),button=solution.querySelector('.solution-step-next'),answer=solution.querySelector('.solution-answer');
     function renderSteps(){
@@ -4158,10 +4487,13 @@ function bindTopicHelp(i,q,free=null,onSolutionViewed=()=>{},isDone=()=>false,vi
     renderSteps();highlightMathTerms(solution.querySelector('.hint-sample'));
    }
    theory.hidden=n!==0;first.hidden=n!==1;solution.hidden=n!==2;
-   get('.topic-help-head small').textContent=['Правило из учебника','Первый шаг','Полное решение'][n];
+   if(other){other.hidden=n!==3;dialog.querySelectorAll('[data-method]').forEach(b=>{const selected=n===3?b.dataset.method==='other':b.dataset.method==='main';b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected));});}
+   get('.topic-help-head small').textContent=['Правило из учебника','Первый шаг','Полное решение','Другой способ решения'][n];
+   next.hidden=n===3;
    next.textContent=n===0?'Показать первый шаг':'К правилу';
-   get('.hint-final').hidden=n===2;
+   get('.hint-final').hidden=n===2||n===3;
    notice.hidden=isDone();
+   if(other){const c=get('.alt-cost');c.hidden=isDone();if(viewed())c.textContent='Решение уже открыто. Задание не засчитается.';}
    notice.textContent=review&&!viewed()?'Правило и первый шаг не влияют на результат. Полное решение сбросит счётчик этой ошибки.':viewed()?'Решение уже открыто. Это задание не засчитается.':'Правило и первый шаг не влияют на балл. Если открыть решение, задание не засчитается.';
    toggle.textContent=viewed()?'Снова открыть решение':'Показать решение';
    dialog.scrollTop=0;
@@ -4255,14 +4587,15 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
   pendingLessons.set(free.settings.grade,{i,n,total:qs.length,focus:free.settings.focus,restore:returnToExerciseView(i,exitPractice,true)});
  }else pausedPractice={i,n,total:qs.length,restore:returnToExerciseView(i,exitPractice)};
 }
+function trainingStars(ok,total=5){return total>0?(ok===total?3:ok>=Math.ceil(total*.8)?2:ok>=Math.ceil(total*.6)?1:0):0;}
 function finish(i,ok,total=5,wrong=[]){clearTraining();nav(0);document.body.dataset.area='ex';const exitResult=()=>returnLevels(i);setRouteBack(exitResult);window.scrollTo(0,0);
- const level=cd,needed=Math.ceil(total*.8),pass=ok>=needed,s=ok===total?3:pass?2:0;
+ const level=cd,needed=Math.ceil(total*.8),pass=ok>=needed,s=trainingStars(ok,total);
  const unlock=pass&&level<2&&pg(i)[level]<2;SFX.play(unlock?'unlock':pass?'finish':'wrong');
- if(pass){const a=pg(i).slice();a[level]=Math.max(a[level],s);prog[i]=a;save()}
+ if(s>0){const a=pg(i).slice();a[level]=Math.max(a[level],s);prog[i]=a;save()}
  scheduleReview(i,level,pass);saveResume(i,'practice',pass&&level<2?level+1:level);
  const next=nx(i),last=next===undefined,more=level<2;
  const topicButton=pass&&!last?'<button class="btn'+(more?' alt':'')+'" id="u">Следующая тема<small class="result-detail">'+L[next].t+' · '+L[next].gr+' класс</small></button>':'';
- $.innerHTML='<div class="page-context">Тренировки</div><div class="card"><h2 class="mid"><small class="topic-grade">'+L[i].gr+' класс · '+LV[level]+' уровень</small>'+L[i].t+'</h2><div class="big">'+(pass?animatedStars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(pass?(ok===total?'Отлично, без ошибок!':'Уровень пройден.'):'Нужно '+needed+' из '+total+'. Попробуй ещё раз.')+'</p>'+(pass?'<p class="sub" style="text-align:center;margin:12px 0 0">'+(more?'Теперь доступен '+LV[level+1].toLowerCase()+' уровень этой темы.':'Пройдено уровней этой темы: '+(pg(i).filter(v=>v>=2).length)+' из 3.')+'</p>':'')+'</div>'+
+ $.innerHTML='<div class="page-context">Тренировки</div><div class="card"><h2 class="mid"><small class="topic-grade">'+L[i].gr+' класс · '+LV[level]+' уровень</small>'+L[i].t+'</h2><div class="big">'+(s>0?animatedStars(s):'☆☆☆')+'</div><h2 class="mid">'+ok+' из '+total+'</h2><p class="mid">'+(pass?(ok===total?'Отлично, без ошибок!':'Уровень пройден.'):(s===1?'Хорошее начало! Для прохождения нужно '+needed+' из '+total+'.':'Нужно '+needed+' из '+total+'. Попробуй ещё раз.'))+'</p>'+(pass?'<p class="sub" style="text-align:center;margin:12px 0 0">'+(more?'Теперь доступен '+LV[level+1].toLowerCase()+' уровень этой темы.':'Пройдено уровней этой темы: '+(pg(i).filter(v=>v>=2).length)+' из 3.')+'</p>':'')+'</div>'+
  (pass&&more?'<button class="btn" id="n">Дальше<small class="result-detail">'+LV[level+1]+' уровень</small></button>':'')+topicButton+
  (!pass?'<button class="btn" id="a">Попробовать ещё раз</button><button class="btn alt" id="r">Перечитать объяснение</button>':'<button class="btn alt" id="a">Повторить '+LV[level].toLowerCase()+' уровень</button>')+
  backButton('result-back','Выбор уровня')+'<div class="result-nav"><button class="btn alt" id="section-back">В учебник</button><button class="btn alt" id="h">На главную</button></div>';
@@ -4278,7 +4611,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.6.0';
+const APP_VERSION = '2.0.8.1';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
