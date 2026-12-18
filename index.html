@@ -854,6 +854,16 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .delete-profile-dialog #delete-profile-cancel{min-height:44px}
 :root[data-theme=dark] .delete-profile-icon,:root[data-theme=dark] #app .delete-profile-action{color:#ff9ba4;border-color:#ff9ba4}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .delete-profile-icon,:root:not([data-theme=light]) #app .delete-profile-action{color:#ff9ba4;border-color:#ff9ba4}}
+</style><style>
+#learner-birth{cursor:pointer;font-variant-numeric:tabular-nums;letter-spacing:.07em}
+#learner-birth[aria-invalid=true]{border-color:#bd4654}
+.birth-age-status{min-height:1.5em}
+.birth-keypad{margin:10px 0 4px}
+.birth-keypad[hidden]{display:none}
+.birth-pad-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.birth-pad-grid button{font:inherit;font-size:19px;font-weight:600;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.birth-pad-grid button:active{background:#ffb627;color:#1b2b4b}
+#app .birth-done{margin:7px 0 0;min-height:44px;font-size:15px}
 </style></head>
 <body>
 <div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
@@ -1106,16 +1116,38 @@ function bindMotionSettings(){const el=$e('motion-on');if(!el)return;el.onchange
 // Local learner profile and bounded adaptive assessment. No account or server required.
 const PROFILE_KEY='math-profile-v1', DIAG_KEY='math-diagnostic-v1', SIGNED_OUT_KEY='math-profile-signed-out', DIAG_TOTAL=20;
 function readLocalObject(key){try{return JSON.parse(profileStorage.getItem(key)||'null')}catch(e){return null}}
+// Birth dates are calendar dates, not UTC timestamps. Do not guess a date for older profiles.
+function birthDateFromDigits(digits){
+ return /^\d{8}$/.test(digits)?digits.slice(4)+'-'+digits.slice(2,4)+'-'+digits.slice(0,2):'';
+}
+function birthDateDigits(iso){
+ const m=typeof iso==='string'&&iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+m[2]+m[1]:'';
+}
+function formatBirthDigits(digits){return [digits.slice(0,2),digits.slice(2,4),digits.slice(4,8)].filter(Boolean).join('.');}
+function birthDateAge(iso,at=new Date()){
+ const m=typeof iso==='string'&&iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(!m)return null;
+ const y=+m[1],month=+m[2],day=+m[3];
+ const leap=y%4===0&&(y%100!==0||y%400===0);
+ const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+ if(y<1||month<1||month>12||day<1||day>days[month-1])return null;
+ const age=at.getFullYear()-y-Number(at.getMonth()+1<month||(at.getMonth()+1===month&&at.getDate()<day));
+ return age>=0?age:null;
+}
+const validProfileAge=n=>Number.isInteger(n)&&n>=4&&n<=120;
+function ageLabel(n){return n+' '+(n%100>=11&&n%100<=14?'лет':n%10===1?'год':n%10>=2&&n%10<=4?'года':'лет');}
 function cleanProfile(p){
  if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.trim().length>50)return null;
- return {name:p.name.trim()};
+ const result={name:p.name.trim()};
+ if(birthDateAge(p.birthDate)!==null)result.birthDate=p.birthDate;
+ return result;
 }
 function cleanAssessment(a){
  if(!a||!Array.isArray(a.answers)||![18,DIAG_TOTAL].includes(a.answers.length)||!a.answers.every(x=>x&&Number.isInteger(x.i)&&L[x.i]&&typeof x.ok==='boolean')||!Number.isInteger(a.recommended)||!L[a.recommended]||!Number.isInteger(a.level)||!COURSE_GRADES.includes(a.level))return null;
  return {answers:a.answers.map(x=>({i:x.i,ok:x.ok})),recommended:a.recommended,level:a.level};
 }
 let learner=null,assessment=null,diagnostic=null;
-function loadLearner(){try{profileStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}const raw=readLocalObject(PROFILE_KEY);learner=cleanProfile(raw);assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;if(learner&&raw&&(Object.keys(raw).length!==1||raw.name!==learner.name)){try{profileStorage.setItem(PROFILE_KEY,JSON.stringify(learner));}catch(e){}}}
+function loadLearner(){try{profileStorage.removeItem(SIGNED_OUT_KEY)}catch(e){}const raw=readLocalObject(PROFILE_KEY);learner=cleanProfile(raw);assessment=learner?cleanAssessment(readLocalObject(DIAG_KEY)):null;if(learner&&raw&&JSON.stringify(raw)!==JSON.stringify(learner)){try{profileStorage.setItem(PROFILE_KEY,JSON.stringify(learner));}catch(e){}}}
 function saveLearner(){try{profileStorage.setItem(PROFILE_KEY,JSON.stringify(learner));if(assessment)profileStorage.setItem(DIAG_KEY,JSON.stringify(assessment));else profileStorage.removeItem(DIAG_KEY);return true}catch(e){return false}}
 const safeName=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function recommendedStartGrade(age,grade=null){const requested=grade??(age>=18?5:Math.max(1,Math.min(11,age-6)));return COURSE_GRADES.filter(g=>g<=requested).pop()||COURSE_GRADES[0];}
@@ -1143,18 +1175,56 @@ function confirmProfileDeletion(id,trigger,onDeleted=()=>{}){
  yes.onclick=()=>{yes.disabled=true;const result=deleteLocalProfile(id);if(!result.ok){err.textContent='Не удалось удалить профиль. Проверь доступ к хранилищу и попробуй ещё раз.';yes.disabled=false;return;}d.close();if(result.reload)window.location.reload();else onDeleted();};
  showStudyDialog(d);cancel.focus({preventScroll:true});
 }
+function birthDateField(edit){
+ return '<label for="learner-birth">Дата рождения'+(edit?' <small>(необязательно)</small>':'')+'</label><input id="learner-birth" type="text" readonly inputmode="none" autocomplete="off" placeholder="ДД.ММ.ГГГГ" aria-label="Дата рождения, день, месяц, год" aria-controls="birth-keypad" aria-expanded="false" aria-describedby="learner-age-status"><p class="sub birth-age-status" id="learner-age-status" aria-live="polite"></p><div id="birth-keypad" class="birth-keypad" hidden><div class="birth-pad-grid">'+['1','2','3','4','5','6','7','8','9','clear','0','back'].map(k=>'<button type="button" data-birth-key="'+k+'" aria-label="'+(k==='clear'?'Очистить дату':k==='back'?'Удалить последнюю цифру':k)+'">'+(k==='clear'?'C':k==='back'?'⌫':k)+'</button>').join('')+'</div><button type="button" class="btn alt birth-done" id="birth-done">Готово</button></div>';
+}
+function bindBirthDate(initial,edit,onChange){
+ const field=$e('learner-birth'),pad=$e('birth-keypad'),status=$e('learner-age-status');
+ let digits=birthDateDigits(initial),open=false;
+ const iso=()=>birthDateFromDigits(digits),age=()=>birthDateAge(iso());
+ function refresh(){
+  field.value=formatBirthDigits(digits);
+  const n=age();
+  status.textContent=digits.length===8?(validProfileAge(n)?'Возраст: '+ageLabel(n):n===null?'Проверь дату рождения.':'Допустимый возраст: от 4 до 120 лет.'):(digits.length?'Введи день, месяц и год полностью.':edit?'Возраст не указан.':'Дата нужна для подбора класса.');
+  field.setAttribute('aria-invalid',String(digits.length===8&&!validProfileAge(n)));onChange(n);
+ }
+ function toggle(show){open=show;pad.hidden=!show;field.setAttribute('aria-expanded',String(show));}
+ function key(k){
+  if(k==='clear')digits='';else if(k==='back')digits=digits.slice(0,-1);else if(/^\d$/.test(k)&&digits.length<8)digits+=k;
+  refresh();
+ }
+ field.onclick=()=>toggle(true);
+ field.onkeydown=e=>{
+  if(/^\d$/.test(e.key)){e.preventDefault();toggle(true);key(e.key);}
+  else if(['Backspace','Delete'].includes(e.key)){e.preventDefault();toggle(true);key(e.key==='Delete'?'clear':'back');}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(true);}
+  else if(e.key==='Escape'&&open){e.preventDefault();toggle(false);}
+ };
+ field.onpaste=e=>{const value=e.clipboardData?.getData('text')||'';const d=value.replace(/\D/g,'');if(d.length===8){e.preventDefault();digits=d;toggle(true);refresh();}};
+ pad.querySelectorAll('[data-birth-key]').forEach(b=>b.onclick=()=>key(b.dataset.birthKey));
+ $e('birth-done').onclick=()=>{if(!digits||validProfileAge(age()))toggle(false);else{refresh();field.focus({preventScroll:true});}};
+ refresh();
+ return {iso,age,hasValue:()=>digits.length>0,show:()=>{toggle(true);field.focus({preventScroll:true});}};
+}
 function profilePage(edit=false){
  const profileY=window.scrollY;
  nav(0);document.body.dataset.area='profile';setRouteBack(edit?()=>{tab='profile';home()}:null);window.scrollTo(0,0);
- const onboarding=edit?'':'<label for="learner-age">Сколько тебе лет?</label><input id="learner-age" type="number" inputmode="numeric" min="4" max="120" step="1" required placeholder="Возраст"><label for="learner-grade">В каком классе ты учишься? <small>(необязательно)</small></label><select id="learner-grade"><option value="">Подобрать по возрасту</option>'+Array.from({length:11},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' класс</option>').join('')+'</select><p class="sub" id="profile-suggestion" aria-live="polite"></p>';
- $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя">'+onboarding+'<p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">'+(edit?'Имя сохраняется только на этом устройстве.':'Возраст нужен только для подбора начального класса. Сохраняется имя и выбранный класс обучения.')+' Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':savedProfiles().length?'<button class="btn alt" id="profile-cancel">К выбору профиля</button>':'');
+ const onboarding=edit?'':'<label for="learner-grade">В каком классе ты учишься? <small>(необязательно)</small></label><select id="learner-grade"><option value="">Подобрать по возрасту</option>'+Array.from({length:11},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' класс</option>').join('')+'</select><p class="sub" id="profile-suggestion" aria-live="polite"></p>';
+ $.innerHTML='<h1>'+(edit?'Мой профиль':'Давай познакомимся!')+'</h1><form id="learner-form" class="card profile-form"><label for="learner-name">Как тебя зовут?</label><input id="learner-name" maxlength="50" autocomplete="given-name" required placeholder="Имя">'+birthDateField(edit)+onboarding+'<p class="sub" id="profile-error" role="alert"></p><button class="btn" type="submit">'+(edit?'Сохранить':'Продолжить')+'</button></form><p class="sub">'+(edit?'Имя и дата рождения сохраняются только на этом устройстве. Изменение даты не меняет учебный класс.':'Дата рождения нужна для подбора начального класса и расчёта возраста. Имя и дата сохраняются только на этом устройстве.')+' Почта и пароль не нужны.</p>'+(edit?'<button class="btn alt" id="profile-back">Назад</button>':savedProfiles().length?'<button class="btn alt" id="profile-cancel">К выбору профиля</button>':'');
  const name=$e('learner-name');if(learner)name.value=learner.name;
- const age=edit?null:$e('learner-age'),grade=edit?null:$e('learner-grade');
- const validAge=n=>Number.isInteger(n)&&n>=4&&n<=120;
- const suggest=()=>{const n=Number(age.value),g=grade.value?Number(grade.value):null;const hint=$e('profile-suggestion');hint.textContent=validAge(n)?'Рекомендуем начать с '+recommendedStartGrade(n,g)+' класса.':'Введите возраст, чтобы подобрать класс.';};
- if(!edit){age.oninput=grade.onchange=suggest;suggest();}
- $e('learner-form').onsubmit=e=>{e.preventDefault();const p=cleanProfile({name:name.value});if(!p){$e('profile-error').textContent='Введи имя длиной от 1 до 50 символов.';return;}const n=edit?null:Number(age.value);if(!edit&&!validAge(n)){$e('profile-error').textContent='Введи возраст от 4 до 120 лет.';return;}
- const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}if(edit){tab='profile';home();}else{selectGrade(recommendedStartGrade(n,grade.value?Number(grade.value):null));test();}};
+ const grade=edit?null:$e('learner-grade');
+ function suggest(n){if(edit)return;const g=grade.value?Number(grade.value):null;$e('profile-suggestion').textContent=validProfileAge(n)?'Рекомендуем начать с '+recommendedStartGrade(n,g)+' класса.':'Введи дату рождения, чтобы подобрать класс.';}
+ const birth=bindBirthDate(edit?learner?.birthDate:null,edit,suggest);
+ if(grade)grade.onchange=()=>suggest(birth.age());
+ $e('learner-form').onsubmit=e=>{
+  e.preventDefault();
+  const n=birth.age(),raw={name:name.value};if(birth.iso())raw.birthDate=birth.iso();
+  const p=cleanProfile(raw);if(!p){$e('profile-error').textContent='Введи имя длиной от 1 до 50 символов.';return;}
+  if((!edit||birth.hasValue())&&!validProfileAge(n)){$e('profile-error').textContent='Введи корректную дату рождения. Допустимый возраст — от 4 до 120 лет.';birth.show();return;}
+  const old=learner,oldAssessment=assessment;learner=p;if(!old)assessment=null;
+  if(!saveLearner()){learner=old;assessment=oldAssessment;$e('profile-error').textContent='Не удалось сохранить профиль. Проверь настройки хранения данных.';return;}
+  if(edit){tab='profile';home();}else{selectGrade(recommendedStartGrade(n,grade.value?Number(grade.value):null));test();}
+ };
  if(edit)mountPageBack('profile-back','Мой профиль',()=>{tab='profile';home();restoreScroll(profileY);});else if($e('profile-cancel'))$e('profile-cancel').onclick=()=>profileChooser(false);
 }
 
@@ -2745,7 +2815,7 @@ const GUIDE_ITEMS=[
  {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на флажок, чтобы сохранить эту тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если снять флажок в списке, его можно вернуть до ухода со страницы.'},
  {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. Чтобы исправить ошибку, реши два задания подряд без ошибок и без просмотра полного решения.'},
  {id:'daily-lesson-ex',title:'Урок на сегодня',selector:'#my-lesson',tip:'Выбери класс и начни персональный урок. Здесь видна дневная цель.',body:'Открой «Урок на сегодня» во вкладке «Упражнения» после выбора класса. Здесь виден дневной прогресс всех тренировок. Длина урока подбирается по оставшейся цели, но можно выбрать 5, 10 или 20 заданий. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
- {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Сменить профиль». Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно. Чтобы удалить профиль, нажми значок корзины рядом с ним в списке. Свой профиль можно удалить также в разделе «Мой профиль». После подтверждения его данные удаляются без возможности отмены.'},
+ {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Изменить профиль», чтобы изменить имя или дату рождения. Возраст вычисляется автоматически; класс и прогресс при этом не меняются. Нажми «Сменить профиль», чтобы выбрать другого ученика. Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно. Чтобы удалить профиль, нажми значок корзины рядом с ним в списке. Свой профиль можно удалить также в разделе «Мой профиль». После подтверждения его данные удаляются без возможности отмены.'},
  {id:'goal',title:'Ежедневная цель',selector:'.study-setting-options',tip:'Выбери удобное количество задач на день. Здесь также видно, сколько уже решено.',body:'В профиле выбери 5, 10, 20 или 30 задач. Цель можно менять в любое время; количество решённых сегодня задач отображается рядом.'},
  {id:'progress',title:'Прогресс и повторение',selector:'#profile-progress',tip:'Здесь видны результаты обучения и темы, которые стоит повторить.',body:'Открой «Прогресс» в профиле. Здесь есть статистика за неделю, результаты по классам и список «Что стоит повторить». Нажми на рекомендованную тему, чтобы открыть её тренировку.'},
  {"id": "lesson-size", "selector": ".lesson-plan .mix-levels", "title": "Длина урока", "tip": "Выбери 5, 10 или 20 заданий. Ниже увидишь, какие темы войдут в урок.", "body": "Выбери 5, 10 или 20 заданий. Ниже увидишь, какие темы войдут в урок."},
@@ -3815,7 +3885,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.4.2';
+const APP_VERSION = '2.4.3';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
