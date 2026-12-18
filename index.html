@@ -822,7 +822,7 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .alternative-method summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center}
 .alternative-method .th{margin-top:8px}
 #topic-help-other .alt-show{white-space:normal;min-height:48px;line-height:1.3}
-.written-mul-board{font:700 clamp(20px,6vw,28px)/1.4 ui-monospace,Consolas,monospace;white-space:pre;overflow-x:auto;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:10px;padding:12px;margin:12px 0}
+.arithmetic-substep{margin:10px 0;padding-top:8px;border-top:1px solid var(--line)}.solution-step-body .arithmetic-substep p{margin:6px 0}.written-mul-board{font:700 clamp(20px,6vw,28px)/1.4 ui-monospace,Consolas,monospace;white-space:pre;overflow-x:auto;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:10px;padding:12px;margin:12px 0}
  .lesson-diagram{margin:8px 0 14px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}.lesson-diagram svg{display:block;width:100%;max-height:200px}.lesson-diagram figcaption{font-size:.9em;color:var(--soft);padding:4px 8px}.lesson-method ol{padding-left:1.4em}.lesson-method li{margin:4px 0}</style>
 <style>
 .work-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -2324,6 +2324,20 @@ function ldStepText(p,j){
  return intro+' Подбираем цифру частного: '+p.b+' × '+s.digit+' = '+s.product+', а '+p.b+' × '+(s.digit+1)+' = '+(s.product+p.b)+' — уже больше '+s.partial+'. Записываем '+s.digit+' под делителем. Вычитаем: '+s.partial+' − '+s.product+' = '+s.rem+'.'+(s.digit===0&&j>0?' Ноль в частном пропускать нельзя.':'')+(j===p.steps.length-1?' Цифр больше нет.':'');
 }
 function ldVerify(p){return p.a+' ÷ '+p.b+' = '+p.q+(p.r?' (остаток '+p.r+')':'')+'. Проверка: '+p.b+' × '+p.q+(p.r?' + '+p.r:'')+' = '+p.a+'.';}
+function needsWrittenDivision(p){return p&&(p.a>100||p.b>10||p.q>10);}
+function writtenDivisionSteps(p){
+ const steps=p.steps.map((_,j)=>({title:j?'Сносим следующую цифру':'Начинаем деление',html:'<p>'+ldStepText(p,j)+'</p>'+ldBoard(p,j+1)}));
+ steps.push({title:'Проверяем результат',text:ldVerify(p)});
+ return steps;
+}
+function tableDivisionSteps(p){
+ let rem=p.a;const rows=[];
+ for(let j=0;j<p.q;j++){rows.push(rem+' − '+p.b+' = '+(rem-p.b));rem-=p.b;}
+ return [{title:'Разделим на равные группы',text:'Каждый раз отнимаем '+p.b+'.'+(rows.length?'\n'+rows.join('\n'):' Делимое меньше делителя: целых групп нет.')},
+ {title:'Определим частное',text:'Получилось '+p.q+' полных групп. Остаток: '+p.r+'.'},
+ {title:'Проверим умножением',text:ldVerify(p)}];
+}
+
 function ldExample(a,b){
  const p=longDivisionPlan(a,b);
  return '<div class="ld-example" data-dividend="'+a+'" data-divisor="'+b+'"><div class="ld-stage" aria-live="polite"><p>Запиши '+a+' слева, а '+b+' справа от уголка.</p>'+ldBoard(p,0)+'</div><div class="ld-actions"><button type="button" class="btn ld-next">Следующий шаг</button><button type="button" class="btn alt ld-reset" disabled>Сначала</button></div></div>';
@@ -3761,6 +3775,8 @@ function practice(i,d=0,preserveScroll=false){pausedPractice=null;cd=d;
 }
 function textbookTaskExcerpt(i,q){
  if(ldTopic(i))return ldHint(q);
+ const division=ldTask(q);
+ if(division&&needsWrittenDivision(division)&&division.r===0&&division.q===Number(q[1]))return ldHint(q);
  if(writtenMulTopic(i))return writtenMulHint(q);
  const source=String(L[i].th||''),title=L[i].t;
  const plain=html=>String(html||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim().toLowerCase();
@@ -4088,7 +4104,9 @@ function divisibilityLessonHtml(){
 function firstMove(i,question,method){
  if(i===113)return "Запиши числа первого действия в столбик: единицы под единицами, десятки под десятками. Начни с правого разряда; учти перенос или заимствование.";
  if(writtenMulTopic(i))return "Запиши множители столбиком, единицы под единицами. Начни с умножения на цифру единиц нижнего числа справа налево, переносы записывай в следующий разряд.";
- if(i===4&&/^\d+\s*÷\s*\d+\s*=\s*\?$/.test(question))return "Вспомни таблицу умножения на делитель. Найди в ней произведение, равное делимому. Второй множитель будет частным.";
+ const division=ldTask([question]);
+ if(needsWrittenDivision(division))return "Запиши делимое слева, делитель справа. Возьми первые цифры делимого, чтобы число было не меньше делителя. Подбери первую цифру частного.";
+ if(i===4&&division)return "Вспомни таблицу умножения на делитель. Найди в ней произведение, равное делимому. Второй множитель будет частным.";
  if(ldTopic(i))return "Запиши делимое слева, делитель справа. Начни с первых цифр делимого: возьми столько, чтобы полученное число было не меньше делителя. Подбери первую цифру частного.";
  const t=question.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
  if(method)return method;
@@ -4216,7 +4234,7 @@ function firstMove(i,question,method){
 // Structured solutions use the original task and verify the computed result against its answer.
 // Restricted arithmetic parser. No source-code execution, and results are accepted only
 // when they agree with the task's stored answer.
-function arithmeticSolution(expression,expected){
+function arithmeticSolution(expression,expected,detailed=false){
  const raw=expression.trim().replace(/−|–/g,'-').replace(/·/g,'×').replace(/:/g,'÷').replace(/,/g,'.');
  if(raw.length>140||!/^[\d.\s()+×÷-]+$/.test(raw))return null;
  const tokens=raw.match(/\d+(?:\.\d+)?|[()+×÷-]/g)||[];
@@ -4227,7 +4245,13 @@ function arithmeticSolution(expression,expected){
  function calc(a,op,b){
   const n=op==='+'?a+b:op==='-'?a-b:op==='×'?a*b:a/b;
   if(!Number.isFinite(n)||Math.abs(n)>1e12)throw Error('range');
-  steps.push({title:op==='+'?'Сложим':op==='-'?'Вычтем':op==='×'?'Умножим':'Разделим',text:display(a)+' '+(op==='-'?'−':op)+' '+display(b)+' = '+f(n)});return n;
+  const sign=op==='-'?'−':op;
+  const basic={title:op==='+'?'Сложим':op==='-'?'Вычтем':op==='×'?'Умножим':'Разделим',text:display(a)+' '+sign+' '+display(b)+' = '+f(n)};
+  const parts=detailed?naturalArithmeticSteps(a,sign,b,n):null;
+  if(parts&&parts.some(p=>p.html)){
+   steps.push({title:basic.title,html:'<p>'+display(a)+' '+sign+' '+display(b)+'</p>'+parts.map(p=>'<div class="arithmetic-substep"><b>'+p.title+'</b>'+(p.html||'<p>'+p.text.replace(/\n/g,'<br>')+'</p>')+'</div>').join('')});
+  }else steps.push(basic);
+  return n;
  }
  function atom(){
   const t=tokens[pos++];
@@ -4245,12 +4269,45 @@ function arithmeticSolution(expression,expected){
  }catch(e){return null;}
 }
 
+function naturalArithmeticSteps(a,op,b,expected,forceWritten=false){
+ if(![a,b,expected].every(Number.isSafeInteger)||a<0||b<0||expected<0)return null;
+ if(op==='÷'){
+  const p=longDivisionPlan(a,b);
+  if(!p||p.r||p.q!==expected)return null;
+  return forceWritten||needsWrittenDivision(p)?writtenDivisionSteps(p):tableDivisionSteps(p);
+ }
+ if(op==='+'||op==='−'){
+  const p=writtenSumPlan(a,b,op);
+  if(!p||p.result!==expected)return null;
+  if(forceWritten||a>=10||b>=10)return writtenSumSteps(p);
+  const add=op==='+';
+
+  const seq=Array.from({length:b+1},(_,j)=>a+(add?j:-j)).join(' → ');
+  return [{title:add?'Прибавляем по единице':'Вычитаем по единице',text:b===0?'Ничего не '+(add?'прибавляем':'вычитаем')+', число не меняется.':seq+'. Делаем '+b+' шагов.'},{title:'Проверяем обратным действием',text:add?expected+' − '+b+' = '+a:expected+' + '+b+' = '+a}];
+ }
+ if(op==='×'){
+  const p=writtenMulPlan(a,b);
+  if(!p||p.result!==expected)return null;
+  if(forceWritten||a>10||b>10)return writtenMulSteps(p);
+  const rows=Array.from({length:b},(_,j)=>(j*a)+' + '+a+' = '+((j+1)*a));
+  return [{title:'Складываем одинаковые слагаемые',text:b===0?'Умножение на 0 даёт 0.':rows.join('\n')},{title:'Проверяем результат',text:b?expected+' ÷ '+b+' = '+a:'0 × '+a+' = 0.'}];
+ }
+ return null;
+}
+
 function solutionSteps(i,q){
  const column=extendedColumnSolution(i,q);if(column)return column;
+ // Column exercises encode the operands in a pre element rather than a plain expression.
+ const vertical=String(q[0]).match(/^Вычисли в столбик\.<pre class="colm">\s*(\d+)\s*([+−])\s*(\d+)\s*─+<\/pre>$/);
+ if(vertical){
+  const p=writtenSumPlan(+vertical[1],+vertical[3],vertical[2]);
+  if(p&&p.result===q[1])return writtenSumSteps(p);
+ }
+
  if(writtenMulTopic(i)){const p=writtenMulQuestion(q);if(p)return writtenMulSteps(p);}
  if(ldTopic(i)){
   const p=ldTask(q);
-  if(p&&p.r===0&&p.q===q[1])return [...p.steps.map((_,j)=>({title:j?'Сносим следующую цифру':'Начинаем деление',html:'<p>'+ldStepText(p,j)+'</p>'+ldBoard(p,j+1)})),{title:'Проверим умножением',text:ldVerify(p)}];
+  if(p&&p.r===0&&p.q===q[1])return writtenDivisionSteps(p);
  }
 
  const text=String(q[0]).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
@@ -4276,6 +4333,8 @@ function solutionSteps(i,q){
  if((m=text.match(/^Раздели с остатком: (\d+) ÷ (\d+)\. Чему рав(?:ен остаток|но частное)\?$/))){
   const n=+m[1],k=+m[2],quotient=Math.floor(n/k),r=n%k;
   if(k>0&&Number.isSafeInteger(n)&&same(/остаток\?$/.test(text)?r:quotient)){
+   const p=longDivisionPlan(n,k);
+   if(needsWrittenDivision(p))return writtenDivisionSteps(p);
    add('Найдём ближайшее кратное',k+' × '+quotient+' = '+k*quotient+'.\n'+k+' × '+(quotient+1)+' = '+k*(quotient+1)+' > '+n+'.\nПоэтому берём частное '+quotient+'.');
    add('Вычислим остаток',n+' − '+k*quotient+' = '+r+'.\nОстаток '+r+' меньше делителя '+k+'.');
    add('Проверим результат',k+' × '+quotient+' + '+r+' = '+n+'.\nЧастное: '+quotient+'. Остаток: '+r+'.');
@@ -4375,6 +4434,8 @@ function solutionSteps(i,q){
  if((m=text.match(/^(\d+)\s*([+−–×·÷:-])\s*(\d+)\s*=\s*\?$/))){
   const a=+m[1],b=+m[3],op=m[2],sum=op==='+',sub='−–-'.includes(op),mul='×·'.includes(op),value=sum?a+b:sub?a-b:mul?a*b:a/b;
   if(same(value)){
+   const written=naturalArithmeticSteps(a,sum?'+':sub?'−':mul?'×':'÷',b,value,[28,41,77,78,113].includes(i));
+   if(written)return written;
    if(sum||sub){
     const sign=sum?'+':'−',t=b-b%10,u=b%10;
     if(t&&u){add('Разложим второе число',b+' = '+t+' + '+u);const middle=sum?a+t:a-t;add('Сначала '+(sum?'прибавим':'вычтем')+' '+t,a+' '+sign+' '+t+' = '+fmt(middle));add('Затем '+(sum?'прибавим':'вычтем')+' '+u,fmt(middle)+' '+sign+' '+u+' = '+fmt(value));}
@@ -4403,7 +4464,7 @@ function solutionSteps(i,q){
  }
  const arithmetic=text.match(/^([\d.,\s()+−–×·÷:-]+)\s*=\s*\?$/);
  if(arithmetic){
-  const calculated=arithmeticSolution(arithmetic[1],q[1]);
+  const calculated=arithmeticSolution(arithmetic[1],q[1],true);
   if(calculated){
    add('Применим правило',q[4]?.method||'Сначала выполняем действия в скобках, затем умножение и деление, затем сложение и вычитание. При равном приоритете считаем слева направо.');
    return steps.concat(calculated);
@@ -4611,7 +4672,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.8.2';
+const APP_VERSION = '2.0.8.3';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
