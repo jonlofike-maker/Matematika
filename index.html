@@ -771,8 +771,8 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 #topic-help-dialog .solution-step-next[hidden],#topic-help-dialog .solution-answer[hidden]{display:none}
 
 </style><style>
-#app .lesson-entry{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:7px;width:100%;padding:12px;border-radius:16px;border:1.5px solid #42835a;background:#d5efda;color:#193a2d;text-align:left;font:inherit;cursor:pointer;margin:12px 0;box-sizing:border-box}
-#app .lesson-entry:active{transform:translateY(1px)}
+#app .lesson-entry{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:7px;width:100%;padding:12px;border-radius:16px;border:1.5px solid #42835a;background:#d5efda;color:#193a2d;text-align:left;font:inherit;margin:12px 0;box-sizing:border-box}
+#app .daily-lesson-main:active{transform:translateY(1px)}
 #app .lesson-icon{display:grid;place-items:center;border-radius:12px;background:#fff9;height:36px}
 #app .lesson-entry b{font-size:18px}
 #app .daily-lesson-title{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:10px}
@@ -864,6 +864,15 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .birth-pad-grid button{font:inherit;font-size:19px;font-weight:600;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
 .birth-pad-grid button:active{background:#ffb627;color:#1b2b4b}
 #app .birth-done{margin:7px 0 0;min-height:44px;font-size:15px}
+</style><style>
+#app .daily-lesson-main{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;text-align:left;font:inherit;color:inherit;background:transparent;border:0;padding:0;width:100%;cursor:pointer;border-radius:12px;min-width:0}
+#app .daily-lesson-cta{min-height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#app .daily-goal-open{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 2px 0;min-height:44px;border:0;border-top:1px solid currentColor;background:transparent;color:inherit;text-align:left;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#app .daily-goal-open svg{flex:none}
+.daily-goal-dialog .daily-lesson-progress{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin:12px 0 6px}
+.daily-goal-dialog .daily-lesson-track{display:block;height:8px;border-radius:8px;background:#42835a38;overflow:hidden;margin-bottom:12px}
+.daily-goal-dialog .daily-lesson-track>span{display:block;height:100%;background:#438653}
+.daily-goal-dialog #goal-close{min-height:44px}
 </style></head>
 <body>
 <div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
@@ -1299,8 +1308,8 @@ function showAssessment(){
  mountPageBack('assessment-back',label,back,'Результат теста');$e('diag-home').onclick=diagnosticExit;$e('diag-learn').onclick=()=>{const id=assessment.recommended;storeTopic(id);theory(id,goHome,'Главная');};
 }
 function profileTab(){
- $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="switch-learner">Сменить профиль</button></div><button type="button" class="btn alt" id="profile-progress">'+UIIC.chart+'<span>Прогресс</span></button>'+dailyGoalSettings()+'<div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div><div class="card profile-delete-section"><button type="button" class="btn alt delete-profile-action" id="delete-learner">Удалить профиль</button></div>';
- mountPageBack('profile-section-back','Главная',goHome,'Мой профиль');bindDailyGoalSettings();
+ $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="switch-learner">Сменить профиль</button></div><button type="button" class="btn alt" id="profile-progress">'+UIIC.chart+'<span>Прогресс</span></button><div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div><div class="card profile-delete-section"><button type="button" class="btn alt delete-profile-action" id="delete-learner">Удалить профиль</button></div>';
+ mountPageBack('profile-section-back','Главная',goHome,'Мой профиль');
  $e('profile-progress').onclick=()=>openProgress('profile');$e('edit-learner').onclick=()=>profilePage(true);$e('switch-learner').onclick=()=>profileChooser(true);$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;$e('rs').onclick=resetAsk;$e('delete-learner').onclick=()=>confirmProfileDeletion(activeProfileId,$e('delete-learner'));
 }
 // A lesson has its own checkpoint for each grade in the active profile.
@@ -1563,9 +1572,9 @@ function lessonHome(){
  const count=dailyLessonSize(),plan=pending?null:planLesson(g,count),focus=pending?.focus??plan?.focus;
  const scheduled=plan?.topics.some(t=>t.phase===5);
  if(focus==null)return '';
- return '<button type="button" id="my-lesson" class="lesson-entry"><span class="daily-lesson-title"><span class="lesson-icon">'+UIIC.pencil+'</span><b>Урок на сегодня</b></span>'+
+ return '<section class="lesson-entry" id="daily-lesson-card"><button type="button" id="my-lesson" class="daily-lesson-main"><span class="daily-lesson-title"><span class="lesson-icon">'+UIIC.pencil+'</span><b>Урок на сегодня</b></span>'+
  dailyLessonProgress()+'<small>'+safeName(L[focus].t)+(scheduled?' · Пора повторить':'')+'</small><span class="daily-lesson-cta">'+
- (pending?'Продолжить урок · '+(pending.n+1)+' / '+pending.total:(today()>=GOAL?'Дополнительный урок':'Начать урок')+' · '+count+' '+taskWord(count))+' ›</span></button>';
+ (pending?'Продолжить урок · '+(pending.n+1)+' / '+pending.total:(today()>=GOAL?'Дополнительный урок':'Начать урок')+' · '+count+' '+taskWord(count))+' ›</span></button><button type="button" id="daily-goal-open" class="daily-goal-open" aria-haspopup="dialog"><span>Дневная цель: '+GOAL+' '+taskWord(GOAL)+'</span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M9 3h6l.6 3 2 .9 2.6-1.5 2 3.5-2.4 2 .1 2.2 2.3 2-2 3.5-2.6-1.5-2 .9-.6 3h-6l-.6-3-2-.9-2.6 1.5-2-3.5 2.4-2-.1-2.2-2.3-2 2-3.5 2.6 1.5 2-.9z"/></svg></button></section>';
 }
 function goLessonExercises(){tab='ex';home();}
 function openLesson(count){
@@ -2640,7 +2649,7 @@ function workDashboard(groups){
    el.innerHTML='<i class="reached"></i>'.repeat(done)+'<i></i>'.repeat(total-done)+'<span>'+done+' из '+total+'</span>';
  });
  returnToDashboard=null;
- if($e('my-lesson'))$e('my-lesson').onclick=()=>openLesson();
+ bindDailyLessonCard();
  for(const id of ['work-own','work-errors','work-random']){
   $e(id).addEventListener('click',()=>{returnToDashboard=catalogOrigin(true).go;});
  }
@@ -2748,7 +2757,33 @@ function progTab(){
 }
 function appearanceSettings(){let mode='system';try{mode=profileStorage.getItem('math-appearance')||'system'}catch(e){}const paths={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dark:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7v7" stroke-width="1.5"/><path d="M12 7a3.5 3.5 0 0 1 0 7z" fill="currentColor"/><path d="M12 7a3.5 3.5 0 0 0 0 7"/>'};return '<div class="card setting-panel setting-look"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.7h3a3 3 0 0 0 3-3C21 6 17 3 12 3ZM7 11h.4M10 7.5h.4M15 7.5h.4M7.5 15h.4"/></svg>Оформление</b><div class="appearance-grid" role="group" aria-label="Оформление">'+[['light','Светлый'],['dark','Тёмный'],['system','Как в системе']].map(([v,t])=>'<button type="button" class="appearance-choice'+(mode===v?' selected':'')+'" data-appearance="'+v+'" aria-label="'+t+'" title="'+t+'" aria-pressed="'+(mode===v)+'"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[v]+'</svg><span class="appearance-check" aria-hidden="true">'+(mode===v?'✓':'')+'</span></button>').join('')+'</div></div>';}
 function bindAppearance(){const buttons=[...$.querySelectorAll('[data-appearance]')];buttons.forEach(b=>b.onclick=()=>{const v=b.dataset.appearance;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{profileStorage.setItem('math-appearance',v)}catch(err){}buttons.forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));x.querySelector('.appearance-check').textContent=on?'✓':'';});});}
-function dailyGoalSettings(){return '<div class="card"><b>Дневная цель</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div>';}
+function setDailyGoal(value){
+ if(![5,10,20,30].includes(value))return false;
+ try{profileStorage.setItem('math-goal',String(value));}catch(e){return false;}
+ GOAL=value;
+ const t=ymd(new Date());
+ if(today()>=GOAL&&sx.last!==t){const y=new Date();y.setDate(y.getDate()-1);sx.n=sx.last===ymd(y)?sx.n+1:1;sx.last=t;saveSx();}
+ return true;
+}
+function bindDailyLessonCard(){
+ const start=$e('my-lesson'),settings=$e('daily-goal-open');
+ if(start)start.onclick=()=>openLesson();
+ if(settings)settings.onclick=()=>openDailyGoal(settings);
+}
+function refreshDailyLessonCard(){
+ const card=$e('daily-lesson-card');if(!card)return;
+ card.outerHTML=lessonHome();bindDailyLessonCard();
+}
+function openDailyGoal(trigger){
+ const d=studyDialog('Дневная цель',trigger,'daily-goal-dialog');
+ d.insertAdjacentHTML('beforeend','<p>Сколько заданий хочешь выполнить за день?</p><div class="study-setting-options" role="group" aria-label="Количество заданий в день">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?'selected':'')+'">'+v+' '+taskWord(v)+'</button>').join('')+'</div><div id="goal-status"></div><p class="sub" id="goal-error" role="alert"></p><button type="button" class="btn alt" id="goal-close">Готово</button>');
+ const status=d.querySelector('#goal-status'),error=d.querySelector('#goal-error'),buttons=[...d.querySelectorAll('[data-daily-goal]')];
+ function render(){status.innerHTML=dailyLessonProgress();buttons.forEach(b=>{const on=Number(b.dataset.dailyGoal)===GOAL;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});}
+ buttons.forEach(b=>b.onclick=()=>{if(!setDailyGoal(Number(b.dataset.dailyGoal))){error.textContent='Не удалось сохранить цель. Попробуй ещё раз.';return;}error.textContent='';render();refreshDailyLessonCard();});
+ d.querySelector('#goal-close').onclick=()=>d.close();
+ d.addEventListener('close',()=>{$e('daily-goal-open')?.focus({preventScroll:true});},{once:true});
+ render();showStudyDialog(d);buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.focus({preventScroll:true});
+}
 function studySettings(){
  return '<div class="card setting-panel setting-type"><label class="study-font-heading" for="study-font-slider"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 18 7 5l5 13M4 14h6M21 10v8m0-4a3.5 4 0 1 0-7 0 3.5 4 0 1 0 7 0"/></svg>Размер текста</b><output id="study-font-value" for="study-font-slider">'+Math.round(studyScale*100)+'%</output></label><p class="sub">Условия, учебник и объяснения</p><input id="study-font-slider" type="range" min="'+FONT_MIN+'" max="'+FONT_MAX+'" step="'+FONT_STEP+'" value="'+Math.round(studyScale*100)+'" aria-label="Размер текста" aria-valuetext="'+Math.round(studyScale*100)+'%"><div class="study-font-range"><span>Меньше</span><span>Крупнее</span></div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div>';
 }
@@ -2790,10 +2825,6 @@ function applyStudyBackup(b){
  try{for(const [k,v] of Object.entries(writes))v===null?profileStorage.removeItem(k):profileStorage.setItem(k,v);}catch(err){for(const [k,v] of Object.entries(old)){try{v===null?profileStorage.removeItem(k):profileStorage.setItem(k,v);}catch(e){}}throw Error('Не удалось сохранить данные на устройстве.');}
  prog=b.progress;bookmarks=new Set(b.bookmarks);startedTopics=new Set(b.started);mistakes=b.mistakes.map(neutralMistake);sx=b.streak;learning=b.learning||blankLearning();resumeMap=b.resume||{};chosenGrade=b.grade;lastTopic=b.lastTopic;GOAL=b.goal;studyScale=b.font;clearTraining();pendingLessons.clear();for(const k of [lessonHistory,...COURSE_GRADES.map(lessonKey)])try{profileStorage.removeItem(k)}catch(e){}document.documentElement.style.setProperty('--study-scale',String(studyScale));
 }
-function bindDailyGoalSettings(){
- const setButtons=(selector,active)=>$.querySelectorAll(selector).forEach(el=>{const is=Number(el.dataset.studyFont||el.dataset.dailyGoal)===active;el.classList.toggle('selected',is);el.setAttribute('aria-pressed',String(is));});
- $.querySelectorAll('[data-daily-goal]').forEach(b=>b.onclick=()=>{GOAL=Number(b.dataset.dailyGoal);try{profileStorage.setItem('math-goal',String(GOAL));}catch(e){}const t=ymd(new Date());if(today()>=GOAL&&sx.last!==t){const y=new Date();y.setDate(y.getDate()-1);sx.n=sx.last===ymd(y)?sx.n+1:1;sx.last=t;saveSx();}setButtons('[data-daily-goal]',GOAL);$e('goal-status').textContent='Сегодня: '+today()+' / '+GOAL;});
-}
 function bindStudySettings(){
 
  const slider=$e('study-font-slider');slider.oninput=()=>{const value=Number(slider.value);if(!validStudyScale(value/100))return;studyScale=value/100;document.documentElement.style.setProperty('--study-scale',String(studyScale));$e('study-font-value').textContent=value+'%';slider.setAttribute('aria-valuetext',value+'%');try{profileStorage.setItem('math-study-font',String(studyScale));}catch(e){}};
@@ -2816,7 +2847,7 @@ const GUIDE_ITEMS=[
  {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. Чтобы исправить ошибку, реши два задания подряд без ошибок и без просмотра полного решения.'},
  {id:'daily-lesson-ex',title:'Урок на сегодня',selector:'#my-lesson',tip:'Выбери класс и начни персональный урок. Здесь видна дневная цель.',body:'Открой «Урок на сегодня» во вкладке «Упражнения» после выбора класса. Здесь виден дневной прогресс всех тренировок. Длина урока подбирается по оставшейся цели, но можно выбрать 5, 10 или 20 заданий. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
  {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Изменить профиль», чтобы изменить имя или дату рождения. Возраст вычисляется автоматически; класс и прогресс при этом не меняются. Нажми «Сменить профиль», чтобы выбрать другого ученика. Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно. Чтобы удалить профиль, нажми значок корзины рядом с ним в списке. Свой профиль можно удалить также в разделе «Мой профиль». После подтверждения его данные удаляются без возможности отмены.'},
- {id:'goal',title:'Ежедневная цель',selector:'.study-setting-options',tip:'Выбери удобное количество задач на день. Здесь также видно, сколько уже решено.',body:'В профиле выбери 5, 10, 20 или 30 задач. Цель можно менять в любое время; количество решённых сегодня задач отображается рядом.'},
+ {id:'goal-ex',title:'Ежедневная цель',selector:'#daily-goal-open',tip:'Нажми на шестерёнку, чтобы изменить количество заданий на день.',body:'В разделе «Упражнения» нажми строку «Дневная цель» в карточке «Урок на сегодня» и выбери 5, 10, 20 или 30 заданий. Цель можно менять в любое время. Счётчик учитывает выполненные задания всех тренировок, а прогресс по темам отдельно отражает верные ответы.'},
  {id:'progress',title:'Прогресс и повторение',selector:'#profile-progress',tip:'Здесь видны результаты обучения и темы, которые стоит повторить.',body:'Открой «Прогресс» в профиле. Здесь есть статистика за неделю, результаты по классам и список «Что стоит повторить». Нажми на рекомендованную тему, чтобы открыть её тренировку.'},
  {"id": "lesson-size", "selector": ".lesson-plan .mix-levels", "title": "Длина урока", "tip": "Выбери 5, 10 или 20 заданий. Ниже увидишь, какие темы войдут в урок.", "body": "Выбери 5, 10 или 20 заданий. Ниже увидишь, какие темы войдут в урок."},
  {"id": "intro", "selector": "#intro-book", "title": "Разбор темы", "tip": "Открой тему в учебнике, если нужно больше примеров. Стрелка назад вернёт тебя к карточке.", "body": "Открой тему в учебнике, если нужно больше примеров. Стрелка назад вернёт тебя к карточке."},
@@ -2907,7 +2938,7 @@ function guideCandidates(){
  const steps=[];
  for(const item of GUIDE_ITEMS){
   if(seen.includes(item.id))continue;
-  if(item.id==='goal'&&area!=='profile'||['search','layout'].includes(item.id)&&area!=='book')continue;
+  if(['search','layout'].includes(item.id)&&area!=='book')continue;
   const target=[...$.querySelectorAll(item.selector)].find(el=>!el.closest('[hidden]')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
   if(target)steps.push({item,target});
  }
@@ -3885,7 +3916,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.4.3';
+const APP_VERSION = '2.4.4';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
