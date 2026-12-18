@@ -624,13 +624,19 @@ body[data-area="diagnostic"] .practice-card.has-draft{padding-top:49px}
 .draft-dialog .draft-return{margin-top:9px}
 
 
-.guide-tip{border:1.5px solid var(--area-tint,#648BA6);background:var(--card);color:var(--ink);border-radius:13px;padding:12px 14px;margin:9px 0 14px;box-shadow:0 2px 7px #0000000a}
-.guide-tip>b{font-size:15px;line-height:1.25}
-.guide-tip>p{font-size:13px;line-height:1.45;margin:5px 0 10px;color:var(--ink)}
-.guide-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.guide-actions button{min-height:38px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-.guide-actions .guide-ok{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:var(--area-accent,#FFB627);border-color:var(--area-tint,#648BA6);color:#1B2B4B;font-weight:600}
-.guide-target{outline:2px solid #FFB627!important;outline-offset:2px}
+ .guide-tip{box-sizing:border-box;min-width:0;border:2px solid #e69a0b;background:#ffedaa;color:#182b49;border-radius:14px;padding:8px 13px 13px;margin:12px 0 16px;box-shadow:0 4px 0 #d99211,0 6px 12px #101c3824;overflow-wrap:anywhere}
+.guide-tip>b{display:block;font-size:16px;line-height:1.25;color:inherit}
+.guide-tip>p{font-size:14px;line-height:1.4;margin:4px 0 0;color:inherit}
+.guide-actions,.guide-label,.guide-actions .guide-ok{display:flex;align-items:center;gap:5px}
+.guide-actions{justify-content:space-between;flex-wrap:wrap;margin-bottom:7px}
+.guide-label{font-weight:700;font-size:14px}
+.guide-actions .guide-ok{min-height:44px;padding:7px 11px;border-radius:12px;border:0;background:#182b49;color:white;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.guide-actions .guide-ok:focus-visible{outline:2px solid #182b49;outline-offset:2px}
+.guide-target{outline:3px solid #ffb627!important;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ .guide-tip{animation:guide-arrive .24s ease-out}
+ @keyframes guide-arrive{from{transform:translateY(5px);background:#ffd05a}}
+}
 .guide-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin:12px 0}
 .guide-switch input{width:22px;height:22px;flex:none;accent-color:#648BA6}
 .guide-manual{padding:6px 14px}
@@ -773,6 +779,18 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 </style><style>
 #app .lesson-change{margin:6px 0 10px;padding:9px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid #56a46d;border-radius:12px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 #app .lesson-change button{display:block;font:inherit;font-weight:600;color:inherit;min-height:44px;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:0;cursor:pointer}
+</style><style>
+#app .lesson-intro{padding:18px;overflow-wrap:anywhere;line-height:1.45;font-size:calc(16px * var(--study-scale,1))}
+#app .intro-label{display:inline-block;background:#d6f0dc;color:#1c5033;border-radius:10px;font-size:14px;font-weight:700;padding:5px 10px}
+#app .lesson-intro h2{margin:12px 0;text-align:left;line-height:1.2;overflow-wrap:anywhere}
+#app .intro-rule{margin:0}
+#app .intro-example{margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px;min-width:0}
+#app .intro-question{margin:10px 0;border-radius:12px;padding:12px;border:1px solid var(--line);text-align:center;overflow-x:auto}
+#app .intro-work{overflow-x:auto}
+#app .intro-answer{margin-top:8px;font-weight:700}
+#app .lesson-intro svg{max-width:100%}
+#app #intro-try,#app #intro-book{white-space:normal;min-height:48px;line-height:1.3;overflow-wrap:anywhere}
+@media(max-width:360px){#app .lesson-intro{padding:13px}#app #intro-try{font-size:16px}}
 </style></head>
 <body>
 <div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
@@ -1221,6 +1239,130 @@ function showLessonChange(step){
   btn.onclick=()=>$e('topic-help').click();el.appendChild(btn);
  }
  $.querySelector('.lesson-stage').after(el);
+}
+
+// Each card is tied to a topic and a method, not to the particular operands.
+function cardMethod(i,q){
+ const text=String(q[0]).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+ if(q[4]?.method)return String(q[4].method);
+ if(i===25)return /Всего/.test(text)?'missing':/У кого/.test(text)?'compare':'read';
+ if(i===36)return /в \d+ раз/.test(text)?'times':'more';
+ if(i===61)return /после/.test(text)?'after':/перед/.test(text)?'before':'days';
+ if(i===63)return 'solid';
+ if(i===75&&/осей/.test(text))return 'axes';
+ if(i===44)return /не может/.test(text)?'impossible':/делимое/.test(text)?'dividend':/равен остаток/.test(text)?'remainder':'quotient';
+ if([1,2,3,4,28,41,53,54,55,56,67,68,69,77,78,85].includes(i))
+  return text.match(/[+−×÷]/)?.[0]||'arithmetic';
+ return text.toLowerCase().replace(/[\d₀-₉.,\s]+/g,' ').replace(/[^а-яёa-z+×÷−²√%()]/g,'');
+}
+function lessonCardKind(step,mode,n,q,qs){
+ const {i,d}=step;
+ if(step.cardRead||step.phase===1||step.change==='down'||step.change==='rule')return '';
+ const stats=learning.topics[i],seen=learning.cards?.[i]||0;
+ if(!seen&&!hasStudied(i)&&!stats?.total&&!assessment?.answers?.some(a=>a.i===i&&a.ok))return 'new';
+ if(!d||(seen&(1<<d))||masteredLevel(i)>=d)return '';
+ const previous=mode.topics.slice(0,n).map((t,k)=>t.i===i?k:-1).filter(k=>k>=0);
+ if(!previous.length)return '';
+ const last=previous[previous.length-1];
+ if(mode.topics[last].d>=d||cardMethod(i,qs[last])===cardMethod(i,q))return '';
+ if(stats?.total>=5&&stats.correct/stats.total>=.8&&previous.slice(-3).every(k=>mode.results[k]===1))return '';
+ return 'method';
+}
+function cardRule(i,q){
+ const rules={
+  0:'Чтобы назвать соседнее число, сделай один шаг назад или вперёд. В записи числа единицы стоят справа, десятки — слева от единиц.',
+  5:'Сначала выполни действия в скобках. Затем умножай и дели, после этого складывай и вычитай. Действия одной очереди выполняй слева направо.',
+  9:'Найти x — значит найти число, при котором равенство верно. Используй обратное действие и проверь ответ подстановкой.',
+  10:'Считай по порядку, не пропуская числа. Если нужно найти числа между двумя границами, сами границы не считай.',
+  12:'Число можно разделить на две части. Чтобы найти неизвестную часть, вычти из целого известную часть.',
+  13:'При сложении части соединяются в целое. Если из целого вычесть одну часть, останется другая.',
+  15:'При сложении сначала дополни число до десяти. При вычитании сначала дойди до десяти, а затем вычти оставшуюся часть.',
+  17:'При сложении слагаемые дают сумму. При вычитании из уменьшаемого вычитают вычитаемое и получают разность.',
+  18:'Чтобы найти неизвестное слагаемое, вычти из суммы другое слагаемое. При вычитании подумай, какое число обозначает целое, а какое — часть.',
+  22:'Посмотри на форму фигуры, посчитай стороны и углы. У круга нет углов, у треугольника три, у четырёхугольника четыре.',
+  24:'Найди общее правило для предметов или чисел. Проверь, подходит ли оно к каждому элементу.',
+  26:'В двузначном числе цифра слева показывает десятки, а цифра справа — единицы.',
+  29:'От перестановки слагаемых сумма не меняется. Чтобы проверить сложение, вычти одно слагаемое из суммы.',
+  30:'Сначала вычисли то, что в скобках. Если остались только сложение и вычитание, считай слева направо.',
+  33:'Короткая стрелка показывает часы, длинная — минуты. Между соседними цифрами на циферблате пять минут. В одном часе 60 минут.',
+  39:'В трёхзначном числе слева записаны сотни, в середине десятки, справа единицы.',
+  42:'Умножение и деление связаны. Если произведение разделить на один из ненулевых множителей, получится второй.',
+  43:'Разложи большое число на удобные части, выполни действие для каждой части и сложи результаты.',
+  51:'Прибавление нуля и вычитание нуля оставляют число прежним.',
+  53:'Чтобы сложить два числа, начни с первого и отсчитай вперёд столько шагов, сколько показывает второе число.',
+  54:'Чтобы вычесть одно число из другого, начни с первого и отсчитай назад столько шагов, сколько показывает второе число.',
+  68:'Раздели второе число на две части. Сначала дойди до ближайшего круглого десятка, затем прибавь или вычти оставшуюся часть.',
+  70:'При умножении находим общее количество предметов в одинаковых группах. Деление помогает узнать количество групп или размер каждой группы.',
+  74:'Сравни соседние числа и найди, как меняется каждое следующее. Проверь правило на нескольких парах.'
+ };
+ if(rules[i])return rules[i];
+ if(i===44&&cardMethod(i,q)==='dividend')return 'Чтобы восстановить делимое, умножь делитель на частное и прибавь остаток.';
+ if(i===44)return 'При делении с остатком собери как можно больше полных групп. Остаток должен быть меньше делителя. Для проверки умножь частное на делитель и прибавь остаток.';
+ if(q[4]?.method)return q[4].method;
+ const p=L[i].th.match(/<p>([\s\S]*?)<\/p>/)?.[1]||'';
+ const text=p.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().replace(/^Правило\.\s*/,'');
+ // Prefer a general statement over a worked calculation embedded in the paragraph.
+ const sentences=text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
+ const clean=sentences.map(s=>s.trim()).filter(s=>!/^например|^пример/i.test(s)&&!(/\d/.test(s)&&/[=÷×+−]/.test(s)&&!/\b[a-z]\b/i.test(s)));
+ return clean.join(' ').length>=20?clean.join(' '):firstMove(i,q[0]);
+}
+function lessonExample(i,d,qs,n){
+ const target=qs[n],method=cardMethod(i,target);
+ const normalize=s=>String(s).replace(/\s+/g,' ').trim();
+ const used=new Set(qs.map(q=>normalize(q[0])));
+ if(i===111&&[.8,.6,5/12][d]!==+target[1]){
+  const examples=[
+   ['Противолежащий катет 8, гипотенуза 10. Найдём синус угла.',.8,'Делим противолежащий катет на гипотенузу. Получаем 8 ÷ 10 = 0,8.'],
+   ['Прилежащий катет 6, гипотенуза 10. Найдём косинус угла.',.6,'Делим прилежащий катет на гипотенузу. Получаем 6 ÷ 10 = 0,6.'],
+   ['Противолежащий катет 5, прилежащий 12. Найдём тангенс угла.','5/12','Делим противолежащий катет на прилежащий. Получаем 5/12.']
+  ];
+  return examples[d];
+ }
+ if(i===44&&['quotient','remainder'].includes(method)&&![2,4].includes(+target[1])&&!qs.some(q=>/14\s*÷\s*3/.test(q[0]))){
+  return ['Как разделить 14 яблок поровну между тремя детьми?',4,'Каждый получит по 4 яблока. Ещё 2 останутся.<br><b>14 ÷ 3 = 4 (ост. 2)</b><br>Проверим. 3 × 4 + 2 = 14.'];
+ }
+ for(let k=0;k<48;k++){
+  const sample=d?H[i][d-1]():L[i].g();
+  if(used.has(normalize(sample[0]))||String(target[1])===String(sample[1])||normalize(sample[0])===normalize(target[0]))continue;
+  if(cardMethod(i,sample)!==method)continue;
+  if(sample[0].length>12000||sample[2].length>1000)continue;
+  return sample.slice(0,3);
+ }
+ return null;
+}
+function showLessonCard(i,qs,n,ok,mode,wrong,kind,state){
+ const step=mode.topics[n],level=step.d,grade=mode.settings.grade;
+ const intro={kind,example:state?state.example:lessonExample(i,level,qs,n)};
+ const resume=()=>renderLessonCard(i,qs,n,ok,mode,wrong,intro);
+ pendingLessons.set(grade,{i,n,total:qs.length,focus:mode.settings.focus,restore:resume});
+ try{
+  profileStorage.setItem(lessonKey(grade),JSON.stringify({i,qs,n,ok,free:mode,wrong,level,done:false,card:kind,example:intro.example}));
+ }catch(e){warnSaveFailure();}
+ resume();
+}
+function renderLessonCard(i,qs,n,ok,mode,wrong,intro){
+ const step=mode.topics[n],q=qs[n],sample=intro.example;
+ selectGrade(mode.settings.grade);tab='ex';mark();nav(0);
+ const title=intro.kind==='new'?'Изучаем новую тему':'Новый способ решения';
+ $.innerHTML='<div class="page-context">Мой урок</div><article class="card lesson-intro"><div class="intro-label">'+title+'</div><h2>'+safeName(L[i].t)+'</h2>'+
+ '<p class="intro-rule"></p>'+
+ (sample?'<section class="intro-example"><b>Разберём пример</b><div class="intro-question">'+sample[0]+'</div><div class="intro-work">'+sample[2]+'</div></section>':'')+
+ '</article><button type="button" class="btn" id="intro-try">Попробовать самостоятельно</button>'+
+ '<button type="button" class="btn alt" id="intro-book">Подробнее в учебнике</button>';
+ $.querySelector('.intro-rule').textContent=cardRule(i,q);
+ const work=$.querySelector('.intro-work');
+ const answer=sample?String(sample[1]).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/(\d)\.(\d)/g,'$1,$2'):'';
+ if(work&&!String(work.textContent).trim().replace(/[.!]$/,'').replace(/(\d)\.(\d)/g,'$1,$2').endsWith(answer)&&!(i===44&&sample[0].startsWith('Как разделить 14'))){
+  const result=document.createElement('div');result.className='intro-answer';result.textContent='Ответ: '+answer;work.appendChild(result);
+ }
+ mountPageBack('intro-home','Главная',goHome);
+ $e('intro-book').onclick=()=>theory(i,returnToAt(()=>renderLessonCard(i,qs,n,ok,mode,wrong,intro)),'К карточке');
+ $e('intro-try').onclick=()=>{
+  step.cardRead=true;
+  learning.cards[i]=(learning.cards[i]||0)|(1<<step.d);saveLearning();
+  ask(i,qs,n,ok,mode,false,wrong);
+ };
+ window.scrollTo(0,0);
 }
 
 function lessonQuestions(plan){
@@ -2026,7 +2168,7 @@ function readStudy(key){try{const a=JSON.parse(profileStorage.getItem(key)||'[]'
 
 /* Local study history and spaced repetition. */
 const LEARNING_KEY='math-learning-v1', REVIEW_INTERVALS=[1,3,7,14,30];
-function blankLearning(){return {days:{},topics:{},review:{}};}
+function blankLearning(){return {days:{},topics:{},review:{},cards:{}};}
 function dayOffset(n,base=new Date()){const d=new Date(base);d.setDate(d.getDate()+n);return ymd(d);}
 function cleanLearning(raw){
  const out=blankLearning(),validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s),validId=k=>/^\d+$/.test(k)&&Boolean(L[Number(k)]),count=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000000;
@@ -2034,6 +2176,7 @@ function cleanLearning(raw){
  const pairs=obj=>obj&&typeof obj==='object'&&!Array.isArray(obj)?Object.entries(obj):[];
  for(const [k,v] of pairs(raw.days).filter(([k])=>validDate(k)&&k<=ymd(new Date())).sort(([a],[b])=>b.localeCompare(a)).slice(0,366)){if(v&&count(v.total)&&count(v.correct)&&v.correct<=v.total)out.days[k]={total:v.total,correct:v.correct};}
  for(const [k,v] of pairs(raw.topics)){if(validId(k)&&v&&count(v.total)&&count(v.correct)&&v.correct<=v.total)out.topics[k]={total:v.total,correct:v.correct};}
+ for(const [k,v] of pairs(raw.cards))if(validId(k)&&Number.isInteger(v)&&v>=1&&v<=7)out.cards[k]=v;
  for(const [k,v] of pairs(raw.review)){if(validId(k)&&v&&validDate(v.due)&&Number.isInteger(v.step)&&v.step>=0&&v.step<REVIEW_INTERVALS.length&&Number.isInteger(v.level)&&v.level>=0&&v.level<=2)out.review[k]={due:v.due,step:v.step,level:v.level};}
  return out;
 }
@@ -2387,7 +2530,7 @@ const GUIDE_ITEMS=[
  {id:'levels',title:'Уровни сложности',selector:'.lv',tip:'Начни с лёгкого уровня. Следующий откроется после четырёх самостоятельных верных ответов из пяти.',body:'В каждой теме есть лёгкий, средний и сложный уровни. Чтобы открыть следующий, реши самостоятельно не менее 4 из 5 заданий. Во время тренировки можно переключаться между открытыми уровнями.'},
  {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на флажок, чтобы сохранить эту тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если снять флажок в списке, его можно вернуть до ухода со страницы.'},
  {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. После самостоятельного правильного ответа исправленная задача удаляется из списка.'},
- {id:'my-lesson',title:'Мой урок',selector:'#my-lesson',tip:'Выбери 5, 10 или 20 заданий. Урок подстроится под твои результаты.',body:'Открой «Мой урок» на главной. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
+ {id:'my-lesson',title:'Мой урок',selector:'#my-lesson',tip:'Выбери 5, 10 или 20 заданий. Урок подстроится под твои результаты.',body:'Открой «Мой урок» на главной. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
  {id:'daily',title:'Задачи на сегодня',selector:'#daily-practice',tip:'Ежедневная цель помогает заниматься регулярно. Нажми карточку, чтобы начать рекомендованную тренировку.',body:'Карточка «Задачи на сегодня» на главной запускает рекомендованную тренировку. В профиле можно выбрать ежедневную цель: 5, 10, 20 или 30 задач.'},
  {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Сменить профиль». Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно.'},
  {id:'goal',title:'Ежедневная цель',selector:'.study-setting-options [data-daily-goal]',tip:'Выбери удобное количество задач на день. Здесь также видно, сколько уже решено.',body:'В профиле выбери 5, 10, 20 или 30 задач. Цель можно менять в любое время; количество решённых сегодня задач отображается рядом.'},
@@ -2452,10 +2595,12 @@ function guideShow(){
   const title=document.createElement('b');title.textContent=item.title;
   const msg=document.createElement('p');msg.textContent=item.tip;
   const actions=document.createElement('div');actions.className='guide-actions';
-  const okay=document.createElement('button');okay.type='button';okay.className='guide-ok';okay.setAttribute('aria-label','Понятно, закрыть подсказку');okay.title='Понятно';okay.innerHTML='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
+  const okay=document.createElement('button');okay.type='button';okay.className='guide-ok';okay.setAttribute('aria-label','Понятно, закрыть подсказку');okay.title='Понятно';const label=document.createElement('span');label.className='guide-label';
+  label.innerHTML='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path fill="#ffbc25" d="M9 16c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7Z"/><path d="M10 19h4m-3 3h2M1 9h2m18 0h2M3 2l1.5 1.5M21 2l-1.5 1.5"/></svg>Подсказка';
+  okay.innerHTML='Понятно<svg aria-hidden="true" width="18" height="18"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
   const dismiss=()=>{guideSeen(item.id);guideClear();};
   okay.onclick=dismiss;
-  actions.append(okay);panel.append(title,msg,actions);
+  actions.append(label,okay);panel.append(actions,title,msg);
   guideRootShown=true;guidePanel=panel;guideTarget=target;guideAnchor=anchor;
   // Place in normal flow: no overlay, focus trap, automatic scrolling or blocked controls.
   if(before)anchor.before(panel);else anchor.after(panel);
@@ -2506,13 +2651,13 @@ function addLessonContents(){
  panel.before(details);
 }
 function theory(i,back=null,backLabel='Все темы',initialStage=0,sourceTopic=i){
- noteStarted(i);saveResume(i);nav(1);tab='book';mark();const grade=L[i].gr,prev=pv(i),next=nx(i),samePrev=prev!==undefined,sameNext=next!==undefined;
+ if(backLabel!=='К карточке'){noteStarted(i);saveResume(i);}nav(1);tab='book';mark();const grade=L[i].gr,prev=pv(i),next=nx(i),samePrev=prev!==undefined,sameNext=next!==undefined;
  const goBack=back||(()=>{tab='book';home();});setRouteBack(goBack);
  const extra=grade<=2,visual=extra&&G1VIS[i],stages=[['Изучи','<div class="card th">'+L[i].th+'</div>']];
  if(extra){const html=g1lessonExtra(i);if(visual){const split=html.indexOf('<div class="card"><b>Проверь себя');stages[0][1]+=html.slice(0,split);stages.push(['Проверь',html.slice(split)]);}else stages.push(['Проверь',html]);}
  $.innerHTML='<div class="lesson-sticky"><div class="page-context sound-head unified-back-row">'+backButton('lesson-back',backLabel)+'<span>Учебник</span>'+SFX.quick()+'</div></div><div class="dashhead"><h2><small class="topic-grade">'+grade+' класс</small>'+L[i].t+'</h2><button class="iconbtn" id="bookmark-toggle" aria-label="'+bookmarkLabel(i)+'">'+bookmarkIcon(i)+'</button></div>'+(stages.length>1?'<div class="stagebar">'+stages.map((p,j)=>'<button data-stage="'+j+'">'+(j+1)+'. '+p[0]+'</button>').join('')+'</div>':'')+stages.map((p,j)=>'<section class="stagepanel" data-panel="'+j+'" '+(j?'hidden':'')+'>'+p[1]+'</section>').join('')+'<button class="btn" id="lesson-next">Дальше</button><div id="lesson-neighbors" hidden style="display:flex;gap:8px">'+(samePrev?'<button class="btn alt" id="pk">Предыдущая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,prev)+'</small></button>':'')+(sameNext?'<button class="btn alt" id="sk">Следующая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,next)+'</small></button>':'')+'</div> ';
- let stage=0;const buttons=[...$.querySelectorAll('[data-stage]')],panels=[...$.querySelectorAll('[data-panel]')];function show(j){stage=j;panels.forEach((p,k)=>p.hidden=k!==j);buttons.forEach((b,k)=>{b.classList.toggle('on',k===j);b.setAttribute('aria-pressed',String(k===j));});$e('lesson-next').textContent=j===stages.length-1?'Закрепить':'Дальше';$e('lesson-neighbors').style.display=j===stages.length-1?'flex':'none';}
- buttons.forEach(b=>b.onclick=()=>show(+b.dataset.stage));$e('lesson-next').onclick=()=>{if(stage<stages.length-1){show(stage+1);window.scrollTo(0,0);}else if(i===sourceTopic&&['Выбор уровня','Настройки упражнений','Тренировка','Результат тренировки'].includes(backLabel))goBack();else {const y=window.scrollY;levels(i,{label:'Учебник',go:()=>{theory(i,back,backLabel,stage,sourceTopic);restoreScroll(y);}});}};$e('lesson-back').onclick=goBack;$e('bookmark-toggle').onclick=()=>{if(bookmarks.has(i))bookmarks.delete(i);else bookmarks.add(i);saveStudy();$e('bookmark-toggle').innerHTML=bookmarkIcon(i);$e('bookmark-toggle').setAttribute('aria-label',bookmarkLabel(i));};if($e('pk'))$e('pk').onclick=()=>theory(prev,back,backLabel,0,sourceTopic);if($e('sk'))$e('sk').onclick=()=>theory(next,back,backLabel,0,sourceTopic);if(extra)g1bind(i);addLessonContents();$.querySelectorAll('.stagepanel .card.th, :scope > .dashhead > h2').forEach(highlightMathTerms);show(Math.min(initialStage,stages.length-1));window.scrollTo(0,0);
+ let stage=0;const buttons=[...$.querySelectorAll('[data-stage]')],panels=[...$.querySelectorAll('[data-panel]')];function show(j){stage=j;panels.forEach((p,k)=>p.hidden=k!==j);buttons.forEach((b,k)=>{b.classList.toggle('on',k===j);b.setAttribute('aria-pressed',String(k===j));});$e('lesson-next').textContent=j===stages.length-1?(backLabel==='К карточке'?'К карточке':'Закрепить'):'Дальше';$e('lesson-neighbors').style.display=j===stages.length-1&&backLabel!=='К карточке'?'flex':'none';}
+ buttons.forEach(b=>b.onclick=()=>show(+b.dataset.stage));$e('lesson-next').onclick=()=>{if(stage<stages.length-1){show(stage+1);window.scrollTo(0,0);}else if(i===sourceTopic&&['К карточке','Выбор уровня','Настройки упражнений','Тренировка','Результат тренировки'].includes(backLabel))goBack();else {const y=window.scrollY;levels(i,{label:'Учебник',go:()=>{theory(i,back,backLabel,stage,sourceTopic);restoreScroll(y);}});}};$e('lesson-back').onclick=goBack;$e('bookmark-toggle').onclick=()=>{if(bookmarks.has(i))bookmarks.delete(i);else bookmarks.add(i);saveStudy();$e('bookmark-toggle').innerHTML=bookmarkIcon(i);$e('bookmark-toggle').setAttribute('aria-label',bookmarkLabel(i));};if($e('pk'))$e('pk').onclick=()=>theory(prev,back,backLabel,0,sourceTopic);if($e('sk'))$e('sk').onclick=()=>theory(next,back,backLabel,0,sourceTopic);if(extra)g1bind(i);addLessonContents();$.querySelectorAll('.stagepanel .card.th, :scope > .dashhead > h2').forEach(highlightMathTerms);show(Math.min(initialStage,stages.length-1));window.scrollTo(0,0);
 }
 
 /* Free practice: independent operation, difficulty and session length. */
@@ -3004,7 +3149,12 @@ function markAssisted(field,opts){
   el.classList.remove('right');el.classList.add('assisted');
  }
 }
-function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const mixed=free?.mix,lesson=free?.lesson,key=lesson?lessonKey(free.settings.grade):sessionKey;if(mixed){i=free.topics[n].i;free.difficulty=free.topics[n].d;cd=free.difficulty;}noteStarted(i);if(lesson){if(chosenGrade!==free.settings.grade)selectGrade(free.settings.grade);}else if(mixed)storeTopic(i);else saveResume(i,free?'free':'practice',cd,free);const scrollY=preserveScroll?window.scrollY:0;nav(0);document.body.dataset.area='ex';const exitPractice=()=>{if(lesson)return goHome();clearTraining();if(mixed)return free.settings.random?workHome():mixOptions(free.settings);if(free)freeConfig(i,free);else returnLevels(i);};setRouteBack(exitPractice);
+function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const mixed=free?.mix,lesson=free?.lesson,key=lesson?lessonKey(free.settings.grade):sessionKey;if(mixed){i=free.topics[n].i;free.difficulty=free.topics[n].d;cd=free.difficulty;}
+ if(lesson&&!state?.done){
+  const kind=state?(state.card==='new'||state.card==='method'?state.card:''):lessonCardKind(free.topics[n],free,n,qs[n],qs);
+  if(kind)return showLessonCard(i,qs,n,ok,free,wrong,kind,state);
+ }
+ noteStarted(i);if(lesson){if(chosenGrade!==free.settings.grade)selectGrade(free.settings.grade);}else if(mixed)storeTopic(i);else saveResume(i,free?'free':'practice',cd,free);const scrollY=preserveScroll?window.scrollY:0;nav(0);document.body.dataset.area='ex';const exitPractice=()=>{if(lesson)return goHome();clearTraining();if(mixed)return free.settings.random?workHome():mixOptions(free.settings);if(free)freeConfig(i,free);else returnLevels(i);};setRouteBack(exitPractice);
  const q=qs[n],mc=q[3];let sel=state?.sel??null,done=!!state?.done,solutionViewed=!!state?.solutionViewed;
  const level=free?free.difficulty:cd;
  function checkpoint(){
@@ -3084,7 +3234,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.2.1';
+const APP_VERSION = '2.2.3';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
