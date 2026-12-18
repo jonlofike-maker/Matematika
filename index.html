@@ -843,6 +843,17 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .formula-card p{line-height:1.45;overflow-wrap:anywhere;margin:9px 0}
 .formula-example{border-left:3px solid #438653;padding-left:10px}
 #app .formula-card .btn{font-size:14px;min-height:44px;margin:6px 0 0}
+</style><style>
+.profile-picker-item{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px;padding:0 8px 0 0;margin:0;min-width:0}
+.profile-picker-item .profile-picker-row{background:transparent;border:0;border-radius:12px;box-shadow:none}
+.profile-picker-item .profile-picker-avatar{width:42px;height:42px}
+.delete-profile-icon{display:grid;place-items:center;width:44px;min-height:44px;background:var(--card);color:#a52f3a;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+#app .delete-profile-action{color:#a52f3a;border-color:#a52f3a;margin:0}
+.delete-profile-dialog p{line-height:1.5;overflow-wrap:anywhere}
+.delete-profile-dialog .delete-profile-confirm{background:#a52f3a;color:#fff;border-color:#a52f3a;min-height:44px}
+.delete-profile-dialog #delete-profile-cancel{min-height:44px}
+:root[data-theme=dark] .delete-profile-icon,:root[data-theme=dark] #app .delete-profile-action{color:#ff9ba4;border-color:#ff9ba4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .delete-profile-icon,:root:not([data-theme=light]) #app .delete-profile-action{color:#ff9ba4;border-color:#ff9ba4}}
 </style></head>
 <body>
 <div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
@@ -916,6 +927,36 @@ function addLocalProfile(){
  const vacant=profileRegistry.ids.find(id=>!profileInfo(id));
  const id=vacant||('p-'+(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,13)));
  return chooseProfile(id,vacant?profileRegistry.ids:[...profileRegistry.ids,id]);
+}
+
+// Delete one profile atomically as far as localStorage permits; retain global app settings.
+function deleteLocalProfile(id){
+ const current=readProfileRegistry();
+ if(!validProfileId(id)||!current.ids.includes(id)||!profileInfo(id))return {ok:false};
+ const keys=new Set([...PROFILE_DATA_KEYS].map(key=>profileStorageKey(id,key)));
+ const original=new Map();
+ try{
+  if(id!=='legacy')for(let j=0;j<localStorage.length;j++){
+   const key=localStorage.key(j);if(key&&key.startsWith('math-user:'+id+':'))keys.add(key);
+  }
+  for(const key of keys)original.set(key,localStorage.getItem(key));
+  original.set(PROFILE_REGISTRY_KEY,localStorage.getItem(PROFILE_REGISTRY_KEY));
+ }catch(e){return {ok:false};}
+ const remaining=current.ids.filter(pid=>pid!==id&&profileInfo(pid));
+ const ids=id==='legacy'?current.ids:current.ids.filter(pid=>pid!==id);
+ const reload=id===activeProfileId||id===current.active;
+ const active=current.active===id?(remaining[0]||'legacy'):current.active;
+ const next={ids,active,openOnce:reload};
+ const changed=[];
+ try{
+  for(const key of keys){if(original.get(key)!==null){localStorage.removeItem(key);changed.push(key);}}
+  localStorage.setItem(PROFILE_REGISTRY_KEY,JSON.stringify(next));changed.push(PROFILE_REGISTRY_KEY);
+ }catch(e){
+  for(const key of changed.reverse())try{const old=original.get(key);old===null?localStorage.removeItem(key):localStorage.setItem(key,old);}catch(err){}
+  return {ok:false};
+ }
+ profileRegistry=next;
+ return {ok:true,reload,active};
 }
 
 
@@ -1083,10 +1124,24 @@ function profileChooser(fromProfile=false){
  const originY=window.scrollY;
  nav(0);document.body.dataset.area='profile';setRouteBack(fromProfile?()=>{tab='profile';home();}:null);window.scrollTo(0,0);
  const profiles=savedProfiles();
- $.innerHTML='<h1>Выбери профиль</h1><div class="profile-picker-list">'+profiles.map(p=>'<button type="button" class="card profile-picker-row" data-profile-id="'+p.id+'"><span class="profile-picker-avatar">'+safeName(Array.from(p.name)[0].toUpperCase())+'</span><span class="profile-picker-name"><b>'+safeName(p.name)+'</b><small>'+p.grade+' класс</small></span><span aria-hidden="true" class="profile-picker-chevron">›</span></button>').join('')+'</div><button class="btn" id="add-profile">+ Добавить профиль</button><p id="profiles-error" class="sub" aria-live="polite"></p>'+(fromProfile?'<button class="btn alt" id="profiles-back">Назад</button>':'');
+ $.innerHTML='<h1>Выбери профиль</h1><div class="profile-picker-list">'+profiles.map(p=>'<div class="card profile-picker-item"><button type="button" class="profile-picker-row" data-profile-id="'+p.id+'"><span class="profile-picker-avatar">'+safeName(Array.from(p.name)[0].toUpperCase())+'</span><span class="profile-picker-name"><b>'+safeName(p.name)+'</b><small>'+p.grade+' класс</small></span><span aria-hidden="true" class="profile-picker-chevron">›</span></button><button type="button" class="delete-profile-icon" data-delete-profile="'+p.id+'" aria-label="Удалить профиль '+safeName(p.name)+'" title="Удалить профиль">'+profileTrashIcon()+'</button></div>').join('')+'</div><button class="btn" id="add-profile">+ Добавить профиль</button><p id="profiles-error" class="sub" aria-live="polite"></p>'+(fromProfile?'<button class="btn alt" id="profiles-back">Назад</button>':'');
  $.querySelectorAll('[data-profile-id]').forEach(b=>b.onclick=()=>chooseProfile(b.dataset.profileId));
+ $.querySelectorAll('[data-delete-profile]').forEach(b=>b.onclick=()=>confirmProfileDeletion(b.dataset.deleteProfile,b,()=>profileChooser(fromProfile)));
  $e('add-profile').onclick=addLocalProfile;
  if(fromProfile)mountPageBack('profiles-back','Мой профиль',()=>{tab='profile';home();restoreScroll(originY);});
+}
+function profileTrashIcon(){return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V4h6v2m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>';}
+function confirmProfileDeletion(id,trigger,onDeleted=()=>{}){
+ const info=profileInfo(id);if(!info)return;
+ const d=studyDialog('Удалить профиль?',trigger,'delete-profile-dialog');
+ const message=document.createElement('p');message.textContent='Профиль «'+info.name+'» и все его учебные данные (прогресс, ошибки, закладки и настройки обучения) будут удалены с этого устройства. Это действие нельзя отменить. Остальные профили не изменятся.';d.append(message);
+ const err=document.createElement('p');err.className='sub';err.setAttribute('role','alert');d.append(err);
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='btn alt';cancel.id='delete-profile-cancel';cancel.textContent='Отмена';
+ const yes=document.createElement('button');yes.type='button';yes.className='btn delete-profile-confirm';yes.id='delete-profile-confirm';yes.textContent='Удалить профиль';
+ d.append(cancel,yes);
+ cancel.onclick=()=>d.close();
+ yes.onclick=()=>{yes.disabled=true;const result=deleteLocalProfile(id);if(!result.ok){err.textContent='Не удалось удалить профиль. Проверь доступ к хранилищу и попробуй ещё раз.';yes.disabled=false;return;}d.close();if(result.reload)window.location.reload();else onDeleted();};
+ showStudyDialog(d);cancel.focus({preventScroll:true});
 }
 function profilePage(edit=false){
  const profileY=window.scrollY;
@@ -1174,9 +1229,9 @@ function showAssessment(){
  mountPageBack('assessment-back',label,back,'Результат теста');$e('diag-home').onclick=diagnosticExit;$e('diag-learn').onclick=()=>{const id=assessment.recommended;storeTopic(id);theory(id,goHome,'Главная');};
 }
 function profileTab(){
- $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="switch-learner">Сменить профиль</button></div><button type="button" class="btn alt" id="profile-progress">'+UIIC.chart+'<span>Прогресс</span></button>'+dailyGoalSettings()+'<div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div>';
+ $.innerHTML='<h1>Мой профиль</h1><div class="card profile-summary"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span><h2>'+safeName(learner.name)+'</h2><button class="btn alt" id="edit-learner">Изменить профиль</button><button class="btn alt" id="switch-learner">Сменить профиль</button></div><button type="button" class="btn alt" id="profile-progress">'+UIIC.chart+'<span>Прогресс</span></button>'+dailyGoalSettings()+'<div class="card"><b>Входной тест</b><button class="btn alt" id="repeat-diagnostic">'+(assessment?'Пройти тест заново':'Пройти входной тест')+'</button>'+(assessment?'<button class="btn alt" id="show-assessment">Результат теста</button>':'')+'</div><div class="card"><b>Учебный прогресс</b><p class="sub">Можно начать обучение заново, сохранив профиль и настройки.</p><button class="btn alt" id="rs">Сбросить прогресс</button></div><div class="card profile-delete-section"><button type="button" class="btn alt delete-profile-action" id="delete-learner">Удалить профиль</button></div>';
  mountPageBack('profile-section-back','Главная',goHome,'Мой профиль');bindDailyGoalSettings();
- $e('profile-progress').onclick=()=>openProgress('profile');$e('edit-learner').onclick=()=>profilePage(true);$e('switch-learner').onclick=()=>profileChooser(true);$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;$e('rs').onclick=resetAsk;
+ $e('profile-progress').onclick=()=>openProgress('profile');$e('edit-learner').onclick=()=>profilePage(true);$e('switch-learner').onclick=()=>profileChooser(true);$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;$e('rs').onclick=resetAsk;$e('delete-learner').onclick=()=>confirmProfileDeletion(activeProfileId,$e('delete-learner'));
 }
 // A lesson has its own checkpoint for each grade in the active profile.
 const lessonStages=['Разминка','Работа над ошибками','Основная тема','Проверка','Повторение','Пора повторить'];
@@ -2679,7 +2734,7 @@ function bindStudySettings(){
 /* First-use guidance is local to the active learner, not part of learning progress. */
 const GUIDE_KEY='math-guide-v1';
 const GUIDE_ITEMS=[
- {id:'learning',title:'Как устроено обучение',selector:'#resume',tip:'Здесь можно начать или продолжить последнюю тему выбранного класса.',body:'На главной выбери класс и нажми «Начать» или «Продолжить». В разделе «Темы» есть учебник и примеры, а кнопка «Закрепить» открывает тренировку.'},
+ {id:'learning',title:'Как устроено обучение',selector:'#resume',tip:'Начни обучение или продолжи последнюю изученную тему.',body:'На главной нажми «Начать» или «Продолжить». Здесь отображается последняя изученная тема. Класс можно выбрать во вкладках «Темы» и «Упражнения». В учебнике есть теория и примеры, а кнопка «Закрепить» открывает тренировку.'},
  {id:'draft',title:'Черновик',selector:'.draft-trigger',tip:'Нажми карандаш, чтобы записать вычисления. Лист увеличивается двумя пальцами или кнопками − и +. Нажми на процент масштаба, чтобы вернуть 100%.',body:'В задании нажми значок карандаша. Пиши на листе в клетку, стирай, отменяй действия или очищай лист. Увеличивай его до 400% двумя пальцами или кнопками − и +. Нажми на число с процентом, чтобы вернуть исходный масштаб (100%). Нажми «Перемещать», чтобы двигать лист одним пальцем, и «К заданию», чтобы вернуться.'},
  {id:'help',title:'Подсказки и решения',selector:'#topic-help',tip:'Нажми «?», чтобы прочитать правило или увидеть первый шаг. Балл сохранится. Если открыть полное решение до ответа, задание не засчитается.',body:'Нажми «?» и прочитай правило. Если пока не знаешь, с чего начать, выбери «Показать первый шаг». Вернись к заданию и попробуй решить его самостоятельно. «Показать решение» раскрывает решение именно этой задачи. Если посмотреть его до ответа, даже верный ответ не засчитается в самостоятельный результат.'},
  {id:'terms',title:'Термины в учебнике',selector:'.stagepanel:not([hidden]) .math-term',tip:'Выделенные математические слова можно нажимать — откроется их определение.',body:'В учебнике и некоторых заданиях математические термины выделены. Нажми на слово, чтобы прочитать его значение, затем закрой окно и продолжи обучение.'},
@@ -2690,7 +2745,7 @@ const GUIDE_ITEMS=[
  {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на флажок, чтобы сохранить эту тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если снять флажок в списке, его можно вернуть до ухода со страницы.'},
  {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. Чтобы исправить ошибку, реши два задания подряд без ошибок и без просмотра полного решения.'},
  {id:'daily-lesson-ex',title:'Урок на сегодня',selector:'#my-lesson',tip:'Выбери класс и начни персональный урок. Здесь видна дневная цель.',body:'Открой «Урок на сегодня» во вкладке «Упражнения» после выбора класса. Здесь виден дневной прогресс всех тренировок. Длина урока подбирается по оставшейся цели, но можно выбрать 5, 10 или 20 заданий. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
- {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Сменить профиль». Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно.'},
+ {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Сменить профиль». Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно. Чтобы удалить профиль, нажми значок корзины рядом с ним в списке. Свой профиль можно удалить также в разделе «Мой профиль». После подтверждения его данные удаляются без возможности отмены.'},
  {id:'goal',title:'Ежедневная цель',selector:'.study-setting-options',tip:'Выбери удобное количество задач на день. Здесь также видно, сколько уже решено.',body:'В профиле выбери 5, 10, 20 или 30 задач. Цель можно менять в любое время; количество решённых сегодня задач отображается рядом.'},
  {id:'progress',title:'Прогресс и повторение',selector:'#profile-progress',tip:'Здесь видны результаты обучения и темы, которые стоит повторить.',body:'Открой «Прогресс» в профиле. Здесь есть статистика за неделю, результаты по классам и список «Что стоит повторить». Нажми на рекомендованную тему, чтобы открыть её тренировку.'},
  {"id": "lesson-size", "selector": ".lesson-plan .mix-levels", "title": "Длина урока", "tip": "Выбери 5, 10 или 20 заданий. Ниже увидишь, какие темы войдут в урок.", "body": "Выбери 5, 10 или 20 заданий. Ниже увидишь, какие темы войдут в урок."},
@@ -3760,7 +3815,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.4.1';
+const APP_VERSION = '2.4.2';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
