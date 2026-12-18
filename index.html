@@ -371,12 +371,6 @@ body[data-area="diagnostic"] .practice-card>.opts{width:100%;margin:0;position:s
 .review-help-card>.q{font-size:calc(20.9px * var(--study-scale))}
 .topic-help-content{font-size:calc(17px * var(--study-scale))}
 .fb{font-size:calc(18px * var(--study-scale))}.fb small{font-size:calc(16px * var(--study-scale))}
-.daily-hero{width:100%;align-items:stretch;background:color-mix(in srgb,var(--card) 74%,#72C6D6 26%)}
-.daily-hero .dashhead{flex-wrap:wrap;gap:6px 12px}
-.daily-hero .dashhead span{white-space:nowrap;font-variant-numeric:tabular-nums}
-.daily-hero .bar.sm{margin:2px 0}
-.daily-hero>svg{align-self:flex-start}
-.daily-hero small{overflow-wrap:anywhere}
 .topic-item.started{border-color:color-mix(in srgb,var(--gold) 65%,var(--learning-edge) 35%);background:color-mix(in srgb,var(--card) 92%,var(--gold) 8%)}
 .topic-item.started .topic-count{color:var(--ink);font-weight:600}
 .topic-items.tiles .topic-item.started .topic-count{background:var(--gold);color:#1B2B4B;border-radius:8px;padding:2px 4px}
@@ -709,8 +703,6 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .work-modes button:active{transform:translateY(2px)}
 .work-modes svg{width:30px;height:30px}
 .work-modes small{display:block;color:var(--soft);font-size:12px;font-weight:500;margin-top:5px}
-.work-modes .work-day{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--soft)}
-.work-day i{flex:1;height:8px;border-radius:6px;background:linear-gradient(to right,#49a970 var(--pct),#91b99b40 var(--pct))}
 :root[data-theme=dark] .work-modes button{background:var(--night);border-color:#ffffff55}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .work-modes button{background:var(--night);border-color:#ffffff55}}
 .work-heading{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;font-size:19px;gap:6px}
@@ -779,10 +771,19 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 #topic-help-dialog .solution-step-next[hidden],#topic-help-dialog .solution-answer[hidden]{display:none}
 
 </style><style>
-#app .lesson-entry{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:14px 12px;border-radius:16px;border:1.5px solid #42835a;background:#d5efda;color:#193a2d;text-align:left;font:inherit;cursor:pointer;margin:12px 0;box-sizing:border-box}
+#app .lesson-entry{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:7px;width:100%;padding:12px;border-radius:16px;border:1.5px solid #42835a;background:#d5efda;color:#193a2d;text-align:left;font:inherit;cursor:pointer;margin:12px 0;box-sizing:border-box}
 #app .lesson-entry:active{transform:translateY(1px)}
 #app .lesson-icon{display:grid;place-items:center;border-radius:12px;background:#fff9;height:36px}
 #app .lesson-entry b{font-size:18px}
+#app .daily-lesson-title{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:10px}
+#app .daily-lesson-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+#app .daily-lesson-progress strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+#app .daily-lesson-track{display:block;height:8px;border-radius:8px;background:#42835a38;overflow:hidden;margin-bottom:4px}
+#app .daily-lesson-track>span{display:block;height:100%;background:#438653;border-radius:inherit}
+#app .daily-lesson-cta{display:block;background:#286a40;color:white;text-align:center;border-radius:10px;padding:10px 6px;font-size:14px;line-height:1.3;font-weight:700}
+#app .lesson-plan .daily-lesson-track{margin:8px 0 12px}
+#app #work-own{grid-column:1/-1}
+
 #app .lesson-entry small,#app .lesson-row small{display:block;line-height:1.35;margin-top:4px;font-size:14px;overflow-wrap:anywhere}
 #app .lesson-entry strong,#app .lesson-row strong{font-size:14px;white-space:nowrap}
 #app .lesson-plan h2{margin:8px 0;overflow-wrap:anywhere}
@@ -795,7 +796,7 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 :root[data-theme=dark] #app .lesson-entry{color:#e5faea;background:#1e4236;border-color:#629976}
 :root[data-theme=dark] #app .lesson-icon{background:#ffffff19}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #app .lesson-entry{color:#e5faea;background:#1e4236;border-color:#629976}:root:not([data-theme=light]) #app .lesson-icon{background:#ffffff19}}
-@media(max-width:360px){#app .lesson-entry{grid-template-columns:minmax(0,1fr) auto}#app .lesson-icon{display:none}#app .lesson-plan .mix-levels button{font-size:13px}}
+@media(max-width:360px){#app .lesson-entry{gap:6px}#app .lesson-plan .mix-levels button{font-size:13px}}
 </style><style>
 #app .lesson-change{margin:6px 0 10px;padding:9px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid #56a46d;border-radius:12px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 #app .lesson-change button{display:block;font:inherit;font-weight:600;color:inherit;min-height:44px;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:0;cursor:pointer}
@@ -811,6 +812,35 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 #app .lesson-intro svg{max-width:100%}
 #app #intro-try,#app #intro-book{white-space:normal;min-height:48px;line-height:1.3;overflow-wrap:anywhere}
 @media(max-width:360px){#app .lesson-intro{padding:13px}#app #intro-try{font-size:16px}}
+</style><style>
+/* Interactive figures and formula reference */
+.math-visual h3,.formula-card h3{font-size:18px;margin:0 0 10px;color:var(--ink);overflow-wrap:anywhere}
+.math-visual-svg{display:block;width:100%;height:auto;max-height:230px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-family:inherit;box-sizing:border-box}
+.math-visual-svg text{fill:var(--ink);font-size:12px;text-anchor:middle;stroke:none}
+.math-visual-svg .mv-edge,.math-visual-svg .mv-fill,.math-visual-svg .mv-empty,.math-visual-svg .mv-accent,.math-visual-svg .mv-grid,.math-visual-svg .mv-dashed{stroke:var(--ink);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.math-visual-svg .mv-fill{fill:#4c9d8060;stroke:#42906e;stroke-width:2}
+.math-visual-svg .mv-empty{fill:var(--card)}
+.math-visual-svg .mv-grid{stroke:var(--soft);stroke-width:.7;opacity:.55}
+.math-visual-svg .mv-accent{stroke:#dc9a15;stroke-width:2.5}
+.math-visual-svg .mv-dashed{stroke-dasharray:4 4}
+.math-visual-svg .mv-point{fill:#ffb627;stroke:#7a550d;stroke-width:1.3}
+.math-visual-result{font-weight:700;text-align:center;font-size:calc(16px * var(--study-scale));line-height:1.45;overflow-wrap:anywhere;margin:12px 0}
+.math-visual-controls{display:grid;gap:8px}
+.math-visual-controls label{display:block;font-size:14px;font-weight:600}
+.math-visual-controls label>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.math-visual-controls output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.math-visual-controls input[type=range]{display:block;width:100%;min-height:44px;box-sizing:border-box;accent-color:#438653;margin:0;touch-action:pan-y}
+#app .math-visual-reset{font-size:14px;min-height:44px;margin:8px 0 0}
+#app #formula-open{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 12px;border:1px solid var(--area-tint);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;width:100%;margin:0 0 12px;cursor:pointer}
+.formula-filters label{display:block;font-size:14px;font-weight:600;margin:0 0 5px}
+.formula-filters input,.formula-filters select{width:100%;min-height:44px;box-sizing:border-box;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit}
+.formula-filters input{margin:0 0 12px}
+.formula-card small{color:var(--soft);font-size:13px}
+.formula-card h3{margin:5px 0 8px}
+.formula-expression{font-size:calc(20px * var(--study-scale));font-weight:700;background:color-mix(in srgb,var(--card) 82%,#6ba6cb 18%);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;overflow-wrap:anywhere}
+.formula-card p{line-height:1.45;overflow-wrap:anywhere;margin:9px 0}
+.formula-example{border-left:3px solid #438653;padding-left:10px}
+#app .formula-card .btn{font-size:14px;min-height:44px;margin:6px 0 0}
 </style></head>
 <body>
 <div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
@@ -1146,14 +1176,6 @@ function profileTab(){
  mountPageBack('profile-section-back','Главная',goHome,'Мой профиль');bindDailyGoalSettings();
  $e('profile-progress').onclick=()=>openProgress('profile');$e('edit-learner').onclick=()=>profilePage(true);$e('switch-learner').onclick=()=>profileChooser(true);$e('repeat-diagnostic').onclick=test;if($e('show-assessment'))$e('show-assessment').onclick=showAssessment;$e('rs').onclick=resetAsk;
 }
-function recommendedDailyTopic(){
- if(!assessment)return null;
- const weak=assessmentWeak().filter(i=>pg(i)[0]<2),grade=assessment.level;
- const ids=catalogOrder().filter(i=>L[i].gr===grade),unfinished=ids.filter(i=>pg(i).some(v=>v<2)),repeat=[...new Set(assessment.answers.filter(x=>x.ok).map(x=>x.i))];
- const round=Math.floor(today()/5);
- const pool=round%3===2&&repeat.length?repeat:weak.length?weak:unfinished.length?unfinished:ids;
- return pool[round%pool.length]??assessment.recommended;
-}
 // A lesson has its own checkpoint for each grade in the active profile.
 const lessonStages=['Разминка','Работа над ошибками','Основная тема','Проверка','Повторение','Пора повторить'];
 const lessonSizes=[5,10,20];
@@ -1373,7 +1395,7 @@ function renderLessonCard(i,qs,n,ok,mode,wrong,intro){
  const step=mode.topics[n],q=qs[n],sample=intro.example;
  selectGrade(mode.settings.grade);tab='ex';mark();nav(0);
  const title=intro.kind==='new'?'Изучаем новую тему':'Новый способ решения';
- $.innerHTML='<div class="page-context">Мой урок</div><article class="card lesson-intro"><div class="intro-label">'+title+'</div><h2>'+safeName(L[i].t)+'</h2>'+
+ $.innerHTML='<div class="page-context">Урок на сегодня</div><article class="card lesson-intro"><div class="intro-label">'+title+'</div><h2>'+safeName(L[i].t)+'</h2>'+
  '<p class="intro-rule"></p>'+
  (sample?'<section class="intro-example"><b>Разберём пример</b><div class="intro-question">'+sample[0]+'</div><div class="intro-work">'+sample[2]+'</div></section>':'')+
  '</article><button type="button" class="btn" id="intro-try">Попробовать самостоятельно</button>'+
@@ -1401,22 +1423,28 @@ function lessonQuestions(plan){
  let a=0,b=0;
  return plan.topics.map(t=>t.phase===1?plan.chosen[a++].q:fresh[b++]);
 }
+function dailyLessonSize(goal=GOAL,completed=today()){
+ const remaining=goal-completed;
+ return remaining>=20?20:remaining>=10?10:5;
+}
+function dailyLessonProgress(){
+ const done=today(),shown=Math.min(done,GOAL),pct=shown/GOAL*100;
+ return '<span class="daily-lesson-progress"><span>'+ (done>=GOAL?'Цель выполнена':'Заданий сегодня')+'</span><strong>'+done+' / '+GOAL+'</strong></span><span class="daily-lesson-track" role="progressbar" aria-label="Дневная цель" aria-valuemin="0" aria-valuemax="'+GOAL+'" aria-valuenow="'+shown+'"><span style="width:'+pct+'%"></span></span>';
+}
 function lessonHome(){
  const g=chosenGrade,pending=pendingLessons.get(g);
- const history=lessonStats()[g],count=lessonSizes.includes(history?.count)?history.count:10;
- const plan=pending?null:planLesson(g,count),focus=pending?.focus??plan?.focus;
+ const count=dailyLessonSize(),plan=pending?null:planLesson(g,count),focus=pending?.focus??plan?.focus;
  const scheduled=plan?.topics.some(t=>t.phase===5);
  if(focus==null)return '';
- return '<button type="button" id="my-lesson" class="lesson-entry"><span class="lesson-icon">'+UIIC.pencil+'</span><span><b>'+
- (pending?'Продолжить урок':'Мой урок')+'</b><small>'+safeName(L[focus].t)+(scheduled?' · Пора повторить':'')+'</small></span><strong>'+ 
- (pending?(pending.n+1)+' / '+pending.total:count+' '+taskWord(count))+' ›</strong></button>';
+ return '<button type="button" id="my-lesson" class="lesson-entry"><span class="daily-lesson-title"><span class="lesson-icon">'+UIIC.pencil+'</span><b>Урок на сегодня</b></span>'+
+ dailyLessonProgress()+'<small>'+safeName(L[focus].t)+(scheduled?' · Пора повторить':'')+'</small><span class="daily-lesson-cta">'+
+ (pending?'Продолжить урок · '+(pending.n+1)+' / '+pending.total:(today()>=GOAL?'Дополнительный урок':'Начать урок')+' · '+count+' '+taskWord(count))+' ›</span></button>';
 }
 function openLesson(count){
  const grade=chosenGrade;
  const pending=pendingLessons.get(grade);
  if(pending)return pending.restore();
- const last=lessonStats()[grade];
- count=lessonSizes.includes(count)?count:lessonSizes.includes(last?.count)?last.count:10;
+ count=lessonSizes.includes(count)?count:dailyLessonSize();
  const plan=planLesson(grade,count);if(!plan)return goHome();
  const {topics,focus,reason}=plan;
  const groups=[5,0,1,4,2,3].map(phase=>{
@@ -1427,7 +1455,7 @@ function openLesson(count){
  }).join('');
  const y=$e('lesson-start')?window.scrollY:0;
  nav(1);tab='main';mark();
- $.innerHTML='<h1>Мой урок</h1><div class="card lesson-plan"><small>'+grade+' класс · '+count+' '+taskWord(count)+'</small><h2>'+safeName(L[focus].t)+'</h2><p>'+reason+'</p>'+
+ $.innerHTML='<h1>Урок на сегодня</h1><div class="card lesson-plan">'+dailyLessonProgress()+'<small>'+grade+' класс · '+count+' '+taskWord(count)+'</small><h2>'+safeName(L[focus].t)+'</h2><p>'+reason+'</p>'+
  (topics.some(t=>t.phase===5)?'<p class="sub">Тем к повторению в этом уроке: '+new Set(topics.filter(t=>t.phase===5).map(t=>t.i)).size+'. По два задания на каждую.</p>':'')+
  '<div class="mix-levels" role="group" aria-label="Количество заданий">'+lessonSizes.map(n=>'<button type="button" data-lesson-size="'+n+'" aria-pressed="'+(n===count)+'">'+n+' заданий</button>').join('')+'</div>'+
  groups+'</div><button class="btn" id="lesson-start">Начать урок</button><p class="sub mid">Сложность меняется по ходу урока. Можно сделать перерыв и продолжить позже.</p>';
@@ -1460,29 +1488,13 @@ function finishLesson(i,ok,mode,wrong){
  const nextReviews=reviewed.length?'<div class="card"><b>Следующее повторение</b>'+reviewed.map(r=>'<div class="lesson-row"><span><b>'+safeName(L[r.i].t)+'</b><small>'+(r.pass?'Закреплено':'Стоит повторить')+'</small></span><strong>'+r.due.split('-').reverse().slice(0,2).join('.')+'</strong></div>').join('')+'</div>':'';
  nav(0);window.scrollTo(0,0);SFX.play(ok===count?'finish':'tap');
  const help=mode.results.filter(r=>r===2).length;
- $.innerHTML='<div class="page-context">Мой урок</div><h2>Урок завершён!</h2><div class="card lesson-plan"><h2 class="mid">'+ok+' из '+count+' самостоятельно</h2>'+
+ $.innerHTML='<div class="page-context">Урок на сегодня</div><h2>Урок завершён!</h2><div class="card lesson-plan"><h2 class="mid">'+ok+' из '+count+' самостоятельно</h2>'+
  '<p class="sub mid">С открытым решением — '+help+' · Ошибок без просмотра решения — '+(count-ok-help)+'</p>'+
  [...rows].map(([id,row])=>'<div class="lesson-row"><span><b>'+safeName(L[id].t)+'</b><small>'+(row.correct===row.total?'Всё верно':row.correct/row.total>=.8?'Хороший результат':'Стоит повторить')+'</small></span><strong>'+row.correct+' / '+row.total+'</strong></div>').join('')+
  comparison+'</div>'+nextReviews+'<button class="btn" id="lesson-next-plan">Следующий урок</button><button class="btn alt" id="lesson-home">На главную</button>';
  mountPageBack('lesson-result-back','Главная',goHome);
  attachSessionReview(i,wrong,goHome);
- $e('lesson-next-plan').onclick=()=>openLesson(count);$e('lesson-home').onclick=goHome;
-}
-
-function dailyPlan(){
- const round=Math.floor(today()/5),due=dueReviews().filter(r=>lopen(r.i,r.level));
- if(mistakes.length&&round%3===1)return {kind:'errors'};
- if(due.length&&round%3!==2)return {kind:'repeat',...due[0]};
- const ids=catalogOrder().filter(i=>L[i].gr===chosenGrade);
- const personal=recommendedDailyTopic();
- const i=personal??(lastTopic!==null&&ids.includes(lastTopic)&&pg(lastTopic).some(v=>v<2)?lastTopic:ids.find(i=>pg(i).some(v=>v<2))??ids[0]);
- if(i!==undefined)return {kind:'learn',i,level:[0,1,2].find(j=>lopen(i,j)&&pg(i)[j]<2)??Math.max(0,masteredLevel(i))};
- return due.length?{kind:'repeat',...due[0]}:null;
-}
-function dailyPlanLabel(){
- const p=dailyPlan();if(!p)return 'Начать тренировку';
- if(p.kind==='errors')return 'Работа над ошибками';
- return (p.kind==='repeat'?'Повторение: ':'Рекомендация: ')+L[p.i].t;
+ $e('lesson-next-plan').onclick=()=>openLesson();$e('lesson-home').onclick=goHome;
 }
 
 const em=['🍎','⭐','🐟','🚗','🌸','🍪','🎈'];
@@ -2443,7 +2455,7 @@ function showStartupResume(){
  dialog.setAttribute('aria-labelledby','startup-resume-title');dialog.setAttribute('aria-describedby','startup-resume-topic');
  dialog.innerHTML='<h2 id="startup-resume-title">Продолжить обучение?</h2><div class="startup-resume-topic" id="startup-resume-topic"><small id="startup-resume-detail"></small><b id="startup-resume-name"></b></div><button type="button" class="btn" id="startup-resume-yes">Продолжить</button><button type="button" class="btn alt" id="startup-resume-home">На главную</button>';
  dialog.querySelector('#startup-resume-name').textContent=L[r.i].t;
- dialog.querySelector('#startup-resume-detail').textContent=L[r.i].gr+' класс · '+(r.kind==='lesson'?'Мой урок · '+(r.lesson.n+1)+' из '+r.lesson.total:r.kind==='pending'?'Задание '+(pausedPractice.n+1)+' из '+pausedPractice.total:r.kind==='practice'?LV[r.level]+' уровень':r.kind==='free'?'Тренировка':'Учебник');
+ dialog.querySelector('#startup-resume-detail').textContent=L[r.i].gr+' класс · '+(r.kind==='lesson'?'Урок на сегодня · '+(r.lesson.n+1)+' из '+r.lesson.total:r.kind==='pending'?'Задание '+(pausedPractice.n+1)+' из '+pausedPractice.total:r.kind==='practice'?LV[r.level]+' уровень':r.kind==='free'?'Тренировка':'Учебник');
  const yes=dialog.querySelector('#startup-resume-yes'),homeButton=dialog.querySelector('#startup-resume-home');
  yes.onclick=()=>{dialog.close();if(r.lesson)return r.lesson.restore();openHomeStudy(r.i,r,pausedPractice);};
  homeButton.onclick=()=>dialog.close();
@@ -2457,10 +2469,9 @@ function bindGrade(fn){const el=$e('grade-pick'),strip=el.querySelector('.grade-
 
 function tile(id,k,title,desc){return '<button class="dashitem" id="'+id+'">'+UIIC[k]+'<b>'+title+'</b><small>'+desc+'</small></button>';}
 function action(id,k,title,desc){return '<button class="actionrow" id="'+id+'">'+UIIC[k]+'<span><b>'+title+'</b><small>'+desc+'</small></span><span style="flex:none" class="chev">›</span></button>';}
-function dailyPractice(from){const dashboard=from===workHome;if(!dashboard&&resumePractice())return;const plan=dailyPlan();if(!plan)return;if(plan.kind==='errors')return reviewQuestion(mistakes.slice(0,5),0,0,dashboard?workHome:goHome);const i=plan.i;trainingOrigin={i,origin:dashboard?catalogOrigin(true):{label:'Главная',go:goHome}};storeTopic(i);practice(i,plan.level);}
-function mainTab(){const {i,pending,saved,started}=homeStudyChoice();$.innerHTML='<h1>Математика</h1><div class="sub" style="margin:6px 0">'+(learner?'Привет, '+safeName(learner.name)+'!':'')+'</div>'+(learner&&!assessment?'<div class="card"><b>Персональный план</b><p class="sub">Пройди входной тест, чтобы подобрать ежедневные задания.</p><button class="btn" id="home-diagnostic">Пройти тест</button></div>':'')+'<div style="margin:12px 0">'+gradePicker()+'</div>'+lessonHome()+(i===undefined?'<div class="hero">Темы скоро появятся.</div>':'<div class="hero"><p class="sub">'+(pending||saved&&saved.kind!=='theory'?'Продолжить тренировку':started?'Продолжить обучение':'Начать обучение')+' · '+L[i].gr+' класс</p><h2>'+L[i].t+'</h2>'+(pending?'<p class="sub">Задание '+(pending.n+1)+' из '+pending.total+'</p>':saved&&saved.kind==='practice'?'<p class="sub">'+LV[saved.level]+' уровень</p>':saved&&saved.kind==='free'?'<p class="sub">Настроенная тренировка</p>':'')+'<button class="btn" id="resume">'+(started?'Продолжить':'Начать')+'</button></div>')+'<div class="dashgrid">'+tile('all-topics','book','Все темы','Учебник')+tile('training','pencil','Тренировка','Решать задачи')+tile('my-errors','review','Мои ошибки',mistakes.length+' заданий')+tile('my-bookmarks','bookmark','Закладки',bookmarks.size+' тем')+tile('home-profile','profile','Профиль',safeName(learner.name))+tile('home-progress','chart','Прогресс',L.reduce((sum,topic,id)=>sum+pg(id).filter(v=>v>=2).length,0)+' из '+(L.length*3)+' уровней')+'</div><button type="button" class="dashitem daily-hero" id="daily-practice"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg><div class="dashhead"><b>Задачи на сегодня</b><span>'+Math.min(today(),GOAL)+' / '+GOAL+'</span></div><div class="bar sm"><i style="width:'+Math.min(100,today()/GOAL*100)+'%"></i></div><small>'+(today()>=GOAL?'Цель выполнена · Продолжить тренировку':dailyPlanLabel())+'</small></button>';
-$.querySelectorAll('#resume, #daily-practice, .dashgrid > .dashitem').forEach(button=>{const wrap=document.createElement('div');wrap.className='home-raised'+(button.id==='resume'?' resume-raised':'');button.before(wrap);wrap.appendChild(button);});
-bindGrade(mainTab);if($e('my-lesson'))$e('my-lesson').onclick=()=>openLesson();if($e('home-diagnostic'))$e('home-diagnostic').onclick=test;if($e('resume'))$e('resume').onclick=()=>openHomeStudy(i,saved,pending);$e('daily-practice').onclick=dailyPractice;$e('all-topics').onclick=()=>{tab='book';home()};$e('training').onclick=()=>{tab='ex';home()};$e('my-errors').onclick=mistakesPage;$e('my-bookmarks').onclick=bookmarkList;$e('home-profile').onclick=()=>{tab='profile';home()};$e('home-progress').onclick=()=>openProgress('main');}
+function mainTab(){const {i,pending,saved,started}=homeStudyChoice();$.innerHTML='<h1>Математика</h1><div class="sub" style="margin:6px 0">'+(learner?'Привет, '+safeName(learner.name)+'!':'')+'</div>'+(learner&&!assessment?'<div class="card"><b>Персональный план</b><p class="sub">Пройди входной тест, чтобы подобрать ежедневные задания.</p><button class="btn" id="home-diagnostic">Пройти тест</button></div>':'')+'<div style="margin:12px 0">'+gradePicker()+'</div>'+lessonHome()+(i===undefined?'<div class="hero">Темы скоро появятся.</div>':'<div class="hero"><p class="sub">'+(pending||saved&&saved.kind!=='theory'?'Продолжить тренировку':started?'Продолжить обучение':'Начать обучение')+' · '+L[i].gr+' класс</p><h2>'+L[i].t+'</h2>'+(pending?'<p class="sub">Задание '+(pending.n+1)+' из '+pending.total+'</p>':saved&&saved.kind==='practice'?'<p class="sub">'+LV[saved.level]+' уровень</p>':saved&&saved.kind==='free'?'<p class="sub">Настроенная тренировка</p>':'')+'<button class="btn" id="resume">'+(started?'Продолжить':'Начать')+'</button></div>')+'<div class="dashgrid">'+tile('all-topics','book','Все темы','Учебник')+tile('training','pencil','Тренировка','Решать задачи')+tile('my-errors','review','Мои ошибки',mistakes.length+' заданий')+tile('my-bookmarks','bookmark','Закладки',bookmarks.size+' тем')+tile('home-profile','profile','Профиль',safeName(learner.name))+tile('home-progress','chart','Прогресс',L.reduce((sum,topic,id)=>sum+pg(id).filter(v=>v>=2).length,0)+' из '+(L.length*3)+' уровней')+'</div>';
+$.querySelectorAll('#resume, .dashgrid > .dashitem').forEach(button=>{const wrap=document.createElement('div');wrap.className='home-raised'+(button.id==='resume'?' resume-raised':'');button.before(wrap);wrap.appendChild(button);});
+bindGrade(mainTab);if($e('my-lesson'))$e('my-lesson').onclick=()=>openLesson();if($e('home-diagnostic'))$e('home-diagnostic').onclick=test;if($e('resume'))$e('resume').onclick=()=>openHomeStudy(i,saved,pending);$e('all-topics').onclick=()=>{tab='book';home()};$e('training').onclick=()=>{tab='ex';home()};$e('my-errors').onclick=mistakesPage;$e('my-bookmarks').onclick=bookmarkList;$e('home-profile').onclick=()=>{tab='profile';home()};$e('home-progress').onclick=()=>openProgress('main');}
 // The catalogue is grouped without changing stable lesson IDs or stored progress.
 const CATALOG_GROUPS={"1":[["Числа и счёт",[50,10,16,51,52,11,12,14,19,64,66]],["Сложение и вычитание",[53,54,13,17,55,56,15,18,57]],["Текстовые задачи",[20]],["Величины и измерения",[21,58,59,60,61,65]],["Логика и данные",[24,25]],["Геометрия и ориентация",[23,62,22,63]]],"2":[["Числа и разряды",[0,26,67,27]],["Сложение и вычитание",[1,2,68,28,29,30]],["Умножение и деление",[3,69,4,70]],["Доли",[71]],["Текстовые задачи",[36,35]],["Величины и измерения",[31,32,72,33,34]],["Закономерности и данные",[74,73]],["Геометрия",[37,38,75]]],"3":[["Натуральные числа",[39,40]],["Арифметические действия",[41,42,43,44,5]],["Доли",[45]],["Величины и измерения",[46,47,48]],["Геометрия",[49]]],"4":[["Натуральные числа",[76,112]],["Арифметические действия",[113,77,78,114]],["Дроби",[6]],["Величины и измерения",[79]],["Текстовые задачи",[80,115]],["Геометрия",[81,116]]],"5":[["Натуральные числа",[82,83]],["Дроби",[84,117,118,119,85,120,86]],["Проценты и средние значения",[7,121]],["Уравнения",[9]],["Геометрия",[87]]],"6":[["Рациональные числа",[88,89,122]],["Отношения, пропорции и проценты",[8,90,123,124]],["Выражения и уравнения",[91,92]],["Статистика",[126]],["Геометрия и координаты",[93,125]]],"7":[["Степени и многочлены",[94,95,96,127]],["Уравнения и системы",[98,128]],["Функции",[97]],["Геометрия",[99,129,130,131]]],"8":[["Корни и алгебраические выражения",[100,103,132]],["Уравнения и неравенства",[101,102,133,134]],["Геометрия",[104,105,135,136]]],"9":[["Прогрессии",[106,107]],["Функции и уравнения",[108,137,138]],["Вероятность и комбинаторика",[109,139]],["Тригонометрия",[140,111]],["Геометрия и векторы",[110,141]]]};
 const catalogExpanded=new Map();
@@ -2473,18 +2484,17 @@ function catalogGroupHtml(group,j,expanded){const open=expanded.has(group.name),
 function bindCatalogGroups(groups,expanded){$.querySelectorAll('[data-group]').forEach(button=>{button.onclick=()=>{const j=Number(button.dataset.group),group=groups[j],body=$e('catalog-group-'+j),open=!expanded.has(group.name);if(open)expanded.add(group.name);else expanded.delete(group.name);button.setAttribute('aria-expanded',String(open));body.hidden=!open;};});}
 let catalogGrid=true;try{catalogGrid=profileStorage.getItem('math-catalog-layout')!=='list'}catch(e){}
 function topicGlyph(i){const t=L[i].t.toLowerCase();let p='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 15h8"/>';if(/состав|десятк|разряд/.test(t))p='<rect x="9" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="15" y="13" width="6" height="6" rx="1"/><path d="M12 9v2H6v2m6-2h6v2"/>';else if(/сравнен|больше|меньше/.test(t))p='<path d="m8 6 8 6-8 6M3 21h18"/>';else if(/сложен|прибав/.test(t))p='<path d="M12 4v16M4 12h16"/>';else if(/вычит|разност/.test(t))p='<path d="M4 12h16"/>';else if(/умнож/.test(t))p='<path d="m6 6 12 12M18 6 6 18"/>';else if(/делен|дроб/.test(t))p='<path d="M4 12h16"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>';else if(/прям|отрез|измер/.test(t))p='<path d="M3 12h18m-4-4 4 4-4 4M6 9v6m5-6v6"/>';else if(/поряд|счёт|счет/.test(t))p='<path d="M9 5h12M9 12h12M9 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/>';else if(L[i].sec==='geo')p='<circle cx="6" cy="6" r="3"/><rect x="13" y="3" width="7" height="7" rx="1"/><path d="m12 13 5 8H7z"/>';return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
-function catalog(training=false){const groups=catalogSections(chosenGrade),expanded=catalogOpenSet(training),open=i=>{const origin=catalogOrigin(training);if(training)levels(i,origin);else theory(i,origin.go,origin.label);};$.innerHTML='<div class="catalog-head grade-catalog"><div class="dashhead'+(training?'':' book-tools')+'"><h1>'+(training?'Тренировка':'Темы')+'</h1>'+(!training?'<button type="button" class="glossary-entry" id="math-glossary" aria-label="Словарь терминов" aria-haspopup="dialog">'+UIIC.book+'<span>Словарь</span></button>':'')+'</div>'+gradePicker()+'<div class="catalog-tools"><input id="sq" class="search" type="search" placeholder="Найти тему" autocomplete="off"><button class="iconbtn" id="catalog-layout" aria-label="'+(catalogGrid?'Показать списком':'Показать плитками')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+(catalogGrid?'<path d="M4 5h16M4 12h16M4 19h16"/>':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')+'</svg></button></div></div>'+'<div id="res"></div><div class="navtopic" id="lists">'+(groups.length?groups.map((group,j)=>catalogGroupHtml(group,j,expanded)).join(''):'<p class="sub">Темы скоро появятся.</p>')+'</div>';bindGrade(()=>{catalog(training);window.scrollTo(0,0);});$e('catalog-layout').onclick=()=>{const y=window.scrollY,query=$e('sq').value;catalogGrid=!catalogGrid;try{profileStorage.setItem('math-catalog-layout',catalogGrid?'tiles':'list')}catch(e){}catalog(training);if(query){$e('sq').value=query;$e('sq').oninput();}restoreScroll(y);};mountPageBack('catalog-back','Главная',goHome);if($e('math-glossary'))$e('math-glossary').onclick=()=>openMathGlossary($e('math-glossary'));bindCatalogGroups(groups,expanded);$.querySelectorAll('#lists .topic-item').forEach(b=>b.onclick=()=>open(+b.dataset.r));bindSearch(open);if(training)workDashboard(groups);}
+function catalog(training=false){const groups=catalogSections(chosenGrade),expanded=catalogOpenSet(training),open=i=>{const origin=catalogOrigin(training);if(training)levels(i,origin);else theory(i,origin.go,origin.label);};$.innerHTML='<div class="catalog-head grade-catalog"><div class="dashhead'+(training?'':' book-tools')+'"><h1>'+(training?'Тренировка':'Темы')+'</h1>'+(!training?'<button type="button" class="glossary-entry" id="math-glossary" aria-label="Словарь терминов" aria-haspopup="dialog">'+UIIC.book+'<span>Словарь</span></button>':'')+'</div>'+gradePicker()+'<div class="catalog-tools"><input id="sq" class="search" type="search" placeholder="Найти тему" autocomplete="off"><button class="iconbtn" id="catalog-layout" aria-label="'+(catalogGrid?'Показать списком':'Показать плитками')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+(catalogGrid?'<path d="M4 5h16M4 12h16M4 19h16"/>':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')+'</svg></button></div></div>'+(!training?'<button type="button" id="formula-open"><span aria-hidden="true">ƒx</span> Справочник формул</button>':'')+'<div id="res"></div><div class="navtopic" id="lists">'+(groups.length?groups.map((group,j)=>catalogGroupHtml(group,j,expanded)).join(''):'<p class="sub">Темы скоро появятся.</p>')+'</div>';bindGrade(()=>{catalog(training);window.scrollTo(0,0);});$e('catalog-layout').onclick=()=>{const y=window.scrollY,query=$e('sq').value;catalogGrid=!catalogGrid;try{profileStorage.setItem('math-catalog-layout',catalogGrid?'tiles':'list')}catch(e){}catalog(training);if(query){$e('sq').value=query;$e('sq').oninput();}restoreScroll(y);};mountPageBack('catalog-back','Главная',goHome);if($e('math-glossary'))$e('math-glossary').onclick=()=>openMathGlossary($e('math-glossary'));if($e('formula-open'))$e('formula-open').onclick=()=>openFormulaReference(catalogOrigin(false).go);bindCatalogGroups(groups,expanded);$.querySelectorAll('#lists .topic-item').forEach(b=>b.onclick=()=>open(+b.dataset.r));bindSearch(open);if(training)workDashboard(groups);}
 function bookTab(){catalog(false)}
 
 let returnToDashboard=null;
 function workHome(){if(returnToDashboard)return returnToDashboard();tab='ex';home()}
 function workIcon(path){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'}
 function workDashboard(groups){
- const head=$.querySelector('.grade-catalog'),tools=head.querySelector('.catalog-tools'),pct=Math.min(100,Math.round(today()*100/GOAL));
+ const head=$.querySelector('.grade-catalog'),tools=head.querySelector('.catalog-tools');
  head.querySelector('h1').textContent='Упражнения';
  const mode=(id,bg,dark,icon,name,sub,extra='')=>'<button id="work-'+id+'" style="--wash:'+bg+';--night:'+dark+'">'+icon+'<span>'+name+'<small>'+sub+'</small></span>'+extra+'</button>';
  head.insertAdjacentHTML('afterend','<div class="work-modes">'+
- mode('daily','#fff5d4','#443b28',workIcon('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>'),'Задачи на сегодня',Math.min(today(),GOAL)+' из '+GOAL,'<span class="work-day"><i style="--pct:'+pct+'%"></i>'+pct+'%</span>')+
  mode('errors','#fce7eb','#482f40',UIIC.review,'Мои ошибки',mistakes.length+' '+taskWord(mistakes.length))+
  mode('random','#def1ff','#233e58',workIcon('<path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-4-4 4 4-4 4"/>'),'Случайные задачи','Из разных тем')+
  mode('own','#eee6ff','#393253',workIcon('<path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h5m4 0h9"/><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/>'),'Своя тренировка','Выбрать задания')+
@@ -2500,10 +2510,9 @@ function workDashboard(groups){
    el.innerHTML='<i class="reached"></i>'.repeat(done)+'<i></i>'.repeat(total-done)+'<span>'+done+' из '+total+'</span>';
  });
  returnToDashboard=null;
- for(const id of ['work-daily','work-own','work-errors','work-random']){
+ for(const id of ['work-own','work-errors','work-random']){
   $e(id).addEventListener('click',()=>{returnToDashboard=catalogOrigin(true).go;});
  }
- $e('work-daily').onclick=()=>dailyPractice(workHome);
  $e('work-errors').onclick=workErrors;
  $e('work-random').onclick=()=>beginMix({ids:groups.flatMap(g=>g.ids),count:5,random:true,grade:chosenGrade});
  $e('work-own').onclick=()=>mixOptions();
@@ -2608,7 +2617,7 @@ function progTab(){
 }
 function appearanceSettings(){let mode='system';try{mode=profileStorage.getItem('math-appearance')||'system'}catch(e){}const paths={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dark:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7v7" stroke-width="1.5"/><path d="M12 7a3.5 3.5 0 0 1 0 7z" fill="currentColor"/><path d="M12 7a3.5 3.5 0 0 0 0 7"/>'};return '<div class="card setting-panel setting-look"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.7h3a3 3 0 0 0 3-3C21 6 17 3 12 3ZM7 11h.4M10 7.5h.4M15 7.5h.4M7.5 15h.4"/></svg>Оформление</b><div class="appearance-grid" role="group" aria-label="Оформление">'+[['light','Светлый'],['dark','Тёмный'],['system','Как в системе']].map(([v,t])=>'<button type="button" class="appearance-choice'+(mode===v?' selected':'')+'" data-appearance="'+v+'" aria-label="'+t+'" title="'+t+'" aria-pressed="'+(mode===v)+'"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[v]+'</svg><span class="appearance-check" aria-hidden="true">'+(mode===v?'✓':'')+'</span></button>').join('')+'</div></div>';}
 function bindAppearance(){const buttons=[...$.querySelectorAll('[data-appearance]')];buttons.forEach(b=>b.onclick=()=>{const v=b.dataset.appearance;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{profileStorage.setItem('math-appearance',v)}catch(err){}buttons.forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));x.querySelector('.appearance-check').textContent=on?'✓':'';});});}
-function dailyGoalSettings(){return '<div class="card"><b>Задачи на сегодня</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div>';}
+function dailyGoalSettings(){return '<div class="card"><b>Дневная цель</b><div class="study-setting-options">'+[5,10,20,30].map(v=>'<button type="button" data-daily-goal="'+v+'" aria-pressed="'+(v===GOAL)+'" class="'+(v===GOAL?' selected':'')+'">'+v+'</button>').join('')+'</div><p class="sub" id="goal-status">Сегодня: '+today()+' / '+GOAL+'</p></div>';}
 function studySettings(){
  return '<div class="card setting-panel setting-type"><label class="study-font-heading" for="study-font-slider"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 18 7 5l5 13M4 14h6M21 10v8m0-4a3.5 4 0 1 0-7 0 3.5 4 0 1 0 7 0"/></svg>Размер текста</b><output id="study-font-value" for="study-font-slider">'+Math.round(studyScale*100)+'%</output></label><p class="sub">Условия, учебник и объяснения</p><input id="study-font-slider" type="range" min="'+FONT_MIN+'" max="'+FONT_MAX+'" step="'+FONT_STEP+'" value="'+Math.round(studyScale*100)+'" aria-label="Размер текста" aria-valuetext="'+Math.round(studyScale*100)+'%"><div class="study-font-range"><span>Меньше</span><span>Крупнее</span></div><p class="study-font-preview">Пример: 12 + 8 = 20</p></div>';
 }
@@ -2668,12 +2677,13 @@ const GUIDE_ITEMS=[
  {id:'draft',title:'Черновик',selector:'.draft-trigger',tip:'Нажми карандаш, чтобы записать вычисления. Лист увеличивается двумя пальцами или кнопками − и +. Нажми на процент масштаба, чтобы вернуть 100%.',body:'В задании нажми значок карандаша. Пиши на листе в клетку, стирай, отменяй действия или очищай лист. Увеличивай его до 400% двумя пальцами или кнопками − и +. Нажми на число с процентом, чтобы вернуть исходный масштаб (100%). Нажми «Перемещать», чтобы двигать лист одним пальцем, и «К заданию», чтобы вернуться.'},
  {id:'help',title:'Подсказки и решения',selector:'#topic-help',tip:'Нажми «?», чтобы прочитать правило или увидеть первый шаг. Балл сохранится. Если открыть полное решение до ответа, задание не засчитается.',body:'Нажми «?» и прочитай правило. Если пока не знаешь, с чего начать, выбери «Показать первый шаг». Вернись к заданию и попробуй решить его самостоятельно. «Показать решение» раскрывает решение именно этой задачи. Если посмотреть его до ответа, даже верный ответ не засчитается в самостоятельный результат.'},
  {id:'terms',title:'Термины в учебнике',selector:'.stagepanel:not([hidden]) .math-term',tip:'Выделенные математические слова можно нажимать — откроется их определение.',body:'В учебнике и некоторых заданиях математические термины выделены. Нажми на слово, чтобы прочитать его значение, затем закрой окно и продолжи обучение.'},
+ {id:'formulas',title:'Справочник формул',selector:'#formula-open',tip:'Найди формулу по названию или классу и посмотри пример.',body:'В разделе «Темы» открой справочник формул. Выбери класс или найди формулу поиском. Кнопка «К теме» открывает соответствующий урок.'},
+ {id:'interactive-figure',title:'Интерактивный чертёж',selector:'.math-visual-controls input',tip:'Передвигай ползунок и наблюдай, как меняются рисунок и вычисления.',body:'В учебнике некоторые темы содержат интерактивный чертёж. Меняй параметры ползунками и наблюдай результат.'},
  {id:'glossary',title:'Словарь терминов',selector:'#math-glossary',tip:'Здесь собраны математические термины. Можно найти нужное слово и прочитать определение.',body:'Во вкладке «Темы» нажми «Словарь» вверху справа. Введи название термина в поиск или выбери его из списка.'},
  {id:'levels',title:'Уровни сложности',selector:'.lv',tip:'Начни с лёгкого уровня. Следующий откроется после четырёх самостоятельных верных ответов из пяти.',body:'В каждой теме есть лёгкий, средний и сложный уровни. Чтобы открыть следующий, реши самостоятельно не менее 4 из 5 заданий. Во время тренировки можно переключаться между открытыми уровнями.'},
  {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на флажок, чтобы сохранить эту тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если снять флажок в списке, его можно вернуть до ухода со страницы.'},
  {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. Чтобы исправить ошибку, реши два задания подряд без ошибок и без просмотра полного решения.'},
- {id:'my-lesson',title:'Мой урок',selector:'#my-lesson',tip:'Выбери 5, 10 или 20 заданий. Урок подстроится под твои результаты.',body:'Открой «Мой урок» на главной. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
- {id:'daily',title:'Задачи на сегодня',selector:'#daily-practice',tip:'Ежедневная цель помогает заниматься регулярно. Нажми карточку, чтобы начать рекомендованную тренировку.',body:'Карточка «Задачи на сегодня» на главной запускает рекомендованную тренировку. В профиле можно выбрать ежедневную цель: 5, 10, 20 или 30 задач.'},
+ {id:'my-lesson',title:'Урок на сегодня',selector:'#my-lesson',tip:'Персональный урок и дневная цель. Задания подбираются по твоим результатам.',body:'Открой «Урок на сегодня» на главной. Здесь виден дневной прогресс всех тренировок. Длина урока подбирается по оставшейся цели, но можно выбрать 5, 10 или 20 заданий. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
  {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Сменить профиль». Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно.'},
  {id:'goal',title:'Ежедневная цель',selector:'.study-setting-options',tip:'Выбери удобное количество задач на день. Здесь также видно, сколько уже решено.',body:'В профиле выбери 5, 10, 20 или 30 задач. Цель можно менять в любое время; количество решённых сегодня задач отображается рядом.'},
  {id:'progress',title:'Прогресс и повторение',selector:'#profile-progress',tip:'Здесь видны результаты обучения и темы, которые стоит повторить.',body:'Открой «Прогресс» в профиле. Здесь есть статистика за неделю, результаты по классам и список «Что стоит повторить». Нажми на рекомендованную тему, чтобы открыть её тренировку.'},
@@ -2683,7 +2693,6 @@ const GUIDE_ITEMS=[
  {"id": "layout", "selector": "#catalog-layout", "title": "Вид тем", "tip": "Нажми на значок, чтобы переключаться между списком и плитками.", "body": "Нажми на значок, чтобы переключаться между списком и плитками."},
  {"id": "saved", "selector": "[data-bopen]", "title": "Сохранённые темы", "tip": "Нажми на название, чтобы открыть тему. Флажок справа убирает её из закладок.", "body": "Нажми на название, чтобы открыть тему. Флажок справа убирает её из закладок."},
  {"id": "review", "selector": "#review-all", "title": "Повторение заданий", "tip": "Здесь можно заново решить задания, в которых были ошибки.", "body": "Здесь можно заново решить задания, в которых были ошибки."},
- {"id": "work-day", "selector": "#work-daily", "title": "Задачи на сегодня", "tip": "Здесь можно начать тренировку и увидеть, сколько задач осталось до дневной цели.", "body": "Здесь можно начать тренировку и увидеть, сколько задач осталось до дневной цели."},
  {"id": "work-errors", "selector": "#work-errors", "title": "Мои ошибки", "tip": "Открывай этот раздел, чтобы ещё раз решить задания с ошибками.", "body": "Открывай этот раздел, чтобы ещё раз решить задания с ошибками."},
  {"id": "random", "selector": "#work-random", "title": "Случайные задачи", "tip": "Попробуй решить вперемешку задачи из разных тем.", "body": "Попробуй решить вперемешку задачи из разных тем."},
  {"id": "own", "selector": "#work-own", "title": "Своя тренировка", "tip": "Выбери темы, сложность и количество заданий для тренировки.", "body": "Выбери темы, сложность и количество заданий для тренировки."},
@@ -2852,14 +2861,163 @@ function addLessonContents(){
  for(const item of items){const btn=document.createElement('button');btn.type='button';btn.textContent=item.label;btn.onclick=()=>{item.node.scrollIntoView({block:'start',behavior:'auto'});};details.append(btn);item.node.classList.add('lesson-section-target');}
  panel.before(details);
 }
+// Interactive mathematical models. Model state is local to the open textbook topic.
+const VISUAL_TOPICS={6:'fraction',22:'rectangle',37:'angle',38:'rectangle',45:'fraction',49:'rectangle',63:'volume',71:'fraction',75:'symmetry',81:'rectangle',84:'fraction',87:'angle',93:'coordinate',99:'triangle',104:'pythagoras',105:'rectangle',116:'volume',125:'circle'};
+const visualFmt=n=>String(Number(n.toFixed(2))).replace('.',',');
+const visualModels={
+ rectangle:{title:'Площадь и периметр прямоугольника',controls:[['Ширина',1,9,6,' см'],['Высота',1,6,4,' см']],render:([a,b])=>{
+  const x=160-a*12,y=92-b*12,w=a*24,h=b*24;
+  return {drawing:'<rect class="mv-fill" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>'+Array.from({length:a-1},(_,i)=>mvLine(x+(i+1)*24,y,x+(i+1)*24,y+h,'mv-grid')).join('')+Array.from({length:b-1},(_,i)=>mvLine(x,y+(i+1)*24,x+w,y+(i+1)*24,'mv-grid')).join('')+mvText(160,y+h+18,a+' см')+mvText(x-22,92,b+' см'),result:'S = '+a+' × '+b+' = '+a*b+' см² · P = '+2*(a+b)+' см'};
+ }},
+ fraction:{title:'Часть целого',controls:[['Всего равных частей',2,12,4,''],['Закрашено частей',0,4,1,'']],normalize:v=>{v[1]=Math.min(v[0],v[1]);return v;},render:([n,k])=>{
+  let paths='';for(let j=0;j<n;j++){const a=-Math.PI/2+j*2*Math.PI/n,b=a+2*Math.PI/n;paths+='<path class="'+(j<k?'mv-fill':'mv-empty')+'" d="M160 96 L'+(160+73*Math.cos(a))+' '+(96+73*Math.sin(a))+' A73 73 0 0 1 '+(160+73*Math.cos(b))+' '+(96+73*Math.sin(b))+' Z"/>';}
+  return {drawing:paths,result:'Дробь: '+k+'/'+n+' · '+k+' из '+n+' равных частей'};
+ }},
+ angle:{title:'Изменяй угол',controls:[['Величина угла',0,180,60,'°']],render:([a])=>{
+  const r=a*Math.PI/180,x=160+115*Math.cos(r),y=151-115*Math.sin(r),arcX=160+37*Math.cos(r),arcY=151-37*Math.sin(r);
+  return {drawing:mvLine(160,151,285,151)+mvLine(160,151,x,y)+ (a?'<path class="mv-accent" d="M197 151 A37 37 0 0 0 '+arcX+' '+arcY+'"/>':'')+mvDot(160,151)+mvDot(x,y)+mvText(160+63*Math.cos(r/2),145-63*Math.sin(r/2),a+'°'),result:a+'° — '+(a===0?'нулевой':a<90?'острый':a===90?'прямой':a<180?'тупой':'развёрнутый')+' угол'};
+ }},
+ triangle:{title:'Сумма углов треугольника',controls:[['Положение вершины',48,272,145,'']],render:([x])=>{
+  const a=Math.atan2(123,x-30)*180/Math.PI,b=Math.atan2(123,290-x)*180/Math.PI;
+  const A=Math.round(a),B=Math.round(b),C=180-A-B;
+  return {drawing:'<polygon class="mv-fill" points="30,164 290,164 '+x+',41"/>'+mvDot(x,41)+mvText(61,153,A+'°')+mvText(259,153,B+'°')+mvText(x,28,C+'°'),result:A+'° + '+B+'° + '+C+'° = 180° (углы округлены)'};
+ }},
+ pythagoras:{title:'Теорема Пифагора',controls:[['Катет a',2,10,3,''],['Катет b',2,10,4,'']],render:([a,b])=>{
+  const x=64,y=164,w=a*12,h=b*12,c=Math.sqrt(a*a+b*b);
+  return {drawing:'<polygon class="mv-fill" points="'+x+','+y+' '+(x+w)+','+y+' '+x+','+(y-h)+'"/><path class="mv-edge" d="M'+(x+12)+' '+y+'v-12h-12"/>'+mvText(x+w/2,y+19,'a = '+a)+mvText(x-26,y-h/2,'b = '+b)+mvText(x+w/2+37,y-h/2-9,'c ≈ '+visualFmt(c)),result:'c² = '+a*a+' + '+b*b+' = '+(a*a+b*b)+'; c '+(Number.isInteger(c)?'= ':'≈ ')+visualFmt(c)};
+ }},
+ circle:{title:'Радиус, диаметр, длина и площадь',controls:[['Радиус',1,8,4,' см']],render:([r])=>{
+  const cr=r*10;
+  return {drawing:'<circle class="mv-fill" cx="160" cy="96" r="'+cr+'"/>'+mvLine(160-cr,96,160+cr,96)+mvLine(160,96,160,96-cr,'mv-accent')+mvDot(160,96)+mvText(160,99-cr-7,'r = '+r)+mvText(160,96+cr+17,'d = '+2*r),result:'C = '+2*r+'π ≈ '+visualFmt(2*Math.PI*r)+' см · S = '+r*r+'π ≈ '+visualFmt(Math.PI*r*r)+' см²'};
+ }},
+ coordinate:{title:'Точка на координатной плоскости',controls:[['Координата x',-5,5,2,''],['Координата y',-4,4,3,'']],render:([x,y])=>{
+  const px=160+x*20,py=96-y*20;
+  return {drawing:mvAxes()+mvLine(px,96,px,py,'mv-accent mv-dashed')+mvLine(160,py,px,py,'mv-accent mv-dashed')+mvDot(px,py)+mvText(px+(x>=0?12:-12),py-10,'A'),result:'A ('+x+'; '+y+') — '+(x===0&&y===0?'начало координат':x===0?'ось y':y===0?'ось x':(x>0?(y>0?'I':'IV'):(y>0?'II':'III'))+' четверть')};
+ }},
+ symmetry:{title:'Осевая симметрия',controls:[['Расстояние до оси',1,5,3,' клет.'],['Высота точки',-4,4,2,' клет.']],render:([d,y])=>{
+  const py=96-y*20;
+  return {drawing:mvAxes(false)+mvLine(160,10,160,182,'mv-accent mv-dashed')+mvLine(160-d*20,py,160+d*20,py,'mv-dashed')+mvDot(160-d*20,py)+mvDot(160+d*20,py)+mvText(160-d*20,py-10,'A')+mvText(160+d*20,py-10,'A′'),result:'От каждой точки до оси — '+d+' клет. Расстояние AA′ = '+2*d+' клет.'};
+ }},
+ volume:{title:'Объём прямоугольного параллелепипеда',controls:[['Длина',1,6,4,' см'],['Ширина',1,6,3,' см'],['Высота',1,6,3,' см'],['Поворот',0,360,35,'°']],render:([a,b,c,deg])=>{
+  const r=deg*Math.PI/180,project=(x,y,z)=>[160+13*(x*Math.cos(r)-z*Math.sin(r)),100-13*y-5*(x*Math.sin(r)+z*Math.cos(r))];
+  const points=[];for(let j=0;j<8;j++)points.push(project((j&1?a:-a)/2,(j&2?c:-c)/2,(j&4?b:-b)/2));
+  let drawing='';for(let j=0;j<8;j++)for(const k of [1,2,4])if(!(j&k))drawing+=mvLine(...points[j],...points[j|k]);
+  return {drawing:drawing+points.map(p=>mvDot(...p)).join(''),result:'V = '+a+' × '+b+' × '+c+' = '+a*b*c+' см³'};
+ }}
+};
+function mvLine(x1,y1,x2,y2,cls='mv-edge'){return '<line class="'+cls+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';}
+function mvText(x,y,t){return '<text x="'+x+'" y="'+y+'">'+safeName(t)+'</text>';}
+function mvDot(x,y){return '<circle class="mv-point" cx="'+x+'" cy="'+y+'" r="4.5"/>';}
+function mvAxes(labels=true){
+ let s='';for(let x=60;x<=260;x+=20)s+=mvLine(x,16,x,176,'mv-grid');for(let y=16;y<=176;y+=20)s+=mvLine(60,y,260,y,'mv-grid');
+ if(labels){s+=mvLine(48,96,276,96)+mvLine(160,8,160,184)+mvText(278,89,'x')+mvText(172,15,'y')+mvText(150,111,'0');for(let k=-5;k<=5;k++)if(k)s+=mvText(160+k*20,110,k);for(let k=-4;k<=4;k++)if(k)s+=mvText(149,100-k*20,k);}
+ return s;
+}
+function interactiveModelHtml(i){
+ const type=VISUAL_TOPICS[i],m=visualModels[type];if(!m)return '';
+ return '<section class="card math-visual" data-visual="'+type+'"><h3>'+m.title+'</h3><svg class="math-visual-svg" viewBox="0 0 320 194" role="img" aria-label="'+m.title+'"></svg><p class="math-visual-result" aria-live="polite"></p><div class="math-visual-controls">'+m.controls.map(([name,min,max,value,unit],j)=>'<label><span>'+name+'<output>'+value+unit+'</output></span><input type="range" data-model-control="'+j+'" min="'+min+'" max="'+max+'" step="1" value="'+value+'" aria-label="'+name+'"></label>').join('')+'</div><button class="btn alt math-visual-reset" type="button">Сбросить чертёж</button></section>';
+}
+function bindInteractiveModel(){
+ const el=$.querySelector('.math-visual');if(!el)return;
+ const type=el.dataset.visual,m=visualModels[type],inputs=[...el.querySelectorAll('input')],outputs=[...el.querySelectorAll('output')];
+ function draw(){
+  const values=inputs.map(input=>+input.value);
+  if(m.normalize)m.normalize(values);
+  if(type==='fraction')inputs[1].max=values[0];
+  inputs.forEach((input,j)=>{input.value=values[j];outputs[j].textContent=values[j]+m.controls[j][4];});
+  const {drawing,result}=m.render(values);el.querySelector('svg').innerHTML=drawing;el.querySelector('.math-visual-result').textContent=result;
+ }
+ for(const input of inputs)input.oninput=draw;
+ el.querySelector('.math-visual-reset').onclick=()=>{if(type==='fraction')inputs[1].max=m.controls[0][3];inputs.forEach((input,j)=>input.value=m.controls[j][3]);draw();};draw();
+}
+
+// Each formula includes its conditions, a worked example and a stable textbook topic ID.
+const FORMULA_REFERENCE=[
+ [21,'Сантиметры и дециметры','1 дм = 10 см','Единицы длины.','3 дм = 30 см'],
+ [17,'Неизвестное слагаемое','a = c − b','Если a + b = c.','? + 4 = 9 → 9 − 4 = 5'],
+ [70,'Связь умножения и деления','a · b = c; c : b = a','При b ≠ 0.','6 · 4 = 24; 24 : 4 = 6'],
+ [38,'Периметр многоугольника','P = a + b + c + …','Сложи длины всех сторон.','3 + 4 + 5 = 12 см'],
+ [38,'Периметр прямоугольника','P = 2(a + b)','a и b — длины соседних сторон.','2(5 + 3) = 16 см'],
+ [38,'Периметр квадрата','P = 4a','a — сторона.','4 · 5 = 20 см'],
+ [31,'Единицы длины','1 м = 10 дм = 100 см = 1000 мм','При переводе в меньшие единицы умножай.','2 м = 200 см'],
+ [44,'Деление с остатком','a = bq + r','b > 0, 0 ≤ r < b.','17 = 5 · 3 + 2'],
+ [49,'Площадь прямоугольника','S = ab','a и b измерены в одинаковых единицах.','5 · 3 = 15 см²'],
+ [49,'Площадь квадрата','S = a²','a — длина стороны.','4² = 16 см²'],
+ [45,'Доля числа','Часть = число : n','n — число равных частей, n > 0.','Четверть от 20 = 20 : 4 = 5'],
+ [80,'Скорость','v = s : t','s — расстояние, t > 0 — время.','120 : 2 = 60 км/ч'],
+ [80,'Расстояние','s = vt','При постоянной скорости.','60 · 3 = 180 км'],
+ [80,'Время','t = s : v','v > 0, единицы должны совпадать.','180 : 60 = 3 ч'],
+ [115,'Стоимость','C = pq','p — цена единицы, q — количество.','15 · 4 = 60 монет'],
+ [116,'Объём параллелепипеда','V = abc','a, b, c — длина, ширина, высота.','2 · 3 · 4 = 24 см³'],
+ [116,'Объём куба','V = a³','a — ребро куба.','3³ = 27 см³'],
+ [7,'Процент от числа','B = A · p/100','p — количество процентов.','200 · 15/100 = 30'],
+ [84,'Сложение дробей с одинаковыми знаменателями','a/n + b/n = (a + b)/n','n ≠ 0; для разных знаменателей сначала найди общий.','2/7 + 3/7 = 5/7'],
+ [84,'Вычитание дробей','a/n − b/n = (a − b)/n','n ≠ 0.','5/8 − 2/8 = 3/8'],
+ [119,'Умножение дробей','a/b · c/d = ac/bd','b ≠ 0, d ≠ 0.','2/3 · 3/5 = 2/5'],
+ [119,'Деление дробей','a/b : c/d = a/b · d/c','b, c, d ≠ 0.','2/3 : 4/5 = 5/6'],
+ [121,'Среднее арифметическое','(a₁ + … + aₙ)/n','n — количество чисел, n > 0.','(4 + 6 + 8)/3 = 6'],
+ [8,'Число по его проценту','A = B · 100/p','B — известная часть, p ≠ 0.','30 · 100/15 = 200'],
+ [8,'Процентное отношение','p = B/A · 100%','A ≠ 0.','30/200 · 100% = 15%'],
+ [90,'Основное свойство пропорции','a/b = c/d ↔ ad = bc','b ≠ 0, d ≠ 0.','2/3 = 4/6: 2 · 6 = 3 · 4'],
+ [92,'Линейное уравнение','ax + b = 0 → x = −b/a','a ≠ 0.','3x − 12 = 0 → x = 4'],
+ [125,'Диаметр окружности','d = 2r','r — радиус.','2 · 4 = 8 см'],
+ [125,'Длина окружности','C = 2πr','π ≈ 3,14159.','r = 3 → C = 6π см'],
+ [125,'Площадь круга','S = πr²','r — радиус.','r = 3 → S = 9π см²'],
+ [94,'Произведение степеней','aᵐ · aⁿ = aᵐ⁺ⁿ','m и n — натуральные показатели.','2³ · 2² = 2⁵ = 32'],
+ [94,'Частное степеней','aᵐ : aⁿ = aᵐ⁻ⁿ','a ≠ 0, m ≥ n.','5³ : 5² = 5'],
+ [94,'Степень степени','(aᵐ)ⁿ = aᵐⁿ','Показатели перемножаются.','(2²)³ = 2⁶ = 64'],
+ [96,'Квадрат суммы','(a + b)² = a² + 2ab + b²','Средний член — удвоенное произведение.','(x + 3)² = x² + 6x + 9'],
+ [96,'Квадрат разности','(a − b)² = a² − 2ab + b²','Последний член положительный.','(x − 3)² = x² − 6x + 9'],
+ [96,'Разность квадратов','a² − b² = (a − b)(a + b)','Формула разложения на множители.','25 − 9 = (5 − 3)(5 + 3) = 16'],
+ [97,'Линейная функция','y = kx + b','k — угловой коэффициент, b — пересечение с осью y.','y = 2x + 1; x = 3 → y = 7'],
+ [99,'Сумма углов треугольника','α + β + γ = 180°','В евклидовой геометрии.','γ = 180° − 60° − 70° = 50°'],
+ [100,'Квадратный корень','√a = b ↔ b² = a, b ≥ 0','a ≥ 0.','√49 = 7'],
+ [101,'Дискриминант','D = b² − 4ac','Для ax² + bx + c = 0, a ≠ 0.','x² − 5x + 6 = 0: D = 25 − 24 = 1'],
+ [101,'Корни квадратного уравнения','x₁,₂ = (−b ± √D)/(2a)','При D ≥ 0 и a ≠ 0; D < 0 — нет действительных корней.','x² − 5x + 6 = 0: x₁ = 2, x₂ = 3'],
+ [104,'Теорема Пифагора','c² = a² + b²','Прямоугольный треугольник: c — гипотенуза.','3² + 4² = 25 → c = 5'],
+ [105,'Площадь треугольника','S = ah/2','h — высота к основанию a.','6 · 4/2 = 12 см²'],
+ [105,'Площадь параллелограмма','S = ah','h — высота к стороне a.','5 · 4 = 20 см²'],
+ [105,'Площадь трапеции','S = (a + b)h/2','a и b — параллельные основания.','(3 + 7) · 4/2 = 20 см²'],
+ [133,'Теорема Виета','x₁ + x₂ = −b/a; x₁x₂ = c/a','Для корней ax² + bx + c = 0, a ≠ 0.','x² − 5x + 6: 2 + 3 = 5; 2 · 3 = 6'],
+ [106,'Арифметическая прогрессия','aₙ = a₁ + (n − 1)d','d — разность соседних членов.','a₁ = 3, d = 2 → a₅ = 11'],
+ [106,'Сумма арифметической прогрессии','Sₙ = n(a₁ + aₙ)/2','n ≥ 1.','S₅ = 5(3 + 11)/2 = 35'],
+ [107,'Геометрическая прогрессия','bₙ = b₁qⁿ⁻¹','q — знаменатель прогрессии.','b₁ = 2, q = 3 → b₄ = 54'],
+ [107,'Сумма геометрической прогрессии','Sₙ = b₁(qⁿ − 1)/(q − 1)','q ≠ 1; при q = 1 сумма равна nb₁.','2 + 6 + 18 = 2(27 − 1)/2 = 26'],
+ [109,'Вероятность','P = m/n','n > 0; исходы равновозможны, m — благоприятные.','Одна шестёрка на кубике: 1/6'],
+ [110,'Длина вектора','|v| = √(x² + y²)','v = (x; y).','v = (3; 4) → |v| = 5'],
+ [111,'Синус, косинус и тангенс','sin α = a/c; cos α = b/c; tg α = a/b','a — противолежащий катет, b — прилежащий, c — гипотенуза.','a = 3, b = 4, c = 5: sin α = 3/5'],
+ [140,'Основное тригонометрическое тождество','sin² α + cos² α = 1','Для любого угла α.','(3/5)² + (4/5)² = 1'],
+ [141,'Сумма внутренних углов многоугольника','S = (n − 2) · 180°','n ≥ 3; простой многоугольник.','n = 5 → 540°']
+];
+function formulaMatches(query='',grade=0){
+ const norm=s=>String(s).toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+ const terms=norm(query).split(/\s+/).filter(Boolean);
+ const rows=FORMULA_REFERENCE.filter(row=>!grade||L[row[0]].gr===grade);
+ const match=s=>terms.every(q=>norm(s).includes(q));
+ const titles=rows.filter(row=>match(row[1]));
+ return titles.length?titles:rows.filter(row=>match([...row,L[row[0]].t].join(' ')));
+}
+function openFormulaReference(back,prefs={grade:0,query:'',y:0}){
+ nav(1);tab='book';mark();setRouteBack(back);
+ $.innerHTML='<h1>Формулы</h1><div class="card formula-filters"><label for="formula-search">Поиск формулы</label><input class="search" type="search" id="formula-search" placeholder="Например, площадь" autocomplete="off"><label for="formula-grade">Класс</label><select id="formula-grade"><option value="0">Все классы</option>'+COURSE_GRADES.map(g=>'<option value="'+g+'">'+g+' класс</option>').join('')+'</select></div><div id="formula-results"></div>';
+ mountPageBack('formula-back','Все темы',back,'Формулы');
+ const search=$e('formula-search'),filter=$e('formula-grade'),list=$e('formula-results');search.value=prefs.query;filter.value=String(prefs.grade);
+ function render(){
+  const rows=formulaMatches(search.value,+filter.value);
+  list.innerHTML=rows.length?rows.map(row=>{const [i,title,formula,meaning,example]=row;return '<article class="card formula-card"><small>'+L[i].gr+' класс</small><h3>'+safeName(title)+'</h3><div class="formula-expression">'+safeName(formula)+'</div><p>'+safeName(meaning)+'</p><p class="formula-example"><b>Пример:</b> '+safeName(example)+'</p><button class="btn alt" type="button" data-formula-topic="'+i+'">К теме ›</button></article>';}).join(''):'<p class="sub mid">Формулы не найдены. Измени запрос или класс.</p>';
+  for(const b of list.querySelectorAll('[data-formula-topic]'))b.onclick=()=>{const settings={grade:+filter.value,query:search.value,y:window.scrollY};theory(+b.dataset.formulaTopic,()=>openFormulaReference(back,settings),'Формулы');};
+ }
+ search.oninput=filter.onchange=render;render();restoreScroll(prefs.y);
+}
+
 function theory(i,back=null,backLabel='Все темы',initialStage=0,sourceTopic=i){
  if(backLabel!=='К карточке'){noteStarted(i);saveResume(i);}nav(1);tab='book';mark();const grade=L[i].gr,prev=pv(i),next=nx(i),samePrev=prev!==undefined,sameNext=next!==undefined;
  const goBack=back||(()=>{tab='book';home();});setRouteBack(goBack);
- const extra=grade<=2,visual=extra&&G1VIS[i],stages=[['Изучи','<div class="card th">'+L[i].th+'</div>']];
+ const extra=grade<=2,visual=extra&&G1VIS[i],stages=[['Изучи','<div class="card th">'+L[i].th+'</div>'+interactiveModelHtml(i)]];
  if(extra){const html=g1lessonExtra(i);if(visual){const split=html.indexOf('<div class="card"><b>Проверь себя');stages[0][1]+=html.slice(0,split);stages.push(['Проверь',html.slice(split)]);}else stages.push(['Проверь',html]);}
  $.innerHTML='<div class="lesson-sticky"><div class="page-context sound-head unified-back-row">'+backButton('lesson-back',backLabel)+'<span>Учебник</span>'+SFX.quick()+'</div></div><div class="dashhead"><h2><small class="topic-grade">'+grade+' класс</small>'+L[i].t+'</h2><button class="iconbtn" id="bookmark-toggle" aria-label="'+bookmarkLabel(i)+'">'+bookmarkIcon(i)+'</button></div>'+(stages.length>1?'<div class="stagebar">'+stages.map((p,j)=>'<button data-stage="'+j+'">'+(j+1)+'. '+p[0]+'</button>').join('')+'</div>':'')+stages.map((p,j)=>'<section class="stagepanel" data-panel="'+j+'" '+(j?'hidden':'')+'>'+p[1]+'</section>').join('')+'<button class="btn" id="lesson-next">Дальше</button><div id="lesson-neighbors" hidden style="display:flex;gap:8px">'+(samePrev?'<button class="btn alt" id="pk">Предыдущая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,prev)+'</small></button>':'')+(sameNext?'<button class="btn alt" id="sk">Следующая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,next)+'</small></button>':'')+'</div> ';
  let stage=0;const buttons=[...$.querySelectorAll('[data-stage]')],panels=[...$.querySelectorAll('[data-panel]')];function show(j){stage=j;panels.forEach((p,k)=>p.hidden=k!==j);buttons.forEach((b,k)=>{b.classList.toggle('on',k===j);b.setAttribute('aria-pressed',String(k===j));});$e('lesson-next').textContent=j===stages.length-1?(backLabel==='К карточке'?'К карточке':'Закрепить'):'Дальше';$e('lesson-neighbors').style.display=j===stages.length-1&&backLabel!=='К карточке'?'flex':'none';}
- buttons.forEach(b=>b.onclick=()=>show(+b.dataset.stage));$e('lesson-next').onclick=()=>{if(stage<stages.length-1){show(stage+1);window.scrollTo(0,0);}else if(i===sourceTopic&&['К карточке','Выбор уровня','Настройки упражнений','Тренировка','Результат тренировки'].includes(backLabel))goBack();else {const y=window.scrollY;levels(i,{label:'Учебник',go:()=>{theory(i,back,backLabel,stage,sourceTopic);restoreScroll(y);}});}};$e('lesson-back').onclick=goBack;$e('bookmark-toggle').onclick=()=>{if(bookmarks.has(i))bookmarks.delete(i);else bookmarks.add(i);saveStudy();$e('bookmark-toggle').innerHTML=bookmarkIcon(i);$e('bookmark-toggle').setAttribute('aria-label',bookmarkLabel(i));};if($e('pk'))$e('pk').onclick=()=>theory(prev,back,backLabel,0,sourceTopic);if($e('sk'))$e('sk').onclick=()=>theory(next,back,backLabel,0,sourceTopic);if(extra)g1bind(i);addLessonContents();$.querySelectorAll('.stagepanel .card.th, :scope > .dashhead > h2').forEach(highlightMathTerms);show(Math.min(initialStage,stages.length-1));window.scrollTo(0,0);
+ buttons.forEach(b=>b.onclick=()=>show(+b.dataset.stage));$e('lesson-next').onclick=()=>{if(stage<stages.length-1){show(stage+1);window.scrollTo(0,0);}else if(i===sourceTopic&&['К карточке','Выбор уровня','Настройки упражнений','Тренировка','Результат тренировки'].includes(backLabel))goBack();else {const y=window.scrollY;levels(i,{label:'Учебник',go:()=>{theory(i,back,backLabel,stage,sourceTopic);restoreScroll(y);}});}};$e('lesson-back').onclick=goBack;$e('bookmark-toggle').onclick=()=>{if(bookmarks.has(i))bookmarks.delete(i);else bookmarks.add(i);saveStudy();$e('bookmark-toggle').innerHTML=bookmarkIcon(i);$e('bookmark-toggle').setAttribute('aria-label',bookmarkLabel(i));};if($e('pk'))$e('pk').onclick=()=>theory(prev,back,backLabel,0,sourceTopic);if($e('sk'))$e('sk').onclick=()=>theory(next,back,backLabel,0,sourceTopic);if(extra)g1bind(i);bindInteractiveModel();addLessonContents();$.querySelectorAll('.stagepanel .card.th, :scope > .dashhead > h2').forEach(highlightMathTerms);show(Math.min(initialStage,stages.length-1));window.scrollTo(0,0);
 }
 
 /* Free practice: independent operation, difficulty and session length. */
@@ -3525,7 +3683,7 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
  }
  $.innerHTML='<div class="practice-header">'+backButton('practice-back',lesson?'Главная':mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-title"><small>'+L[i].gr+' класс · '+LV[free?free.difficulty:cd]+' уровень</small><b>'+L[i].t+'</b></div>'+SFX.quick()+'</div><div class="practice-progress"><span>'+(n+1)+' из '+qs.length+'</span><div class="practice-segments" aria-label="Прогресс">'+Array.from({length:qs.length},(_,j)=>'<i class="'+(j<=n?'filled':'')+'"></i>').join('')+'</div></div><div class="card practice-card'+(mc?'':' numeric')+'">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="in" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml():'')+'<div id="fb" aria-live="polite"></div><button class="btn practice-check" id="go">Проверить</button>'+(!free?'<div class="practice-level-switches">'+[0,1,2].map(d=>'<button type="button" class="back level-switch'+(d===cd?' current':'')+'" data-switch-level="'+d+'" '+(d===cd?'aria-current="true" disabled':!lopen(i,d)?'disabled aria-label="'+LV[d]+' уровень закрыт"':'')+'>'+(!lopen(i,d)?'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+LV[d]+'</button>').join('')+'</div>':'')+footerBackButton('practice-prev',lesson?'Главная':mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-footer"><button class="back" id="section-back">В учебник</button><button class="back" id="b">На главную</button></div>'+(mixed?'':practiceTopicNav(i));
  if(lesson){
-  $.querySelector('.practice-progress').insertAdjacentHTML('afterend','<div class="lesson-stage">Мой урок · '+lessonStages[free.topics[n].phase]+'</div>');
+  $.querySelector('.practice-progress').insertAdjacentHTML('afterend','<div class="lesson-stage">Урок на сегодня · '+lessonStages[free.topics[n].phase]+'</div>');
   showLessonChange(free.topics[n]);
  }
  animateQuestion($.querySelector('.practice-card'),$.querySelector('.practice-segments .filled:last-of-type')||$.querySelectorAll('.practice-segments .filled')[n]);
@@ -3593,7 +3751,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
