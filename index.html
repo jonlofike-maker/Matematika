@@ -480,6 +480,35 @@ body[data-area="diagnostic"] .practice-card>.opts{width:100%;margin:0;position:s
 .stats-detail-summary b{display:block;font-size:20px;margin-top:4px}
 
 
+/* Detailed statistics: separate activity, day and topic analysis. */
+.stats-detail-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+.stats-detail-tabs button{font-size:13px;overflow-wrap:anywhere}
+.stats-detail-summary b{overflow-wrap:anywhere}
+.stats-detail-summary .stats-metric-note{margin-top:5px;font-size:11px;line-height:1.35}
+.stats-detail-summary .stats-metric-note strong{color:var(--ink)}
+.stats-heatmap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}
+.stats-heatmap button{min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12px;display:grid;place-items:center;align-content:center;gap:2px;color:var(--ink);background:var(--card);cursor:pointer;padding:3px}
+.stats-heatmap button[data-active="true"]{background:color-mix(in srgb,#43895E var(--heat),var(--card));border-color:#43895E}
+.stats-heatmap button small{font-size:10px;color:inherit}
+.stats-heatmap button b{font-size:14px}
+.stats-heatmap .heat-empty{min-width:0}
+.stats-detailed-bar{height:9px;border-radius:6px;display:flex;overflow:hidden;background:var(--line);margin:8px 0 10px}
+.stats-detailed-bar i{display:block;background:var(--stat-color);flex:none}
+.stats-day .stats-detailed-bar{margin:4px 0 12px}
+.stats-day-expanded{padding:0 0 9px}
+.stats-detail-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats-detail-filters label{min-width:0;display:grid;gap:5px;font-size:12px;color:var(--soft)}
+.stats-detail-filters select{font:inherit;font-size:14px;height:44px;min-width:0;width:100%;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);padding:0 6px}
+.stats-grade-list{display:grid;gap:7px;margin-top:12px}
+.stats-grade-list button{width:100%;font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;text-align:left;cursor:pointer;min-height:44px}
+.stats-grade-list button[aria-pressed="true"]{border-color:#9D85C2;box-shadow:inset 0 0 0 1px #9D85C2}
+.stats-grade-line{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.stats-grade-line small{color:var(--soft);font-size:12px;text-align:right}
+.stats-topic-list .stats-day summary{grid-template-columns:minmax(0,1fr) auto 12px;overflow-wrap:anywhere}
+.stats-topic-list .stats-day summary>span:last-of-type{text-align:right}
+.stats-topic-list .stats-topic-action{min-height:44px;margin-top:7px}
+.stats-detail-empty{font-size:14px;color:var(--soft);line-height:1.45}
+
 .div-example-calc p:last-child{margin-bottom:0}
 .div-why{margin:8px 0 20px;border:1px solid var(--line);border-radius:10px;padding:0 10px}
 .div-why summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600;font-size:calc(15px * var(--study-scale))}
@@ -2500,9 +2529,9 @@ function updateLessonReviews(mode,date=new Date()){
  return changed;
 }
 const STAT_LABELS={correct:'Самостоятельно',wrong:'Ошибки',assisted:'После решения',unknown:'Без уточнения'};
-function periodLearning(period=7,date=new Date()){
+function periodLearning(period=7,date=new Date(),offset=0){
  const length=period===30?30:7;
- const days=Array.from({length},(_,j)=>{const key=dayOffset(j-length+1,date);return {key,...answerCounts(learning.days[key])};});
+ const days=Array.from({length},(_,j)=>{const key=dayOffset(j-length+1+offset,date);return {key,...answerCounts(learning.days[key])};});
  const totals={total:0,correct:0,wrong:0,assisted:0,unknown:0};
  for(const d of days)for(const key of Object.keys(totals))totals[key]+=d[key];
  return {days,...totals,active:days.filter(d=>d.total>0).length,best:Math.max(0,...days.map(d=>d.total))};
@@ -2533,14 +2562,53 @@ function weeklyStatsHtml(){const w=periodLearning(statsPeriod);return '<div id="
 function bindProgressStats(){
  const root=$e('progress-stats');if(!root)return;
  root.querySelectorAll('[data-stats-period]').forEach(b=>b.onclick=()=>{statsPeriod=Number(b.dataset.statsPeriod);const w=periodLearning(statsPeriod);root.innerHTML=activityStatsHtml(statsPeriod,w)+answerStatsHtml(w);bindProgressStats();});
- $e('stats-open').onclick=()=>{const back=returnToAt(()=>{tab='pr';home();});statsDetailPage(back);};
+ $e('stats-open').onclick=()=>{const back=returnToAt(()=>{tab='pr';home();});statsDetailPage(back,{view:"activity",grade:0,sort:"weak"});};
 }
-function statsDetailPage(back){
+function statsRate(row){return row.total?Math.round(100*row.correct/row.total):null;}
+function statsPct(row){const pct=statsRate(row);return pct===null?'—':pct+'%';}
+function statsAverage(row){return row.active?Math.round(10*row.total/row.active)/10:0;}
+function statsChange(current,prior,suffix=''){
+ if(prior===null||current===null)return 'Нет данных для сравнения';
+ const d=current-prior;return d===0?'Без изменений':(d>0?'+':'−')+Math.abs(d)+suffix+' к прошлому периоду';
+}
+function statsMetric(label,value,note=''){return '<div><small>'+label+'</small><b>'+value+'</b>'+(note?'<small class="stats-metric-note">'+note+'</small>':'')+'</div>';}
+function statsStack(row){return '<div class="stats-detailed-bar" aria-hidden="true">'+statsKeys(row).map(k=>'<i class="stats-'+k+'" style="width:'+(row.total?100*row[k]/row.total:0)+'%"></i>').join('')+'</div>';}
+function statsDetailBreakdown(row){return '<div class="stats-breakdown">'+statsKeys(row).map(k=>'<div><i class="stats-dot stats-'+k+'" aria-hidden="true"></i><span>'+STAT_LABELS[k]+'</span><b>'+row[k]+(row.total?' · '+Math.round(100*row[k]/row.total)+'%':'')+'</b></div>').join('')+'</div>';}
+function statsHeatmap(w){
+ const lead=(new Date(w.days[0].key+'T12:00:00').getDay()+6)%7;
+ const max=Math.max(1,w.best);
+ return '<div class="stats-heatmap">'+Array.from({length:lead},()=>'<span class="heat-empty" aria-hidden="true"></span>').join('')+w.days.map(d=>'<button type="button" data-stats-date="'+d.key+'" data-active="'+(d.total>0)+'" style="--heat:'+Math.round(18+54*d.total/max)+'%" aria-label="'+statsDate(d.key)+': ответов '+d.total+'"><small>'+statsDate(d.key)+'</small><b>'+d.total+'</b></button>').join('')+'</div>';
+}
+function statsActivityDetail(w,prior){
+ const best=w.days.filter(d=>d.total>0).sort((a,b)=>b.total-a.total||b.key.localeCompare(a.key))[0];
+ return '<section class="card"><h2>Динамика за '+statsPeriod+' дней</h2><div class="stats-detail-summary">'+statsMetric('Ответов',w.total,statsChange(w.total,prior.total||null))+statsMetric('Самостоятельно верно',statsPct(w),statsChange(statsRate(w),statsRate(prior),' п. п.'))+statsMetric('Дней с занятиями',w.active+' из '+statsPeriod,statsChange(w.active,prior.active||null,' дн.'))+statsMetric('Ответов за активный день',statsAverage(w))+statsMetric('Лучший день',best?statsDate(best.key):'—',best?best.total+' ответов':'Пока нет занятий')+statsMetric('Без занятий',statsPeriod-w.active+' дн.')+'</div></section><section class="card"><h2>Календарь активности</h2><p class="sub">Число ответов за день. Нажми на дату, чтобы увидеть результат.</p>'+statsHeatmap(w)+'</section><section class="card"><h2>Ответы за период</h2>'+statsStack(w)+statsDetailBreakdown(w)+(w.unknown?'<p class="stats-legacy">Часть старых ответов сохранена без уточнения типа.</p>':'')+(!w.total?'<p class="stats-detail-empty">За этот период ответов ещё нет.</p>':'')+'</section>';
+}
+function statsDaysDetail(w){return '<section class="card"><h2>По дням</h2><p class="sub">Открой дату для разбивки ответов.</p>'+w.days.slice().reverse().map(d=>'<details class="stats-day" data-detail-date="'+d.key+'"><summary><span>'+statsDate(d.key)+'<small>'+new Date(d.key+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long'})+'</small></span><span><b>'+d.total+'</b> ответов<small>'+(d.total?statsPct(d)+' самостоятельно':'Нет занятий')+'</small></span></summary><div class="stats-day-expanded">'+statsStack(d)+statsDetailBreakdown(d)+'</div></details>').join('')+'</section>';}
+function statsTopicRows(grade=0,sort='weak'){
+ const rows=catalogOrder().map(i=>({i,grade:L[i].gr,levels:pg(i).filter(v=>v>=2).length,...answerCounts(learning.topics[i])})).filter(r=>(!grade||r.grade===grade)&&(r.total||r.levels));
+ return rows.sort((a,b)=>sort==='volume'?b.total-a.total||a.i-b.i:sort==='strong'?(statsRate(b)??-1)-(statsRate(a)??-1)||b.total-a.total||a.i-b.i:(statsRate(a)??101)-(statsRate(b)??101)||b.total-a.total||a.i-b.i);
+}
+function statsGradeRows(){return COURSE_GRADES.map(grade=>{const ids=catalogOrder().filter(i=>L[i].gr===grade),rows=statsTopicRows(grade),counts={total:0,correct:0,wrong:0,assisted:0,unknown:0};for(const r of rows)for(const key of Object.keys(counts))counts[key]+=r[key];return {grade,topics:ids.length,practiced:rows.filter(r=>r.total>0).length,mastered:ids.filter(i=>pg(i).every(v=>v>=2)).length,...counts};}).filter(r=>r.total||r.mastered);}
+function statsTopicsDetail(state){
+ const grades=statsGradeRows(),rows=statsTopicRows(state.grade,state.sort);
+ const options=['weak','strong','volume'].map((v,i)=>'<option value="'+v+'"'+(state.sort===v?' selected':'')+'>'+['Сначала слабые','Сначала сильные','Больше ответов'][i]+'</option>').join('');
+ return '<section class="card"><h2>Результаты по классам</h2><p class="sub">За всё время. Старые данные по темам не привязаны к датам.</p>'+(!grades.length?'<p class="stats-detail-empty">Результаты появятся после первых занятий.</p>':'<div class="stats-grade-list">'+grades.map(g=>'<button type="button" data-stat-grade="'+g.grade+'" aria-pressed="'+(state.grade===g.grade)+'"><span class="stats-grade-line"><b>'+g.grade+' класс</b><small>'+g.total+' ответов · '+statsPct(g)+'</small></span>'+statsStack(g)+'<span class="stats-grade-line"><small>Тем с ответами: '+g.practiced+' из '+g.topics+'</small><small>Освоено: '+g.mastered+'</small></span></button>').join('')+'</div>')+'</section><section class="card stats-topic-list"><h2>Результаты по темам</h2><div class="stats-detail-filters"><label>Класс<select id="stats-grade"><option value="0">Все классы</option>'+COURSE_GRADES.map(g=>'<option value="'+g+'"'+(state.grade===g?' selected':'')+'>'+g+' класс</option>').join('')+'</select></label><label>Сортировка<select id="stats-sort">'+options+'</select></label></div><p class="sub">'+rows.length+' тем с результатами. Процент — верные самостоятельные ответы.</p>'+(!rows.length?'<p class="stats-detail-empty">В выбранном классе пока нет результатов.</p>':rows.map(r=>'<details class="stats-day stats-topic" data-stats-topic="'+r.i+'"><summary><span><b>'+L[r.i].t+'</b><small>'+r.grade+' класс · '+r.levels+'/3 уровня</small></span><span><b>'+statsPct(r)+'</b><small>'+r.total+' ответов</small></span></summary><div class="stats-day-expanded">'+statsStack(r)+statsDetailBreakdown(r)+(r.total>0&&r.total<3?'<p class="stats-detail-empty">Пока мало ответов для надёжной оценки.</p>':'')+'<button class="btn alt stats-topic-action" type="button" data-detail-repeat="'+r.i+'">Тренировать тему</button></div></details>').join(''))+'</section>';
+}
+function statsDetailPage(back,state={view:'activity',grade:0,sort:'weak'},jump=null){
  guideClear();tab='pr';nav(1);mark();
- const w=periodLearning(statsPeriod);
- $.innerHTML='<h1>Статистика</h1><div id="detail-stats">'+activityStatsHtml(statsPeriod,w)+answerStatsHtml(w,true)+'<section class="card"><h2>Активность</h2><div class="stats-detail-summary"><div><small>Дней с занятиями</small><b>'+w.active+' из '+statsPeriod+'</b></div><div><small>Лучший день</small><b>'+w.best+' задач</b></div></div></section><section class="card"><h2>По дням</h2>'+w.days.slice().reverse().map(d=>'<details class="stats-day"><summary><span>'+statsDate(d.key)+'<small>'+new Date(d.key+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long'})+'</small></span><span><b>'+d.total+'</b> задач<small>'+(d.total?Math.round(100*d.correct/d.total)+'% самостоятельно':'Нет занятий')+'</small></span></summary>'+statsBreakdown(d)+'</details>').join('')+'</section></div>';
+ const w=periodLearning(statsPeriod),prior=periodLearning(statsPeriod,new Date(),-statsPeriod);
+ const tabs=[['activity','Динамика'],['days','По дням'],['topics','По темам']];
+ $.innerHTML='<h1>Статистика</h1><div class="stats-period stats-detail-tabs" role="group" aria-label="Раздел статистики">'+tabs.map(([id,label])=>'<button type="button" data-detail-view="'+id+'" aria-pressed="'+(state.view===id)+'">'+label+'</button>').join('')+'</div><div id="detail-stats">'+(state.view==='topics'?statsTopicsDetail(state):statsPeriodHtml(statsPeriod)+(state.view==='days'?statsDaysDetail(w):statsActivityDetail(w,prior)))+'</div>';
  mountPageBack('stats-back','Прогресс',back,'Статистика');window.scrollTo(0,0);
- $.querySelectorAll('[data-stats-period]').forEach(b=>b.onclick=()=>{statsPeriod=Number(b.dataset.statsPeriod);statsDetailPage(back);});
+ $.querySelectorAll('[data-detail-view]').forEach(b=>b.onclick=()=>{state.view=b.dataset.detailView;statsDetailPage(back,state);});
+ $.querySelectorAll('[data-stats-period]').forEach(b=>b.onclick=()=>{statsPeriod=Number(b.dataset.statsPeriod);statsDetailPage(back,state);});
+ $.querySelectorAll('[data-stats-date]').forEach(b=>b.onclick=()=>{state.view='days';statsDetailPage(back,state,b.dataset.statsDate);});
+ if(jump){const row=[...$.querySelectorAll('[data-detail-date]')].find(d=>d.dataset.detailDate===jump);if(row){row.open=true;row.scrollIntoView({block:'center'});}}
+ const filter=()=>{const y=window.scrollY;statsDetailPage(back,state);restoreScroll(y);};
+ if($e('stats-grade'))$e('stats-grade').onchange=e=>{state.grade=Number(e.target.value);filter();};
+ if($e('stats-sort'))$e('stats-sort').onchange=e=>{state.sort=e.target.value;filter();};
+ $.querySelectorAll('[data-stat-grade]').forEach(b=>b.onclick=()=>{const g=Number(b.dataset.statGrade);state.grade=state.grade===g?0:g;filter();});
+ $.querySelectorAll('[data-detail-repeat]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.detailRepeat),y=window.scrollY;levels(i,{label:'Статистика',go:()=>{statsDetailPage(back,state);const row=$.querySelector('[data-stats-topic="'+i+'"]');if(row)row.open=true;restoreScroll(y);}});});
 }
 
 let bookmarks=new Set(readStudy('math-bookmarks').filter(i=>Number.isInteger(i)&&L[i]));
@@ -4210,7 +4278,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.5.0';
+const APP_VERSION = '2.0.6.0';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
