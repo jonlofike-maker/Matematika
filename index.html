@@ -696,6 +696,32 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .setting-panel .study-font-preview{background:var(--card);border-radius:10px;padding:8px;overflow-wrap:anywhere}
 :root[data-theme="dark"] .card.setting-panel{--tone:color-mix(in srgb,var(--swatch) 75%,white);background:color-mix(in srgb,var(--swatch) 13%,var(--card))}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card.setting-panel{--tone:color-mix(in srgb,var(--swatch) 75%,white);background:color-mix(in srgb,var(--swatch) 13%,var(--card))}}
+
+/* Compact settings: four disclosure rows, with all controls kept in their groups. */
+.settings-groups{display:grid;gap:10px;margin:12px 0}
+.setting-section.card.setting-panel{margin:0;padding:0;border-width:1px;border-radius:16px;overflow:hidden}
+.setting-section>summary{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;align-items:center;gap:10px;padding:12px 14px;min-height:60px;cursor:pointer;list-style:none;color:var(--ink)}
+.setting-section>summary::-webkit-details-marker{display:none}
+.setting-section>summary::marker{content:""}
+.setting-section>summary>svg{color:var(--tone);width:24px;height:24px}
+.setting-section>summary b{display:block;font-size:16px;line-height:1.25}
+.setting-section>summary small{display:block;font-size:12px;color:var(--soft);margin-top:3px;line-height:1.3}
+.setting-section>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--tone);border-bottom:2px solid var(--tone);transform:rotate(45deg);justify-self:center}
+.setting-section[open]>summary::after{transform:rotate(225deg)}
+.setting-section>summary:focus-visible{outline:2px solid var(--tone);outline-offset:-3px;border-radius:14px}
+.setting-section-body{padding:0 14px 12px}
+.setting-section .setting-section-body>.card.setting-panel{background:transparent;border:0;border-radius:0;padding:12px 0;margin:0;box-shadow:none;border-top:1px solid var(--line)}
+.setting-section .setting-section-body>.card.setting-panel:last-child{padding-bottom:0}
+.setting-section-body .setting-panel>.setting-title{font-size:15px}
+.setting-section-body .setting-panel label[style]{margin:6px 0!important;min-height:44px}
+.setting-section-body .setting-panel label[for="sfx-vol"]{min-height:0}
+.setting-section-body .setting-panel .btn{margin-top:8px;box-shadow:none}
+.setting-section-body .setting-panel .sub{font-size:13px;margin:4px 0}
+.setting-section-body .setting-panel input[type=checkbox]{flex:none}
+.setting-section-body .appearance-grid{margin-top:0}
+.setting-section-body .guide-switch{margin:4px 0}
+.setting-section-body .setting-touch>.setting-title,.setting-section-body .setting-motion>.setting-title,.setting-section-body .setting-sound>.setting-title{display:none}
+.setting-section-body .setting-touch label,.setting-section-body .setting-motion label{margin-top:0!important;margin-bottom:0!important}
 </style>
 <style>
 .work-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -981,7 +1007,7 @@ function deleteLocalProfile(id){
 
 const HAPTIC=(()=>{let enabled=true,last=0;try{enabled=profileStorage.getItem('math-haptic')!=='off'}catch(e){}
 function pulse(){if(!enabled||typeof navigator.vibrate!=='function')return;const now=Date.now();if(now-last<35)return;last=now;try{navigator.vibrate(8)}catch(e){}}
-function settings(){return '<div class="card setting-panel setting-touch"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M9 4h6q1 0 1 1v14q0 1-1 1H9q-1 0-1-1V5q0-1 1-1ZM5 7v10M2 10v4M19 7v10M22 10v4"/></svg>Вибрация</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Виброотклик ползунков</span><input id="haptic-on" type="checkbox" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label>'+ (typeof navigator.vibrate!=='function'?'<p class="sub">Вибрация не поддерживается этим браузером.</p>':'')+'</div>';}
+function settings(){return '<div class="card setting-panel setting-touch"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M9 4h6q1 0 1 1v14q0 1-1 1H9q-1 0-1-1V5q0-1 1-1ZM5 7v10M2 10v4M19 7v10M22 10v4"/></svg>Вибрация</b><label style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0"><span>Виброотклик ползунков</span><input id="haptic-on" type="checkbox" style="width:22px;height:22px;accent-color:#648BA6" '+(enabled?'checked':'')+'></label>'+ (typeof navigator.vibrate!=='function'?'<p class="sub">Недоступно в этом браузере.</p>':'')+'</div>';}
 function bind(){const on=document.getElementById('haptic-on');if(!on)return;on.onchange=()=>{enabled=on.checked;try{profileStorage.setItem('math-haptic',enabled?'on':'off')}catch(e){}if(enabled)pulse();};}
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type="range"]'))pulse();},true);
 return {settings,bind};
@@ -2864,10 +2890,10 @@ const GUIDE_ITEMS=[
  {"id": "free-count", "selector": "#free-count", "title": "Количество заданий", "tip": "Передвинь ползунок, чтобы выбрать длину тренировки.", "body": "Передвинь ползунок, чтобы выбрать длину тренировки."},
  {"id": "week", "selector": ".weekly-stats", "title": "Результаты за неделю", "tip": "Здесь видно, как ты занимался за последние семь дней.", "body": "Здесь видно, как ты занимался за последние семь дней."},
  {"id": "repeat", "selector": ".weak-topics [data-repeat-topic]", "title": "Что стоит повторить", "tip": "Выбери тему из списка, чтобы потренироваться ещё раз.", "body": "Выбери тему из списка, чтобы потренироваться ещё раз."},
- {"id": "look", "selector": ".setting-look", "title": "Оформление", "tip": "Выбери светлую или тёмную тему. Режим «Как в системе» повторяет настройки устройства.", "body": "Выбери светлую или тёмную тему. Режим «Как в системе» повторяет настройки устройства."},
- {"id": "guide-options", "selector": ".guide-switch", "title": "Обучающие подсказки", "tip": "Здесь можно отключить подсказки, пройти обучение заново или открыть руководство.", "body": "Здесь можно отключить подсказки, пройти обучение заново или открыть руководство."},
- {"id": "font", "selector": "#study-font-slider", "title": "Размер текста", "tip": "Передвинь ползунок, чтобы изменить размер текста в заданиях, учебнике и объяснениях.", "body": "Передвинь ползунок, чтобы изменить размер текста в заданиях, учебнике и объяснениях."},
- {"id": "updates", "selector": "#update-check", "title": "Обновления", "tip": "Эта кнопка проверяет, есть ли новая версия приложения.", "body": "Эта кнопка проверяет, есть ли новая версия приложения."}
+ {"id":"look","selector":"#settings-look-row","title":"Оформление и текст","tip":"Здесь можно выбрать светлую или тёмную тему и настроить размер учебного текста.","body":"В настройках открой «Оформление и текст». Выбери светлую или тёмную тему либо режим «Как в системе». Передвинь ползунок, чтобы изменить размер текста в заданиях, учебнике и объяснениях."},
+ {"id":"effects","selector":"#settings-effects-row","title":"Звук и эффекты","tip":"Здесь находятся громкость, вибрация и анимации.","body":"В разделе «Звук и эффекты» можно настроить громкость, отключить звуковые эффекты, виброотклик ползунков и анимацию интерфейса."},
+ {"id":"guide-options","selector":"#settings-guide-row","title":"Руководство и подсказки","tip":"Здесь можно отключить подсказки, пройти обучение заново или открыть руководство.","body":"В разделе «Руководство и подсказки» можно отключить подсказки, повторить обучение интерфейсу или открыть руководство."},
+ {"id":"updates","selector":"#settings-updates-row","title":"Обновления","tip":"Открой этот раздел, чтобы посмотреть версию и проверить обновления.","body":"В разделе «Обновления» можно посмотреть текущую версию и проверить наличие новой версии приложения."}
 ];
 function readGuideState(){
  try{const v=JSON.parse(profileStorage.getItem(GUIDE_KEY)||'null');if(v&&typeof v==='object')return {enabled:v.enabled!==false,seen:Array.isArray(v.seen)?v.seen.filter(k=>GUIDE_ITEMS.some(x=>x.id===k)):[]};}catch(e){}
@@ -2996,8 +3022,19 @@ function initGuide(){
  document.addEventListener('close',guideSchedule,true);guideSchedule();
 }
 
+function settingsGroup(key,tone,title,subtitle,primary,extra=''){
+ const heading=primary.match(/<b class="setting-title">([\s\S]*?)<\/b>/);
+ const svg=heading?heading[1].match(/<svg[\s\S]*?<\/svg>/)[0]:'';
+ const content=heading?primary.replace(heading[0],''):primary;
+ return '<details class="card setting-panel setting-section '+tone+'"><summary id="settings-'+key+'-row">'+svg+'<span><b>'+title+'</b><small>'+subtitle+'</small></span></summary><div class="setting-section-body">'+content+extra+'</div></details>';
+}
 function settingsTab(){
- $.innerHTML='<h1>Настройки</h1>'+appearanceSettings()+SFX.settings()+HAPTIC.settings()+motionSettings()+guideSettings()+studySettings()+'<div class="card setting-panel setting-updates"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-5v5h5M3 14a9 9 0 0 0 15 5l3-3m0 5v-5h-5"/></svg>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
+ const updates='<div class="card setting-panel setting-updates"><b class="setting-title"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-5v5h5M3 14a9 9 0 0 0 15 5l3-3m0 5v-5h-5"/></svg>Обновления приложения</b><p class="sub">Текущая версия: <span id="app-version"></span></p><p class="sub" id="update-status" aria-live="polite"></p><button class="btn alt" id="update-check">Проверить обновления</button></div>';
+ $.innerHTML='<h1>Настройки</h1><div class="settings-groups">'+
+ settingsGroup('look','setting-look','Оформление и текст','Тема · Размер текста',appearanceSettings(),studySettings())+
+ settingsGroup('effects','setting-sound','Звук и эффекты','Громкость · Вибрация · Анимации',SFX.settings(),HAPTIC.settings()+motionSettings())+
+ settingsGroup('guide','setting-guide','Руководство и подсказки','Справка · Обучение интерфейсу',guideSettings().replace('<p class="sub">Как пользоваться приложением и его возможностями.</p>',''))+
+ settingsGroup('updates','setting-updates','Обновления','Версия приложения',updates)+'</div>';
  mountPageBack('settings-back','Главная',goHome,'Настройки',true);SFX.bind(); HAPTIC.bind();bindMotionSettings(); bindAppearance();bindStudySettings();bindGuideSettings();
  if(window.mathUpdates) window.mathUpdates.render();
 }
@@ -3916,7 +3953,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.4.4';
+const APP_VERSION = '2.4.5';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
