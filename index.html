@@ -813,8 +813,24 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 
 #g1self .number-pad{margin:0 auto 10px}
 #g1self .number-pad button:disabled{opacity:.55;cursor:default}
-.division-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
-.division-groups>div{display:flex;align-items:center;justify-content:center;min-height:42px;background:var(--paper);border:1px solid var(--soft);border-radius:8px;padding:6px}
+.division-strip{margin:14px 0;min-width:0;max-width:100%}
+.division-total{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;color:var(--ink);font-weight:700;font-size:calc(15px * var(--study-scale));text-align:center}
+.division-total::before,.division-total::after{content:'';height:1px;background:var(--soft)}
+.division-brace{border:1px solid var(--soft);border-bottom:0;height:7px;margin:3px 0 5px;border-radius:4px 4px 0 0}
+.division-parts{display:grid;grid-template-columns:repeat(var(--parts),minmax(0,1fr));overflow:hidden;border:1.5px solid #648BA6;border-radius:9px;min-height:52px}
+.division-part{display:grid;place-items:center;min-width:0;box-sizing:border-box;border-right:1px solid #648BA6;background:#D8E8F1;color:#15283E;font-weight:700;font-size:clamp(13px,4.8vw,21px);font-variant-numeric:tabular-nums}
+.division-part:nth-child(even){background:#BBD7E7}
+.division-part:last-child{border:0}
+:root[data-theme="dark"] .division-part{background:#30475B;color:#EAF0FB}
+:root[data-theme="dark"] .division-part:nth-child(even){background:#3C5B70}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .division-part{background:#30475B;color:#EAF0FB}:root:not([data-theme="light"]) .division-part:nth-child(even){background:#3C5B70}}
+.division-caption{margin:8px 0 0;text-align:center;color:var(--soft);font-size:calc(13px * var(--study-scale));line-height:1.35}
+.division-equality{margin:16px 0 4px;text-align:center;font-size:calc(22px * var(--study-scale));font-weight:700;color:var(--ink);line-height:1.35}
+.division-check{margin:3px 0 0;text-align:center;color:var(--soft);font-size:calc(14px * var(--study-scale));line-height:1.4}
+.division-choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0 16px}
+.division-choices button{min-width:0;min-height:44px;border:1px solid var(--soft);background:var(--paper);color:var(--ink);border-radius:10px;font:inherit;font-weight:600;padding:0;cursor:pointer}
+.division-choices button[aria-pressed="true"]{background:#A5CBE3;color:#1B2B4B;border:2px solid #648BA6}
+.division-choices button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 .method-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 14px}
 .method-tabs button{border:1px solid var(--soft);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;font:inherit;font-size:clamp(13px,3.7vw,17px);padding:8px 5px;white-space:normal;line-height:1.2}
@@ -2081,8 +2097,27 @@ g1viz(g1minus20,'Убирай из тринадцати',n=>g1dots(13-n)+'<p>13 
 g1viz(15,'Дополняй 8 до десяти',n=>g1row(8,n)+'<p>8 + '+n+' = '+(8+n)+(n>=2?' · 10 + '+(n-2):'')+'</p>',0,9,5);
 g1viz(g1clock,'Передвигай часовую стрелку',n=>clk(n,0,150)+'<p>'+n+' ч.</p>',1,12,3);
 g1viz(21,'Измерь отрезок',n=>'<svg viewBox="0 0 320 80" width="100%"><rect x="10" y="32" width="300" height="38" rx="4" fill="#D5AA56" opacity=".3"/>'+Array.from({length:11},(_,j)=>'<path d="M'+(10+j*30)+' 32v13" stroke="currentColor"/><text x="'+(10+j*30)+'" y="62" text-anchor="middle" font-size="11" fill="currentColor">'+j+'</text>').join('')+'<path d="M10 20H'+(10+n*30)+'" stroke="#648BA6" stroke-width="5" stroke-linecap="round"/></svg><p>Длина: '+n+' см.</p>',1,10,4);
-function g1lessonExtra(i){const v=G1VIS[i];return (v?'<div class="card"><b>Посмотри и попробуй</b><p class="sub">'+v.label+'</p><div id="g1visual" aria-live="polite">'+v.fn(v.start)+'</div><input id="g1slider" aria-label="'+v.label+'" type="range" min="'+v.min+'" max="'+v.max+'" value="'+v.start+'" style="padding:0;border:0;width:100%;accent-color:#648BA6"></div>':'')+'<div class="card"><b>Проверь себя</b><div id="g1self"></div></div>';}
-function g1bind(i){const v=G1VIS[i],sl=$e('g1slider');if(v&&sl)sl.oninput=()=>{$e('g1visual').innerHTML=v.fn(+sl.value)};const box=$e('g1self');if(!box)return;
+function g1lessonExtra(i){
+ const v=G1VIS[i];
+ const visual=v?'<div class="card"><b>Посмотри и попробуй</b><p class="sub">'+v.label+'</p>'+
+ (v.choices?'<div class="division-choices" role="group" aria-label="'+v.label+'">'+v.choices.map(n=>'<button type="button" data-g1part="'+n+'" aria-pressed="'+(n===v.start)+'">'+n+'</button>').join('')+'</div>':'')+
+ '<div id="g1visual" aria-live="polite">'+v.fn(v.start)+'</div>'+
+ (!v.choices?'<input id="g1slider" aria-label="'+v.label+'" type="range" min="'+v.min+'" max="'+v.max+'" value="'+v.start+'" style="padding:0;border:0;width:100%;accent-color:#648BA6">':'')+'</div>':'';
+ return visual+'<div class="card"><b>Проверь себя</b><div id="g1self"></div></div>';
+}
+function g1bind(i){
+ const v=G1VIS[i],sl=$e('g1slider');
+ if(v&&sl)sl.oninput=()=>{$e('g1visual').innerHTML=v.fn(+sl.value)};
+ if(v?.choices){
+  const controls=[...$.querySelectorAll('[data-g1part]')];
+  controls.forEach(b=>b.onclick=()=>{
+   const n=+b.dataset.g1part;if(!v.choices.includes(n))return;
+   controls.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
+   $e('g1visual').innerHTML=v.fn(n);
+   SFX.play('tap');
+  });
+ }
+ const box=$e('g1self');if(!box)return;
 function draw(){
  const q=L[i].g();
  box.innerHTML='<p>'+q[0]+'</p>'+(q[3]?'<div class="opts">'+q[3].map((o,j)=>'<button class="opt" data-g1="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="g1answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml())+'<button class="btn" id="g1check">Проверить</button><div id="g1feedback" aria-live="polite"></div>';
@@ -2159,7 +2194,16 @@ L[34].g=()=>{const a=rnd(5,40),b=rnd(5,40);return g2q('Два товара ст�
 H[34]=[()=>{const a=rnd(10,49);return g2q('Цена '+coins(a)+'. Заплатили 50 монет. Сколько сдачи?',50-a,'Оплата минус цена.')},()=>{const a=rnd(10,40),b=rnd(10,40);return g2q('Покупки стоят '+a+' и '+priceCoins(b)+'. Заплатили 100 монет. Сколько сдачи?',100-a-b,'Вычитаем общую цену из оплаты.')}];
 L[0].th='<p>Числа до 100 удобно представлять десятками и единицами. 47 — четыре десятка и семь единиц: 40 + 7.</p><p>После 49 идёт 50: девять единиц и ещё одна образуют новый десяток.</p><p>100 — десять десятков.</p>';
 L[3].th+='<p>Например, четыре группы по три кружка:</p>'+Array.from({length:4},()=>'<div style="margin:5px 0">'+g1dots(3)+'</div>').join('')+'<p>3 × 4 = 12.</p>';
-L[4].th='<p>Деление показывает, сколько предметов будет в каждой равной группе, или сколько одинаковых групп получится.</p><p><b>Запись:</b> 18 ÷ 9. Число 18 — делимое, 9 — делитель. Результат называется частным.</p><h3>1. Разделим поровну</h3><p>Возьмём 18 кружков и разложим их в 9 равных групп: сначала по одному, затем ещё по одному.</p><div class="division-groups" role="img" aria-label="Девять групп по два кружка">'+Array.from({length:9},()=>'<div>'+g1dots(2)+'</div>').join('')+'</div><p>В каждой группе получилось по 2 кружка. Значит, 18 ÷ 9 = 2.</p><h3>2. Найдём частное по таблице умножения</h3><p>Чтобы разделить 18 на 9, найдём в таблице умножения число, которое при умножении на 9 даёт 18.</p><div class="rec"><p>9 × 1 = 9</p><p>9 × 2 = 18</p><p>18 ÷ 9 = 2</p></div><p><b>Проверка:</b> 2 × 9 = 18.</p><p>Деление на 1 не меняет число. Ненулевое число при делении на себя даёт 1. Ноль можно делить на любое ненулевое число. На 0 делить нельзя.</p>';
+// A tape diagram: the total stays fixed, each labelled segment represents an equal share.
+function divisionStrip(total,parts){
+ if(!Number.isSafeInteger(total)||!Number.isSafeInteger(parts)||total<1||parts<1||parts>9||total%parts)return '';
+ const share=total/parts;
+ return '<div class="division-strip" role="img" aria-label="Всего '+total+', частей '+parts+', в каждой по '+share+'"><div class="division-total">Всего '+total+'</div><div class="division-brace"></div><div class="division-parts" style="--parts:'+parts+'">'+Array.from({length:parts},()=>'<div class="division-part">'+share+'</div>').join('')+'</div><div class="division-caption">Равных частей: '+parts+' · В каждой: '+share+'</div></div>';
+}
+function divisionInteractive(n){
+ return divisionStrip(24,n)+'<div class="division-equality">24 ÷ '+n+' = '+24/n+'</div><p class="division-check">Проверка: '+n+' × '+24/n+' = 24</p>';
+}
+L[4].th='<p>Деление показывает, сколько предметов будет в каждой равной группе, или сколько одинаковых групп получится.</p><p><b>Запись:</b> 18 ÷ 9. Число 18 — делимое, 9 — делитель. Результат называется частным.</p><h3>1. Разделим поровну</h3><p>Представим число 18 в виде одной полоски. Разделим её на 9 равных частей.</p>'+divisionStrip(18,9)+'<p>В каждой части по 2 единицы. Значит, 18 ÷ 9 = 2.</p><h3>2. Найдём частное по таблице умножения</h3><p>Чтобы разделить 18 на 9, найдём в таблице умножения число, которое при умножении на 9 даёт 18.</p><div class="rec"><p>9 × 1 = 9</p><p>9 × 2 = 18</p><p>18 ÷ 9 = 2</p></div><p><b>Проверка:</b> 2 × 9 = 18.</p><p>Деление на 1 не меняет число. Ненулевое число при делении на себя даёт 1. Ноль можно делить на любое ненулевое число. На 0 делить нельзя.</p>';
 L[4].g=()=>{const d=rnd(2,9),q=rnd(2,9),n=d*q;return[n+' ÷ '+d+' = ?',q,'По таблице умножения на '+d+' находим: '+d+' × '+q+' = '+n+'. Значит, '+n+' ÷ '+d+' = '+q+'. Проверка: '+q+' × '+d+' = '+n+'.'];};
 L[28].th+='<p>Записываем разряды строго друг под другом:</p>'+vert(47,'+',25)+'<p>Ответ 72. Сначала единицы, затем десятки.</p>';
 L[38].th+='<p>Периметр — длина всей границы фигуры, а не её площадь.</p>'+rl(6,3,false)+'<p>6 + 3 + 6 + 3 = 18 см.</p>';
@@ -2172,8 +2216,8 @@ g1viz(g2ten,'Добавляй десятки',n=>'<p style="font-size:24px">30 +
 g1viz(g2cross,'Дополни 38 до 40',n=>'<p>38 + '+n+' = '+(38+n)+'</p><p>'+(n>=2?'38 + 2 = 40; затем + '+(n-2):'До 40 осталось '+(2-n))+'</p>',0,9,7);
 g1viz(3,'Группы по три',n=>g2groups(3,n)+'<p>3 × '+n+' = '+3*n+'</p>',1,10,4);
 g1viz(g2multi,'Таблица на пять',n=>g2groups(5,n)+'<p>5 × '+n+' = '+5*n+'</p>',1,10,3);
-g1viz(4,'Разложи на три группы',n=>g2groups(n,3)+'<p>'+3*n+' ÷ 3 = '+n+'</p>',1,9,4);
-g1viz(g2divide,'Связанные действия',n=>g2groups(n,4)+'<p>'+n+' × 4 = '+n*4+'</p><p>'+n*4+' ÷ 4 = '+n+'</p>',1,9,3);
+G1VIS[4]={label:'На сколько равных частей разделить 24?',fn:divisionInteractive,choices:[2,3,4,6,8],start:3};
+G1VIS[g2divide]={label:'Выбери число равных частей',fn:n=>divisionStrip(24,n)+'<div class="division-equality">'+n+' × '+24/n+' = 24</div><div class="division-equality">24 ÷ '+n+' = '+24/n+'</div>',choices:[2,3,4,6,8],start:4};
 g1viz(g2fraction,'Раздели целое на равные части',n=>'<div style="display:flex;height:55px;border:2px solid currentColor;border-radius:5px;overflow:hidden">'+Array.from({length:n},(_,j)=>'<div style="flex:1;background:'+(j===0?'#648BA6':'transparent')+';border-right:'+(j<n-1?'1px solid currentColor':'0')+'"></div>').join('')+'</div><p>Закрашена 1/'+n+' часть.</p>',2,4,3);
 g1viz(33,'Переводи часы в минуты',n=>'<p style="font-size:24px">'+n+' ч = '+n*60+' мин</p>'+clk(n,0,120),1,6,2);
 g1viz(38,'Меняй длину прямоугольника',n=>rl(n,3,false)+'<p>Периметр: '+n+' + 3 + '+n+' + 3 = '+(2*n+6)+' см.</p>',4,10,6);
@@ -4672,7 +4716,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.8.3';
+const APP_VERSION = '2.0.8.4';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
