@@ -635,8 +635,11 @@ html.guide-lock,html.guide-lock body{overflow:hidden!important;overscroll-behavi
 .guide-actions,.guide-label,.guide-actions .guide-ok{display:flex;align-items:center;gap:5px}
 .guide-actions{justify-content:space-between;flex-wrap:wrap;margin-bottom:7px}
 .guide-label{font-weight:700;font-size:14px}
+@media(max-width:360px){.guide-label{font-size:13px;gap:3px}.guide-label svg{width:19px}.guide-actions .guide-ok{padding-inline:8px}}
 .guide-actions .guide-ok{min-height:44px;padding:7px 11px;border-radius:12px;border:0;background:#182b49;color:white;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
-.guide-actions .guide-ok:focus-visible{outline:2px solid #182b49;outline-offset:2px}
+.guide-tip .guide-disable{display:block;width:100%;min-height:44px;margin:9px 0 -8px;padding:8px 0;border:0;border-top:1px solid #182b4940;background:transparent;color:#293c58;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.guide-tip .guide-disable:active{background:#182b4910}
+.guide-tip .guide-disable:focus-visible,.guide-actions .guide-ok:focus-visible{outline:2px solid #182b49;outline-offset:2px}
 .guide-target{outline:3px solid #ffb627!important;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
  .guide-tip{animation:guide-arrive .24s ease-out}
@@ -2538,14 +2541,34 @@ const GUIDE_ITEMS=[
  {id:'my-lesson',title:'Мой урок',selector:'#my-lesson',tip:'Выбери 5, 10 или 20 заданий. Урок подстроится под твои результаты.',body:'Открой «Мой урок» на главной. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
  {id:'daily',title:'Задачи на сегодня',selector:'#daily-practice',tip:'Ежедневная цель помогает заниматься регулярно. Нажми карточку, чтобы начать рекомендованную тренировку.',body:'Карточка «Задачи на сегодня» на главной запускает рекомендованную тренировку. В профиле можно выбрать ежедневную цель: 5, 10, 20 или 30 задач.'},
  {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Сменить профиль». Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно.'},
- {id:'goal',title:'Ежедневная цель',selector:'.study-setting-options [data-daily-goal]',tip:'Выбери удобное количество задач на день. Здесь также видно, сколько уже решено.',body:'В профиле выбери 5, 10, 20 или 30 задач. Цель можно менять в любое время; количество решённых сегодня задач отображается рядом.'},
- {id:'progress',title:'Прогресс и повторение',selector:'#profile-progress',tip:'Здесь видны результаты обучения и темы, которые стоит повторить.',body:'Открой «Прогресс» в профиле. Здесь есть статистика за неделю, результаты по классам и список «Что стоит повторить». Нажми на рекомендованную тему, чтобы открыть её тренировку.'}
+ {id:'goal',title:'Ежедневная цель',selector:'.study-setting-options',tip:'Выбери удобное количество задач на день. Здесь также видно, сколько уже решено.',body:'В профиле выбери 5, 10, 20 или 30 задач. Цель можно менять в любое время; количество решённых сегодня задач отображается рядом.'},
+ {id:'progress',title:'Прогресс и повторение',selector:'#profile-progress',tip:'Здесь видны результаты обучения и темы, которые стоит повторить.',body:'Открой «Прогресс» в профиле. Здесь есть статистика за неделю, результаты по классам и список «Что стоит повторить». Нажми на рекомендованную тему, чтобы открыть её тренировку.'},
+ {"id": "lesson-size", "selector": ".lesson-plan .mix-levels", "title": "Длина урока", "tip": "Выбери 5, 10 или 20 заданий. Ниже увидишь, какие темы войдут в урок.", "body": "Выбери 5, 10 или 20 заданий. Ниже увидишь, какие темы войдут в урок."},
+ {"id": "intro", "selector": "#intro-book", "title": "Разбор темы", "tip": "Открой тему в учебнике, если нужно больше примеров. Стрелка назад вернёт тебя к карточке.", "body": "Открой тему в учебнике, если нужно больше примеров. Стрелка назад вернёт тебя к карточке."},
+ {"id": "search", "selector": "#sq", "title": "Поиск по темам", "tip": "Введи часть названия, чтобы найти тему в выбранном классе.", "body": "Введи часть названия, чтобы найти тему в выбранном классе."},
+ {"id": "layout", "selector": "#catalog-layout", "title": "Вид тем", "tip": "Нажми на значок, чтобы переключаться между списком и плитками.", "body": "Нажми на значок, чтобы переключаться между списком и плитками."},
+ {"id": "saved", "selector": "[data-bopen]", "title": "Сохранённые темы", "tip": "Нажми на название, чтобы открыть тему. Флажок справа убирает её из закладок.", "body": "Нажми на название, чтобы открыть тему. Флажок справа убирает её из закладок."},
+ {"id": "review", "selector": "#review-all", "title": "Повторение заданий", "tip": "Здесь можно заново решить задания, в которых были ошибки.", "body": "Здесь можно заново решить задания, в которых были ошибки."},
+ {"id": "work-day", "selector": "#work-daily", "title": "Задачи на сегодня", "tip": "Здесь можно начать тренировку и увидеть, сколько задач осталось до дневной цели.", "body": "Здесь можно начать тренировку и увидеть, сколько задач осталось до дневной цели."},
+ {"id": "work-errors", "selector": "#work-errors", "title": "Мои ошибки", "tip": "Открывай этот раздел, чтобы ещё раз решить задания с ошибками.", "body": "Открывай этот раздел, чтобы ещё раз решить задания с ошибками."},
+ {"id": "random", "selector": "#work-random", "title": "Случайные задачи", "tip": "Попробуй решить вперемешку задачи из разных тем.", "body": "Попробуй решить вперемешку задачи из разных тем."},
+ {"id": "own", "selector": "#work-own", "title": "Своя тренировка", "tip": "Выбери темы, сложность и количество заданий для тренировки.", "body": "Выбери темы, сложность и количество заданий для тренировки."},
+ {"id": "work-search", "selector": "#work-search", "title": "Поиск тренировки", "tip": "Нажми на лупу, чтобы найти тренировку по названию темы.", "body": "Нажми на лупу, чтобы найти тренировку по названию темы."},
+ {"id": "mix-topics", "selector": ".work-options details[open] summary", "title": "Выбор тем", "tip": "Раскрой разделы и отметь одну или несколько тем для тренировки.", "body": "Раскрой разделы и отметь одну или несколько тем для тренировки."},
+ {"id": "free", "selector": "#free-open", "title": "Настройка упражнений", "tip": "Здесь можно выбрать сложность и количество заданий по этой теме.", "body": "Здесь можно выбрать сложность и количество заданий по этой теме."},
+ {"id": "free-count", "selector": "#free-count", "title": "Количество заданий", "tip": "Передвинь ползунок, чтобы выбрать длину тренировки.", "body": "Передвинь ползунок, чтобы выбрать длину тренировки."},
+ {"id": "week", "selector": ".weekly-stats", "title": "Результаты за неделю", "tip": "Здесь видно, как ты занимался за последние семь дней.", "body": "Здесь видно, как ты занимался за последние семь дней."},
+ {"id": "repeat", "selector": ".weak-topics [data-repeat-topic]", "title": "Что стоит повторить", "tip": "Выбери тему из списка, чтобы потренироваться ещё раз.", "body": "Выбери тему из списка, чтобы потренироваться ещё раз."},
+ {"id": "look", "selector": ".setting-look", "title": "Оформление", "tip": "Выбери светлую или тёмную тему. Режим «Как в системе» повторяет настройки устройства.", "body": "Выбери светлую или тёмную тему. Режим «Как в системе» повторяет настройки устройства."},
+ {"id": "guide-options", "selector": ".guide-switch", "title": "Обучающие подсказки", "tip": "Здесь можно отключить подсказки, пройти обучение заново или открыть руководство.", "body": "Здесь можно отключить подсказки, пройти обучение заново или открыть руководство."},
+ {"id": "font", "selector": "#study-font-slider", "title": "Размер текста", "tip": "Передвинь ползунок, чтобы изменить размер текста в заданиях, учебнике и объяснениях.", "body": "Передвинь ползунок, чтобы изменить размер текста в заданиях, учебнике и объяснениях."},
+ {"id": "updates", "selector": "#update-check", "title": "Обновления", "tip": "Эта кнопка проверяет, есть ли новая версия приложения.", "body": "Эта кнопка проверяет, есть ли новая версия приложения."}
 ];
 function readGuideState(){
  try{const v=JSON.parse(profileStorage.getItem(GUIDE_KEY)||'null');if(v&&typeof v==='object')return {enabled:v.enabled!==false,seen:Array.isArray(v.seen)?v.seen.filter(k=>GUIDE_ITEMS.some(x=>x.id===k)):[]};}catch(e){}
  return {enabled:true,seen:[]};
 }
-let guideState=null,guidePanel=null,guideTarget=null,guideLayer=null,guideRoot=null,guideRootShown=false,guideFrame=0,guideCleanup=null;
+let guideState=null,guidePanel=null,guideTarget=null,guideLayer=null,guideRoot=null,guideStep=0,guideStartY=0,guideFrame=0,guideCleanup=null;
 function guideGet(){return guideState||(guideState=readGuideState());}
 function guideSave(){try{profileStorage.setItem(GUIDE_KEY,JSON.stringify(guideGet()));return true;}catch(e){return false;}}
 function guideSeen(id){const state=guideGet();if(!state.seen.includes(id)){state.seen.push(id);guideSave();}}
@@ -2568,7 +2591,7 @@ function guidePresent(target,panel,okay){
  layer.append(spot,panel);document.body.append(layer);
  target.classList.add('guide-target');
  const rect=target.getBoundingClientRect();
- if(rect.top<55||rect.bottom>innerHeight-85)target.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});
+ if(rect.top<100||rect.bottom>innerHeight-105)target.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});
  document.documentElement.classList.add('guide-lock');
  if(layer.showModal)layer.showModal();else layer.setAttribute('open','');
  function place(){
@@ -2605,23 +2628,29 @@ function guidePage(){
 }
 function guideCandidates(){
  const area=document.body.dataset.area;
- if(area==='diagnostic'||area==='settings'||!learner||!guideGet().enabled)return [];
- const ids=area==='main'?['my-lesson','learning','daily','errors']:area==='bookmarks'?[]:area==='book'?['glossary','terms','bookmarks','draft']:area==='ex'?['draft','help','levels']:area==='errors'?['draft','help','errors']:area==='profile'?['profiles','goal','progress']:area==='pr'?['progress']:[];
- return ids.map(id=>GUIDE_ITEMS.find(x=>x.id===id)).filter(item=>!guideGet().seen.includes(item.id));
+ if(!learner||area==='diagnostic'||!guideGet().enabled)return [];
+ const seen=guideGet().seen;
+ const steps=[];
+ for(const item of GUIDE_ITEMS){
+  if(seen.includes(item.id))continue;
+  if(item.id==='goal'&&area!=='profile'||['search','layout'].includes(item.id)&&area!=='book')continue;
+  const target=[...$.querySelectorAll(item.selector)].find(el=>!el.closest('[hidden]')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+  if(target)steps.push({item,target});
+ }
+ return steps.sort((a,b)=>a.target.compareDocumentPosition(b.target)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
 }
-function guideFind(item){
- let target=[...$.querySelectorAll(item.selector)].find(el=>el.getClientRects().length&&!el.closest('[hidden]'));
- if(!target&&item.id==='errors'&&document.body.dataset.area==='errors')target=$e('review-all')||$.querySelector(':scope > .card');
- if(!target&&item.id==='progress'&&document.body.dataset.area==='pr')target=$.querySelector('.weak-topics')||$.querySelector('.weekly-stats');
- return target;
-}
-function guideShow(nextId){
+function guideShow(){
  const root=$.firstElementChild;
- if(root!==guideRoot){guideClear();guideRoot=root;guideRootShown=false;}
- if(!root||(guideRootShown&&!nextId)||guidePanel||document.querySelector('dialog[open]'))return;
- for(const item of guideCandidates()){
-  if(nextId&&item.id!==nextId)continue;
-  const target=guideFind(item);if(!target)continue;
+ if(root!==guideRoot||guideTarget&&!guideTarget.isConnected){guideClear();guideRoot=root;guideStep=0;}
+ if(!root||guidePanel||document.querySelector('dialog[open]'))return;
+ const remaining=guideCandidates();
+ if(!remaining.length){
+  if(guideStep)window.scrollTo(0,guideStartY);
+  guideStep=0;
+  return;
+ }
+ if(!guideStep)guideStartY=window.scrollY;
+ const {item,target}=remaining[0];
   const panel=document.createElement('aside');panel.className='guide-tip';panel.setAttribute('aria-label','Совет: '+item.title);
   const title=document.createElement('b');title.textContent=item.title;
   const msg=document.createElement('p');msg.textContent=item.tip;
@@ -2629,23 +2658,35 @@ function guideShow(nextId){
   const okay=document.createElement('button');okay.type='button';okay.className='guide-ok';okay.setAttribute('aria-label','Понятно, закрыть подсказку');okay.title='Понятно';const label=document.createElement('span');label.className='guide-label';
   label.innerHTML='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path fill="#ffbc25" d="M9 16c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7Z"/><path d="M10 19h4m-3 3h2M1 9h2m18 0h2M3 2l1.5 1.5M21 2l-1.5 1.5"/></svg>Подсказка';
   okay.innerHTML='Понятно<svg aria-hidden="true" width="18" height="18"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
+  const total=guideStep+remaining.length;
+  if(total>1)label.append(' '+(guideStep+1)+'/'+total);
   title.id='guide-heading';msg.id='guide-copy';
   okay.onclick=()=>{
    if(guidePanel!==panel)return;
    guideSeen(item.id);guideClear();
-   if(item.id==='draft')guideShow('help');
+   guideStep++;guideShow();
   };
-  actions.append(label,okay);panel.append(actions,title,msg);
-  guideRootShown=true;guidePresent(target,panel,okay);
-  break;
- }
+  const disable=document.createElement('button');
+  disable.type='button';disable.className='guide-disable';
+  disable.textContent='Не показывать подсказки';
+  disable.onclick=()=>{
+   if(guidePanel!==panel)return;
+   guideGet().enabled=false;
+   guideSave();
+   const toggle=$e('guide-enabled');
+   if(toggle)toggle.checked=false;
+   guideClear();guideStep=0;
+   window.scrollTo(0,guideStartY);
+  };
+  actions.append(label,okay);panel.append(actions,title,msg,disable);
+  guidePresent(target,panel,okay);
 }
 function guideSchedule(){
  if(guideFrame)return;guideFrame=requestAnimationFrame(()=>{guideFrame=0;guideShow();});
 }
 function initGuide(){
  if(!window.MutationObserver)return;
- const obs=new MutationObserver(()=>{if($.firstElementChild!==guideRoot)guideSchedule();});
+ const obs=new MutationObserver(()=>{if($.firstElementChild!==guideRoot||guideTarget&&!guideTarget.isConnected)guideSchedule();});
  obs.observe($,{childList:true});
  document.addEventListener('close',guideSchedule,true);guideSchedule();
 }
@@ -3261,7 +3302,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.2.4';
+const APP_VERSION = '2.2.6';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
