@@ -657,7 +657,7 @@ body[data-area="diagnostic"] .practice-card{padding:18px 11px;gap:13px}
 
 
 /* Inline glossary links and compact scratchpad controls. */
-.math-term{display:inline;vertical-align:baseline;white-space:normal;padding:0;margin:0;border:0;border-radius:3px;background:color-mix(in srgb,var(--card) 78%,var(--area-accent) 22%);color:inherit;font:inherit;line-height:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--area-tint);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.math-term{display:inline;vertical-align:baseline;white-space:normal;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;line-height:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--area-tint);box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .math-term:focus-visible{outline-offset:2px}
 .term-description{font-size:calc(17px * var(--study-scale));line-height:1.55;margin:8px 0 4px;overflow-wrap:anywhere}
 #app>.grade-catalog>.dashhead.book-tools{grid-template-columns:68px minmax(0,1fr) 68px;gap:4px}
@@ -856,7 +856,7 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 /* Keep explanations readable on the fixed light-yellow assisted-answer background. */
 .fb.assisted{--ink:#513900;--soft:#654c17}
 .fb.assisted small{color:inherit}
-.fb.assisted small .math-term{color:inherit;background:#f5dfa0}
+.fb.assisted small .math-term{color:inherit;background:transparent;text-decoration-color:currentColor}
 .practice-answer.assisted:disabled,.opt.assisted:disabled{opacity:1;-webkit-text-fill-color:#513900}
 .solution-notice{padding:9px 12px;border-radius:12px;font-size:.92em;line-height:1.35;margin:8px 0}
 </style><style>
@@ -3281,7 +3281,7 @@ const GUIDE_ITEMS=[
  {id:'learning',title:'Как устроено обучение',selector:'#resume',tip:'Начни обучение или продолжи последнюю изученную тему.',body:'На главной нажми «Начать» или «Продолжить». Здесь отображается последняя изученная тема. Класс можно выбрать во вкладках «Темы» и «Упражнения». В учебнике есть теория и примеры, а кнопка «Закрепить» открывает тренировку.'},
  {id:'draft',title:'Черновик',selector:'.draft-trigger',tip:'Нажми карандаш, чтобы записать вычисления. Лист увеличивается двумя пальцами или кнопками − и +. Нажми на процент масштаба, чтобы вернуть 100%.',body:'В задании нажми значок карандаша. Пиши на листе в клетку, стирай, отменяй действия или очищай лист. Увеличивай его до 400% двумя пальцами или кнопками − и +. Нажми на число с процентом, чтобы вернуть исходный масштаб (100%). Нажми «Перемещать», чтобы двигать лист одним пальцем, и «К заданию», чтобы вернуться.'},
  {id:'help',title:'Подсказки и решения',selector:'#topic-help',tip:'Нажми «?», чтобы прочитать правило или увидеть первый шаг. Балл сохранится. Если открыть полное решение до ответа, задание не засчитается.',body:'Нажми «?» и прочитай правило. Если пока не знаешь, с чего начать, выбери «Показать первый шаг». Вернись к заданию и попробуй решить его самостоятельно. «Показать решение» раскрывает решение именно этой задачи. Если посмотреть его до ответа, даже верный ответ не засчитается в самостоятельный результат.'},
- {id:'terms',title:'Термины в учебнике',selector:'.stagepanel:not([hidden]) .math-term',tip:'Выделенные математические слова можно нажимать — откроется их определение.',body:'В учебнике и некоторых заданиях математические термины выделены. Нажми на слово, чтобы прочитать его значение, затем закрой окно и продолжи обучение.'},
+ {id:'terms',title:'Термины в учебнике',selector:'.stagepanel:not([hidden]) .math-term',tip:'Подчёркнутые математические слова можно нажимать — откроется их определение.',body:'В учебнике и некоторых заданиях математические термины подчёркнуты. Нажми на слово, чтобы прочитать его значение, затем закрой окно и продолжи обучение.'},
  {id:'formulas',title:'Справочник формул',selector:'#formula-open',tip:'Найди формулу по названию или классу и посмотри пример.',body:'В разделе «Темы» открой справочник формул. Выбери класс кнопками 1–9 либо «Все», чтобы найти формулы по всем классам. Кнопка «К теме» открывает соответствующий урок.'},
  {id:'interactive-figure',title:'Интерактивный чертёж',selector:'.math-visual-controls input',tip:'Передвигай ползунок и наблюдай, как меняются рисунок и вычисления.',body:'В учебнике некоторые темы содержат интерактивный чертёж. Меняй параметры ползунками и наблюдай результат.'},
  {id:'glossary',title:'Словарь терминов',selector:'#math-glossary',tip:'Здесь собраны математические термины. Можно найти нужное слово и прочитать определение.',body:'Во вкладке «Темы» нажми «Словарь» вверху справа. Введи название термина в поиск или выбери его из списка.'},
@@ -4611,7 +4611,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.8.1';
+const APP_VERSION = '2.0.8.2';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
