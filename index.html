@@ -1016,6 +1016,28 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .daily-goal-dialog .daily-lesson-track{display:block;height:8px;border-radius:8px;background:#42835a38;overflow:hidden;margin-bottom:12px}
 .daily-goal-dialog .daily-lesson-track>span{display:block;height:100%;background:#438653}
 .daily-goal-dialog #goal-close{min-height:44px}
+
+.school-lesson .school-example,.school-example{overflow-wrap:anywhere}
+.school-step,.school-worked-step{margin:10px 0}
+.school-worked-step{border-top:1px solid var(--soft);padding-top:10px;line-height:1.55}
+.school-step>b,.school-worked-step>strong{display:block;margin-bottom:4px}
+.school-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:10px 0;font-variant-numeric:tabular-nums}
+.school-line span{max-width:100%;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--soft);padding:4px 8px;border-radius:7px;min-width:1.6em;text-align:center;color:var(--ink)}
+.school-line i{font-style:normal;color:var(--ink)}
+.school-table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;margin:9px 0;font-variant-numeric:tabular-nums;font-size:.9em;}
+.school-table th,.school-table td{border:1px solid var(--soft);padding:6px 3px;text-align:center;overflow-wrap:anywhere}
+.school-table th{background:var(--paper);color:var(--ink)}
+.school-strip{display:flex;border:1px solid var(--soft);min-height:25px;border-radius:6px;overflow:hidden;margin:8px 0}
+.school-strip>span{flex:1;min-width:0;border-right:1px solid var(--soft);background:var(--paper)}
+.school-strip>span:last-child{border-right:0}
+.school-strip .filled,.school-grid .filled{background:#648BA6}
+.school-rect{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 65px;justify-items:center;align-items:center;max-width:240px;margin:8px auto}
+.school-rect>span:first-child{grid-column:1;grid-row:1}
+.school-rect>b{grid-row:2;grid-column:1;width:95%;height:100%;border:2px solid #648BA6;background:transparent}
+.school-rect>span:last-child{grid-column:2;grid-row:2;padding-left:4px}
+.school-grid{display:grid;gap:2px;width:min(100%,190px);margin:10px auto}
+.school-grid i{aspect-ratio:1;border:1px solid var(--soft);background:var(--paper)}
+.school-column{font-family:monospace;white-space:pre;overflow-x:auto;color:var(--ink);margin:8px 0;line-height:1.45}
 </style></head>
 <body>
 <div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
@@ -1599,6 +1621,7 @@ function lessonCardKind(step,mode,n,q,qs){
  return 'method';
 }
 function cardRule(i,q){
+ const school=SCHOOL_LESSONS.get(i);if(school&&scSteps(q))return school.rule;
  const rules={
   0:'Чтобы назвать соседнее число, сделай один шаг назад или вперёд. В записи числа единицы стоят справа, десятки — слева от единиц.',
   5:'Сначала выполни действия в скобках. Затем умножай и дели, после этого складывай и вычитай. Действия одной очереди выполняй слева направо.',
@@ -3226,11 +3249,12 @@ function workDashboard(groups){
  const head=$.querySelector('.grade-catalog'),tools=head.querySelector('.catalog-tools');
  head.querySelector('h1').textContent='Упражнения';
  const mode=(id,bg,dark,icon,name,sub,extra='')=>'<button id="work-'+id+'" style="--wash:'+bg+';--night:'+dark+'">'+icon+'<span>'+name+'<small>'+sub+'</small></span>'+extra+'</button>';
- head.insertAdjacentHTML('afterend',lessonHome()+'<div class="work-modes">'+
+ $e('lists').insertAdjacentHTML('afterend',lessonHome()+'<div class="work-modes">'+
  mode('errors','#fce7eb','#482f40',UIIC.review,'Мои ошибки',mistakes.length+' '+taskWord(mistakes.length))+
  mode('random','#def1ff','#233e58',workIcon('<path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-4-4 4 4-4 4"/>'),'Случайные задачи','Из разных тем')+
  mode('own','#eee6ff','#393253',workIcon('<path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h5m4 0h9"/><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/>'),'Своя тренировка','Выбрать задания')+
- '</div><div class="work-heading"><b>Тренировки по темам</b><button class="iconbtn" aria-label="Поиск по темам" aria-controls="work-tools" aria-expanded="false" id="work-search">'+workIcon('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>')+'</button></div>');
+ '</div>');
+ head.insertAdjacentHTML('afterend','<div class="work-heading"><b>Тренировки по темам</b><button class="iconbtn" aria-label="Поиск по темам" aria-controls="work-tools" aria-expanded="false" id="work-search">'+workIcon('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>')+'</button></div>');
  const toggle=$e('work-search'),field=$e('sq');
  toggle.parentNode.after(tools);tools.id='work-tools';tools.hidden=true;
  function reveal(show){tools.hidden=!show;toggle.setAttribute('aria-expanded',String(show))}
@@ -3294,27 +3318,27 @@ function mixOptions(c={}){
 
 // Each source gets its own pool. Reuse only after trying to expand the pool.
 function trainingSeries(plan,generate,reserved=[]){
- const banks=new Map(),used=new Set(reserved),batch=[];
- let previous=null;
+ const banks=new Map(),used=new Set(reserved),batch=[],frequency=new Map(),last=new Map();
  for(const step of plan){
   const key=step.i+'-'+step.d;
-  if(!banks.has(key))banks.set(key,{items:new Map(),played:new Set(),tries:0});
+  if(!banks.has(key))banks.set(key,{items:new Map(),tries:0});
   const bank=banks.get(key);
   let next;
-  while(bank.tries<500){
-   bank.tries++;
-   const q=generate(step);
-   bank.items.set(q[0],q);
-   if(!used.has(q[0])){next=q;break;}
+  // Reuse previously discovered unused tasks before generating; sample more only when necessary.
+  const unused=[...bank.items.values()].filter(q=>!used.has(q[0]));
+  if(unused.length)next=pick(unused);
+  while(!next&&bank.tries<1200){
+   bank.tries++;const q=generate(step);bank.items.set(q[0],q);
+   if(!used.has(q[0]))next=q;
   }
   if(!next){
-   const all=[...bank.items.values()];
-   const candidates=all.filter(q=>q[0]!==previous);
-   const options=candidates.length?candidates:all;
-   if(options.every(q=>bank.played.has(q[0])))bank.played.clear();
-   next=pick(options.filter(q=>!bank.played.has(q[0])));
+   const all=[...bank.items.values()],previous=batch.at(-1)?.[0];
+   const valid=all.filter(q=>q[0]!==previous),pool=valid.length?valid:all;
+   // When the mathematically distinct pool is exhausted, repeat least frequently and least recently.
+   pool.sort((a,b)=>(frequency.get(a[0])||0)-(frequency.get(b[0])||0)||(last.get(a[0])??-1)-(last.get(b[0])??-1));
+   next=pool[0];
   }
-  previous=next[0];used.add(previous);bank.played.add(previous);batch.push(next);
+  const q=next[0];used.add(q);frequency.set(q,(frequency.get(q)||0)+1);last.set(q,batch.length);batch.push(next);
  }
  return batch;
 }
@@ -3821,6 +3845,7 @@ function lessonDiagramHtml(i){
 }
 
 function lessonMethodHtml(i){
+ if(SCHOOL_LESSONS.has(i))return scWorkedHtml(i);
  const d=LESSON_METHODS[i];
  if(!d)return '';
  return '<section class="card th lesson-method"><h3>Как решать</h3><ol>'+d[0].map(t=>'<li>'+t+'</li>').join('')+'</ol><h3>Пример и проверка</h3>'+lessonDiagramHtml(i)+'<div class="rec lesson-check-example">'+d[1]+'</div></section>';
@@ -3904,8 +3929,8 @@ function levels(i,origin=null){
 
 document.querySelectorAll('#tabs button').forEach(x=>x.onclick=()=>{if(x.dataset.t==='ex'&&resumePractice())return;tab=x.dataset.t;if(OG[tab])OG[tab].clear();home()});
 function practice(i,d=0,preserveScroll=false){pausedPractice=null;cd=d;
- const qs=[],seen=new Set();let t=0;
- while(qs.length<5&&t++<100){const q=d?H[i][d-1]():L[i].g();if(!seen.has(q[0])){seen.add(q[0]);qs.push(q)}}
+ const plan=Array.from({length:5},()=>({i,d}));
+ const qs=trainingSeries(plan,()=>d?H[i][d-1]():L[i].g());
  if(!qs.length){returnLevels(i);return;}
  ask(i,qs,0,0,null,preserveScroll);
 }
@@ -4432,6 +4457,7 @@ function naturalArithmeticSteps(a,op,b,expected,forceWritten=false){
 }
 
 function solutionSteps(i,q){
+ const school=scSteps(q);if(school)return school;
  if(i===20){const word=primaryWordSolution(q);if(word)return word;}
  if(L[i]?.gr===1){const primary=primaryEquationSteps(q);if(primary)return primary;}
  const column=extendedColumnSolution(i,q);if(column)return column;
@@ -4803,6 +4829,542 @@ function finish(i,ok,total=5,wrong=[]){clearTraining();nav(0);document.body.data
  if($b('r'))$b('r').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');
  mountPageBack('result-back','Выбор уровня',exitResult);$b('section-back').onclick=()=>theory(i,returnToExerciseView(i,exitResult),'Результат тренировки');$b('a').onclick=()=>practice(i,level);$b('h').onclick=()=>{tab='main';home()};
 }
+// Original school-method lessons, 2.0.10.0. IDs from the existing catalogue remain stable.
+const SCHOOL_LESSONS=new Map();
+const scFmt=n=>typeof n==='number'?String(Number(n.toPrecision(12))).replace(/-/g,'−').replace('.',','):String(n);
+const scEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const scSign=(a,b)=>a>b?'&gt;':a<b?'&lt;':'=';
+const scSigns=['&lt;','=','&gt;'];
+const scGcd=(a,b)=>b?scGcd(b,a%b):Math.abs(a);
+const scPick=(r,items)=>items[r(0,items.length-1)];
+const scLine=(...values)=>'<div class="school-line" aria-label="'+values.map(scFmt).join(', ')+'">'+values.map(n=>'<span>'+scFmt(n)+'</span>').join('<i aria-hidden="true">→</i>')+'</div>';
+const scTable=(heads,rows)=>'<table class="school-table"><thead><tr>'+heads.map(x=>'<th>'+scEsc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+scEsc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const scStrip=(n,k)=>'<div class="school-strip" role="img" aria-label="'+k+' из '+n+' равных частей">'+(n>24?'<span class="filled" style="flex:'+k+'"></span><span style="flex:'+(n-k)+'"></span>':Array.from({length:n},(_,j)=>'<span class="'+(j<k?'filled':'')+'"></span>').join(''))+'</div>';
+const scRect=(a,b)=>'<div class="school-rect" role="img" aria-label="Прямоугольник, стороны '+a+' и '+b+'"><span>'+a+'</span><b> </b><span>'+b+'</span></div>';
+function scQuestion(question,answer,parts,opts=null){
+ return [question,answer,'<div class="school-solution">'+parts.map(([title,body])=>'<div class="school-step"><b>'+scEsc(title)+'</b><div>'+body+'</div></div>').join('')+'</div>',opts];
+}
+const scP=(title,body)=>[title,body];
+const scCheck=(body)=>scP('Проверка',body);
+function scSteps(q){
+ const src=String(q[2]);if(!src.startsWith('<div class="school-solution">'))return null;
+ const out=[...src.matchAll(/<div class="school-step"><b>([^<]+)<\/b><div>([\s\S]*?)<\/div><\/div>(?=<div class="school-step">|<\/div>$)/g)].map(m=>({title:m[1],html:m[2]}));
+ return out.length?out:null;
+}
+function scRegister(id,rule,algorithm,gen,{keepTheory=false,keepGenerator=false,exampleLevel=1}={}){
+ const l=L[id];if(!l||l.gr>6||SCHOOL_LESSONS.has(id))throw Error('School lesson ID '+id);
+ const example=gen(exampleLevel,(a,b)=>Math.floor((a+b)/2));
+ SCHOOL_LESSONS.set(id,{rule,algorithm,gen,example,keepGenerator});
+ if(!keepTheory)l.th='<p>'+rule+'</p>';
+ if(!keepGenerator){
+  const make=d=>()=>{const q=gen(d,rnd);if(q[3])q[3]=sh(q[3]);q[4]={level:d,method:algorithm[0]+(d===0?'':' '+algorithm[d])};return q;};
+  l.g=make(0);H[id]=[make(1),make(2)];
+ }
+}
+function scWorkedHtml(id){
+ const p=SCHOOL_LESSONS.get(id);if(!p)return '';
+ const q=p.example,steps=scSteps(q)||solutionSteps(id,q);
+ return '<section class="card th lesson-method school-lesson"><h3>Как решать</h3><ol>'+p.algorithm.map(x=>'<li>'+x+'</li>').join('')+'</ol><h3>Пример и проверка</h3><div class="rec school-example"><div class="school-example-question">'+q[0]+'</div>'+steps.map(s=>'<div class="school-worked-step"><strong>'+s.title+'</strong><div>'+(s.html||scEsc(s.text).replace(/\n/g,'<br>'))+'</div></div>').join('')+'<p><b>Ответ: '+scEsc(scFmt(q[1]).replace(/&lt;/g,'<').replace(/&gt;/g,'>'))+'</b></p></div></section>';
+}
+// Counting, place value and elementary relations.
+function scPlace(id,limit,rule){
+ scRegister(id,rule,['Раздели число на разряды справа налево.','Назови значение каждой цифры: единицы, десятки, сотни и далее.','Сложи разрядные слагаемые для проверки.'],(d,r)=>{
+  const max=limit,low=max===20?11:max===100?11:max===1000?101:1001;
+  const n=r(low,max===20?max:max-1),unit=n%10,ten=Math.floor(n/10)%10,hund=Math.floor(n/100)%10;
+  const parts=[];for(let k=1;k<=n;k*=10){const v=Math.floor(n/k)%10;if(v)parts.unshift(v*k);}
+  const digits=String(n).split('').map(Number),powers=digits.map((_,j)=>10**(digits.length-j-1));
+  const table=scTable(powers.map(v=>({1:'Ед.',10:'Дес.',100:'Сот.',1000:'Тыс.',10000:'Дес. тыс.',100000:'Сот. тыс.'}[v]||String(v))),[digits]);
+  if(d===0){const k=scPick(r,powers);return scQuestion('Какая цифра в разряде '+({1:'единиц',10:'десятков',100:'сотен',1000:'тысяч',10000:'десятков тысяч',100000:'сотен тысяч'}[k])+' числа '+n+'?',Math.floor(n/k)%10,[scP('Запишем по разрядам',table),scP('Найдём цифру','Разряд '+k+': '+Math.floor(n/k)%10+'.'),scCheck(n+' = '+parts.join(' + ')+'.')]);}
+  if(d===1)return scQuestion('Запиши число: '+parts.join(' + ')+' = ?',n,[scP('Разрядные слагаемые',parts.join(' + ')),scP('Запишем цифры',table),scCheck(parts.join(' + ')+' = '+n+'.')]);
+  if(max===20)return scQuestion('Сколько единиц в разряде единиц числа '+n+'?',unit,[scP('Разряды',table),scP('Найдём единицы',n+' − '+Math.floor(n/10)*10+' = '+unit),scCheck(Math.floor(n/10)*10+' + '+unit+' = '+n)]);
+  const k=scPick(r,powers.filter(v=>v>1)),v=Math.floor(n/k);
+  return scQuestion('Сколько полных '+({10:'десятков',100:'сотен',1000:'тысяч',10000:'десятков тысяч',100000:'сотен тысяч'}[k])+' в числе '+n+'?',v,[scP('Разряды',table),scP('Разделим на разрядную единицу',n+' = '+v+' × '+k+' + '+(n%k)+'.'),scCheck(v+' × '+k+' + '+(n%k)+' = '+n+'. Остаток меньше '+k+'.')]);
+ });
+}
+scRegister(10,'Натуральные числа перечисляют предметы. Следующее число на один больше предыдущего. Начинай отсчёт с 1, каждый предмет учитывай только один раз.',['Считай по одному, не пропуская числа.','При движении вперёд прибавляй 1; назад — вычитай 1.','Проверь, перечислив числа по порядку.'],(d,r)=>{
+ const a=r(1,7),b=r(a+2,10);
+ if(d===0)return scQuestion('Какое число пропущено? '+a+', □, '+(a+2),a+1,[scP('Считаем вперёд',scLine(a,a+1,a+2)),scP('Прибавляем один',a+' + 1 = '+(a+1)),scCheck((a+1)+' + 1 = '+(a+2))]);
+ if(d===1)return scQuestion('Какое число стоит перед '+b+'?',b-1,[scP('Идём назад',scLine(b,b-1)),scP('Вычитаем один',b+' − 1 = '+(b-1)),scCheck((b-1)+' + 1 = '+b)]);
+ return scQuestion('Сколько целых чисел строго между '+a+' и '+b+'?',b-a-1,[scP('Ряд чисел',scLine(...Array.from({length:b-a-1},(_,j)=>a+j+1))),scP('Считаем промежуточные числа',b+' − '+a+' − 1 = '+(b-a-1)),scCheck('Число промежутков '+(b-a)+', внутреннего числа на 1 меньше.')]);
+});
+function scCompare(id,max,min=0){
+ scRegister(id,'Чтобы сравнить числа, сравни их разряды слева направо. Если числа однозначные, большее находится правее на числовой прямой. Разность показывает, на сколько одно число больше другого.',['Сравни значения или разряды, начиная со старшего.','Для разности вычти меньшее число из большего.','Проверь сравнением или обратным сложением.'],(d,r)=>{
+ const a=r(min,max),b=r(min,max),lo=Math.min(a,b),hi=Math.max(a,b);
+ if(d===0)return scQuestion('Поставь знак: '+a+' □ '+b,scSign(a,b),[scP('Сравним числа',a===b?a+' и '+b+' равны.':scLine(lo,hi)),scP('Выберем знак',a+' '+scSign(a,b)+' '+b),scCheck('Разность большего и меньшего: '+hi+' − '+lo+' = '+(hi-lo))],scSigns);
+ if(d===1)return scQuestion('На сколько '+hi+' больше '+lo+'?',hi-lo,[scP('Найдём разность',hi+' − '+lo+' = '+(hi-lo)),scP('Схема',primaryParts(hi,lo,hi-lo)),scCheck(lo+' + '+(hi-lo)+' = '+hi)]);
+ const c=r(min,max),ordered=[a,b,c].sort((x,y)=>x-y);
+ return scQuestion('Расположили '+[a,b,c].join(', ')+' по возрастанию. Какое число посередине?',ordered[1],[scP('Сравним числа',scLine(...ordered)),scP('Выберем второе число',String(ordered[1])),scCheck(ordered[0]+' ≤ '+ordered[1]+' ≤ '+ordered[2])]);
+ });
+}
+scCompare(11,10);scCompare(27,99,10);scCompare(40,999,100);
+scPlace(14,20,'Числа от 11 до 19 состоят из одного десятка и нескольких единиц. В числе 20 два десятка.');scPlace(66,100,'Десять единиц образуют десяток. Двузначное число состоит из десятков и единиц.');
+scPlace(0,100,'Двузначные числа записываются двумя цифрами. Первая показывает десятки, вторая — единицы.');scPlace(26,100,'Разряд десятков показывает число полных групп по 10, разряд единиц — оставшиеся единицы.');
+scPlace(39,1000,'Десять десятков составляют сотню. В трёхзначном числе три разряда.');scPlace(76,1000000,'Многозначное число читают по разрядам и классам. Каждый следующий разряд в 10 раз крупнее предыдущего.');
+scRegister(50,'Сравнивать количества удобно попарно: каждому предмету одной группы соответствует один предмет другой. Непарные предметы показывают разницу.',['Сосчитай предметы в обеих группах.','Сопоставь их по одному.','Проверь, сколько предметов останется без пары.'],(d,r)=>{
+ const a=r(2,7),b=r(1,a-1),top=r(0,1)?a:b,bot=top===a?b:a;
+ const diagram=scTable(['Группа','Предметы'],[['А','◆ '.repeat(top)],['Б','◆ '.repeat(bot)]]);
+ const steps=[scP('Сосчитаем группы',diagram),scP('Найдём разницу',a+' − '+b+' = '+(a-b)),scCheck(b+' + '+(a-b)+' = '+a)];
+ return d===0?scQuestion(diagram+'В какой группе больше предметов?',top>bot?'А':'Б',steps,['А','Б']):scQuestion(diagram+(d===1?'На сколько отличаются количества?':'Сколько предметов добавить в меньшую группу?'),a-b,steps);
+});
+scRegister(51,'Ноль обозначает отсутствие предметов. Если к числу прибавить 0 или вычесть 0, оно не изменится. Разность двух одинаковых чисел равна нулю.',['Определи, отнимаем ли все предметы или ничего не меняем.','Выполни действие.','Проверь обратным действием.'],(d,r)=>{
+ const a=r(1,10);if(d===0)return scQuestion(a+' − '+a+' = ?',0,[scP('Убираем все предметы',primaryParts(a,a,0)),scP('Вычитаем',a+' − '+a+' = 0'),scCheck('0 + '+a+' = '+a)]);
+ if(d===1)return scQuestion(a+' + 0 = ?',a,[scP('Не добавляем предметы',primaryParts(a,a,0)),scP('Количество не меняется',a+' + 0 = '+a),scCheck(a+' − 0 = '+a)]);
+ return scQuestion('0 + '+a+' − '+a+' = ?',0,[scP('Первое действие','0 + '+a+' = '+a),scP('Второе действие',a+' − '+a+' = 0'),scCheck(a+' + 0 = '+a)]);
+});
+scRegister(52,'На числовой прямой соседние числа разделены одним шагом. Вправо числа увеличиваются, влево уменьшаются.',['Отметь исходное число.','Отсчитай нужное число одинаковых шагов.','Проверь обратным движением.'],(d,r)=>{
+ const a=r(2,13),b=r(1,Math.min(a,20-a)),delta=d===0?b:d===1?-b:b,n=a+delta;
+ const row=scLine(...Array.from({length:b+1},(_,j)=>a+Math.sign(delta)*j));
+ return scQuestion(d===2?'Сколько единичных шагов от '+a+' до '+n+'?':'Начни на '+a+'. Сделай '+b+' шаг. Направление: '+(delta>0?'вправо':'влево')+'. Где окажешься?',d===2?b:n,[scP('Отсчитаем на прямой',row),scP('Вычислим',d===2?n+' − '+a+' = '+b:a+' '+(delta>0?'+':'−')+' '+b+' = '+n),scCheck(n+' '+(delta>0?'−':'+')+' '+b+' = '+a)]);
+});
+function scUnknown(id,max,rule){
+ scRegister(id,rule,['Определи известные части и целое.','Найди неизвестную часть вычитанием или неизвестное целое сложением.','Подставь найденное число в исходное равенство.'],(d,r)=>{
+ const a=r(1,max-1),b=r(1,max-a),n=a+b;
+ const q=d===0?a+' + □ = '+n:d===1?n+' − □ = '+a:'□ − '+b+' = '+a;
+ return scQuestion(q,d===2?n:b,[scP('Целое и части',d===2?primaryParts('?',a,b):primaryParts(n,a,'?')),scP('Найдём неизвестное',d===2?a+' + '+b+' = '+n:n+' − '+a+' = '+b),scCheck(d===0?a+' + '+b+' = '+n:n+' − '+b+' = '+a)]);
+ });
+}
+scUnknown(13,10,'Сложение и вычитание — обратные действия: если a + b = c, то c − a = b и c − b = a.');
+scUnknown(18,20,'В равенстве неизвестное число заменяют окошком. Искомое число должно делать обе стороны равными.');
+scUnknown(29,100,'Сложение можно проверять вычитанием; вычитание — сложением. При перестановке слагаемых сумма сохраняется.');
+scRegister(17,'Слагаемые складывают и получают сумму. Из уменьшаемого вычитают вычитаемое и получают разность.',['Определи знак действия.','Назови компоненты и вычисли результат.','Проверь обратным действием.'],(d,r)=>{
+ const a=r(2,9),b=r(1,10-a),n=a+b;
+ if(d===0)return scQuestion('Как называется результат '+a+' + '+b+'?', 'сумма',[scP('Компоненты',scTable(['Слагаемое','Слагаемое','Сумма'],[[a,b,n]])),scP('Вычислим',a+' + '+b+' = '+n),scCheck(n+' − '+b+' = '+a)],['сумма','разность','вычитаемое']);
+ return scQuestion(d===1?'Найди разность '+n+' и '+a+'.':'Найди уменьшаемое, если разность '+a+', вычитаемое '+b+'.',d===1?b:n,[scP('Компоненты',primaryParts(n,a,b)),scP('Вычислим',d===1?n+' − '+a+' = '+b:a+' + '+b+' = '+n),scCheck(n+' − '+b+' = '+a)]);
+});
+scRegister(15,'Чтобы сложить числа с переходом через десяток, сначала дополни первое число до 10. При вычитании сначала дойди до 10, затем вычти оставшуюся часть.',['Определи, сколько нужно прибавить или вычесть до 10.','Раздели второе число на две части.','Выполни действия по очереди и проверь обратным действием.'],(d,r)=>{
+ const a=r(3,9),b=r(11-a,9),n=a+b,x=10-a,y=b-x;
+ return scQuestion(d===0?a+' + '+b+' = ?':d===1?n+' − '+b+' = ?':n+' − '+a+' = ?',d===0?n:d===1?a:b, d===0?[scP('Разложим второе число',primaryParts(b,x,y)),scP('Дополним до 10',a+' + '+x+' = 10'),scP('Прибавим остаток','10 + '+y+' = '+n),scCheck(n+' − '+b+' = '+a)]:[scP('Разложим вычитаемое',primaryParts(d===1?b:a,n-10,(d===1?b:a)-(n-10))),scP('Сначала до десяти',n+' − '+(n-10)+' = 10'),scP('Затем оставшаяся часть','10 − '+((d===1?b:a)-(n-10))+' = '+(d===1?a:b)),scCheck(a+' + '+b+' = '+n)]);
+});
+function scSequence(id,cap,small){
+ scRegister(id,'В числовой последовательности числа следуют определённому правилу. Чтобы продолжить ряд, сравни соседние числа и найди повторяющееся изменение.',['Найди разность соседних членов.','Проверь правило на всех данных переходах.','Выполни следующий переход.'],(d,r)=>{
+ const k=small?scPick(r,[2,3,5]):r(2,9),j=d===2?r(1,small?2:5):k, start=r(0,Math.max(1,cap-2*k-j-k));
+ const a=d===1?start+3*k:start,b=d===1?a-k:a+k,c=d===1?b-k:b+j,n=d===1?c-k:c+k;
+ return scQuestion('Продолжи ряд: '+a+', '+b+', '+c+', □',n,[scP('Сравним соседние числа',b+' − '+a+' = '+scFmt(b-a)+'; '+c+' − '+b+' = '+scFmt(c-b)),scP('Правило',d===1?'Каждый раз вычитаем '+k:d===2?'Повторяются прибавления '+k+' и '+j:'Каждый раз прибавляем '+k),scP('Следующий переход',c+' '+(d===1?'−':'+')+' '+k+' = '+n),scCheck(scLine(a,b,c,n))]);
+ });
+}
+scSequence(19,20,true);scSequence(24,20,true);scSequence(74,100,false);
+function scOrder(id,cap,mul=false,keepGenerator=false){
+ scRegister(id,mul?'В выражении сначала вычисляют скобки, затем умножение и деление, после них сложение и вычитание. Равноправные действия выполняют слева направо.':'Если в выражении только сложение и вычитание, выполняй действия слева направо. Скобки меняют порядок: сначала вычисляется их содержимое.',['Отметь первое действие по правилам порядка.','Замени его результатом и выполни следующее.','Проверь каждое промежуточное равенство.'],(d,r)=>{
+ const k=mul?12:Math.floor(cap/3),a=r(2,k),b=r(1,k),c=r(1,Math.min(k,a+b-1));
+ const p=d===0?(mul?a+' + '+b+' × '+c:a+' + '+b+' + '+c):d===1?'('+a+' + '+b+') '+(mul?'×':'−')+' '+c:(a+b+c)+' − ('+b+' + '+c+')';
+ const n=d===0?(mul?a+b*c:a+b+c):d===1?(mul?(a+b)*c:a+b-c):a;
+ const q=[p+' = ?',n,''];
+ const steps=arithmeticSolution(p,n,true);
+ return scQuestion(q[0],n,[...steps.map(s=>scP(s.title,s.html||scEsc(s.text).replace(/\n/g,'<br>'))),scCheck(d===0?(mul?n+' − '+a+' = '+b*c:n+' − '+c+' − '+b+' = '+a):d===1?(mul?n+' ÷ '+c+' = '+(a+b):n+' + '+c+' = '+(a+b)):n+' + '+(b+c)+' = '+(a+b+c))]);
+ },{keepGenerator});
+}
+scOrder(57,20);scOrder(30,99);scOrder(5,100,true);scOrder(114,1000,true);
+// Measurement, fractions and word-problem schemas.
+function scUnits(id,units,rule){
+ scRegister(id,rule,['Запиши соотношение единиц.','Переведи все величины в одну единицу.','Выполни вычисление и проверь обратным переводом.'],(d,r)=>{
+ const [big,small,f]=scPick(r,units),a=r(1,d===0?5:9),b=r(1,Math.min(f-1,d===2?99:9)),v=a*f;
+ const q=d===0?a+' '+big+' = ? '+small:d===1?a+' '+big+' '+b+' '+small+' = ? '+small:a+' '+big+' − '+b+' '+small+' = ? '+small,n=d===0?v:d===1?v+b:v-b;
+ return scQuestion(q,n,[scP('Соотношение единиц','1 '+big+' = '+f+' '+small+'.'),scP('Перевод',scTable(['Исходная величина','В '+small],[[a+' '+big,v],[b+' '+small,b]])),scP('Вычисление',d===0?a+' × '+f+' = '+v:v+' '+(d===1?'+':'−')+' '+b+' = '+n),scCheck(d===0?v+' ÷ '+f+' = '+a:n+' '+(d===1?'−':'+')+' '+b+' = '+v)]);
+ });
+}
+scUnits(21,[['дм','см',10]],'Сантиметр — единица длины. Один дециметр равен десяти сантиметрам. Длину отрезка измеряют разностью отметок линейки.');
+scUnits(31,[['м','см',100],['дм','см',10],['см','мм',10]],'1 м = 100 см = 10 дм; 1 дм = 10 см; 1 см = 10 мм.');
+scUnits(46,[['км','м',1000],['м','мм',1000],['дм','мм',100]],'1 км = 1000 м; 1 м = 1000 мм; 1 дм = 100 мм.');
+scUnits(47,[['кг','г',1000],['т','кг',1000],['ц','кг',100]],'1 кг = 1000 г. 1 центнер = 100 кг, 1 тонна = 1000 кг.');
+scUnits(48,[['сут.','ч',24],['нед.','сут.',7],['мин','с',60]],'В сутках 24 часа, в неделе 7 суток, в минуте 60 секунд. Количество дней в месяце не всегда одинаково.');
+scUnits(79,[['ч','мин',60],['кг','г',1000],['км','м',1000],['м','см',100]],'При сложении и вычитании величин нужно выразить их в одинаковых единицах. Для составной величины сложи переведённую крупную часть и остаток.');
+function scMeasure(id,max,unit,context,rule){
+ scRegister(id,rule,['Отметь целое и известные части.','Выбери сложение, если ищем сумму; вычитание — если ищем часть.','Запиши ответ в заданных единицах и проверь.'],(d,r)=>{
+ const a=r(1,Math.floor(max/2)),b=r(1,max-a),n=a+b;
+ return scQuestion(d===0?context+' Сначала '+a+' '+unit+', затем ещё '+b+' '+unit+'. Сколько всего ('+unit+')?':d===1?context+' Всего '+n+' '+unit+'. Убрали '+b+' '+unit+'. Сколько осталось ('+unit+')?':context+' Было '+a+' '+unit+', стало '+n+' '+unit+'. На сколько увеличилось количество ('+unit+')?',d===0?n:d===1?a:b,[scP('Модель',primaryParts(d===0?'?':n,d===1?'?':a,d===2?'?':b)),scP('Вычислим',d===0?a+' + '+b+' = '+n:d===1?n+' − '+b+' = '+a:n+' − '+a+' = '+b),scCheck(a+' + '+b+' = '+n+' '+unit+'.')]);
+ });
+}
+scMeasure(58,10,'кг','Взвешиваем запасы.','Масса показывает, насколько тяжёл предмет. Килограмм — единица массы. Массы предметов складывают, а разницу находят вычитанием.');
+scMeasure(59,10,'л','Измеряем воду.','Литр — единица вместимости и объёма жидкости. Количество жидкости измеряют в литрах.');
+scMeasure(32,100,'кг','Учитываем массу груза.','Массы в килограммах можно складывать, вычитать и сравнивать по числам, если единицы одинаковые.');
+scMeasure(72,100,'л','Заполняем бак.','Если количество жидкости увеличивается, прибавляем долитое; если уменьшается — вычитаем вылитое.');
+function scMoney(id,cap){
+ scRegister(id,'Стоимость покупки равна сумме цен товаров. Сдача — разность между уплаченной суммой и стоимостью покупки.',['Найди общую стоимость.','Если спрашивают сдачу, вычти стоимость из внесённой суммы.','Проверь: стоимость плюс сдача равна внесённой сумме.'],(d,r)=>{
+ const a=r(1,Math.floor(cap/3)),b=r(1,Math.floor(cap/3)),t=a+b,c=r(1,cap-t),paid=t+c;
+ return scQuestion(d===0?'Цены двух товаров: '+a+' и '+b+' монет. Сколько стоит покупка?':d===1?'Цена товара '+a+' монет. Заплатили '+(a+c)+'. Сколько сдачи?':'Цены двух товаров '+a+' и '+b+' монет. Заплатили '+paid+'. Сколько сдачи?',d===0?t:c,[scP('Стоимость',d===1?String(a):a+' + '+b+' = '+t),scP('Схема',d===0?primaryParts(t,a,b):primaryParts(d===1?a+c:paid,d===1?a:t,'?')),scP('Вычислим',d===0?a+' + '+b+' = '+t:d===1?(a+c)+' − '+a+' = '+c:paid+' − '+t+' = '+c),scCheck(d===0?t+' − '+b+' = '+a:(d===1?a:t)+' + '+c+' = '+(d===1?a+c:paid))]);
+ });
+}
+scMoney(65,20);scMoney(34,100);
+scRegister(35,'В задаче с двумя действиями ответ первого действия помогает выполнить второе. Сначала составь краткую запись, затем план.',['Определи, что известно и чего не хватает для ответа.','Найди недостающую величину первым действием.','Выполни второе действие и проверь исходное условие.'],(d,r)=>{
+ const a=r(3,8),b=r(2,6),c=r(1,Math.min(a,b)),s=a+b,t=d===0?s+c:d===1?a+(a+b):a*b-c;
+ const prompt=d===0?'У команды '+a+' баллов, прибавили '+b+', затем ещё '+c+'. Сколько баллов?':d===1?'В первой корзине '+a+' яблок, во второй на '+b+' больше. Сколько яблок в двух корзинах?':'В '+a+' коробках по '+b+' фишек. Убрали '+c+' фишек. Сколько осталось?';
+ return scQuestion(prompt,t,[scP('Краткая запись',scTable(['Дано','Количество'],[['Первое',a],['Второе',b],['Дополнительно',d===1?'на '+b+' больше':c]])),scP('Первое действие',d<2?a+' + '+b+' = '+s:a+' × '+b+' = '+a*b),scP('Второе действие',d===0?s+' + '+c+' = '+t:d===1?a+' + '+s+' = '+t:a*b+' − '+c+' = '+t),scCheck(d===0?t+' − '+c+' − '+b+' = '+a:d===1?t+' − '+a+' = '+s:t+' + '+c+' = '+a*b)]);
+});
+scRegister(36,'«На несколько больше» означает прибавление, «в несколько раз больше» — умножение. Для меньшего количества выполняют обратное действие.',['Определи, сравнивают ли разность или количество одинаковых групп.','Выбери соответствующее действие.','Проверь обратным действием.'],(d,r)=>{
+ const a=r(2,9),b=r(2,5),n=d===0?a+b:a*b;
+ return scQuestion(d===0?'У Ани '+a+' фишек. У Олега на '+b+' больше. Сколько у Олега?':d===1?'В малой стопке '+a+' листов, в большой в '+b+' раза больше. Сколько в большой?':'В большой стопке '+n+' листов, это в '+b+' раза больше, чем в малой. Сколько в малой?',d===2?a:n,[scP('Модель',d===0?primaryParts('?',a,b):scTable(['Групп','В группе','Всего'],[[b,d===2?'?':a,d===2?n:'?']])),scP('Вычисление',d===0?a+' + '+b+' = '+n:d===1?a+' × '+b+' = '+n:n+' ÷ '+b+' = '+a),scCheck(d===0?n+' − '+a+' = '+b:a+' × '+b+' = '+n)]);
+});
+function scFractionPart(id,denMax){
+ scRegister(id,'Дробь показывает, сколько одинаковых частей целого мы берём. Знаменатель показывает число частей, числитель — сколько из них взято. Чтобы найти часть числа, сначала делим целое на знаменатель, затем умножаем на числитель.',['Раздели целое на равные части по знаменателю.','Найди одну часть, затем нужное число частей.','Проверь, восстановив целое.'],(d,r)=>{
+ const b=r(2,denMax),a=d===0?1:r(1,b-1),k=r(2,12),whole=b*k,part=a*k;
+ return scQuestion(d<2?'Найди '+a+'/'+b+' от '+whole+'.':a+'/'+b+' числа равны '+part+'. Найди целое число.',d<2?part:whole,[scP('Разобьём целое на равные части',scStrip(b,a)+'Берём '+a+' из '+b+' частей.'),scP('Найдём одну часть',d<2?whole+' ÷ '+b+' = '+k:part+' ÷ '+a+' = '+k),scP('Вычислим',k+' × '+(d<2?a:b)+' = '+(d<2?part:whole)),scCheck(k+' × '+b+' = '+whole+'; '+k+' × '+a+' = '+part)]);
+ });
+}
+scFractionPart(71,4);scFractionPart(45,10);scFractionPart(6,12);
+scRegister(38,'Периметр — длина границы фигуры. У квадрата все стороны равны; у прямоугольника противоположные стороны равны.',['Определи длины сторон.','Сложи длины всех сторон.','Проверь по формуле или обратным действием.'],(d,r)=>{
+ const a=r(2,12),b=r(2,12),p=2*(a+b);
+ return scQuestion(d===0?'Сторона квадрата '+a+' см. Найди периметр (см).':d===1?'Длина '+a+' см, ширина '+b+' см. Найди периметр (см).':'Периметр прямоугольника '+p+' см, ширина '+b+' см. Найди длину (см).',d===0?4*a:d===1?p:a,[scP('Чертёж',scRect(d===2?'?':a,d===0?a:b)),scP('Вычислим',d===0?a+' × 4 = '+4*a:d===1?a+' + '+b+' + '+a+' + '+b+' = '+p:p+' ÷ 2 = '+(a+b)+'<br>'+(a+b)+' − '+b+' = '+a),scCheck(d===0?4*a+' ÷ 4 = '+a:'2 × ('+a+' + '+b+') = '+p)]);
+});
+scRegister(49,'Площадь фигуры — количество единичных квадратов, которые занимают её внутреннюю часть. Если фигура прямоугольная, число клеток в ряду умножают на число рядов.',['Определи размеры фигуры в клетках.','Перемножь число рядов и столбцов.','Если часть клеток убрана, вычти их число и проверь.'],(d,r)=>{
+ const a=r(2,6),b=r(2,6),total=a*b,k=r(1,Math.min(5,total-1)),n=d===2?total-k:total;
+ const cells='<div class="school-grid" style="grid-template-columns:repeat('+a+',1fr)">'+Array.from({length:total},(_,j)=>'<i class="'+(j<n?'filled':'')+'"></i>').join('')+'</div>';
+ return scQuestion(cells+(d===2?'Убрали '+k+' клеток из прямоугольника '+a+' × '+b+'. Найди площадь оставшейся части (см²).':'Сторона клетки 1 см. Найди площадь фигуры (см²).'),n,[scP('Сосчитаем клетки',cells),scP('Вычислим',a+' × '+b+' = '+total+(d===2?'<br>'+total+' − '+k+' = '+n:'')),scCheck(d===2?n+' + '+k+' = '+total:total+' ÷ '+a+' = '+b)]);
+});
+scRegister(81,'Периметр прямоугольника P = 2(a + b), площадь S = a × b. Периметр измеряют в единицах длины, площадь — в квадратных единицах.',['Запиши длину и ширину.','Выбери формулу для нужной величины.','Подставь значения и проверь подстановкой.'],(d,r)=>{
+ const a=r(3,24),b=r(2,15),s=a*b,p=2*(a+b);
+ return scQuestion(d===0?'Длина '+a+' см, ширина '+b+' см. Найди площадь (см²).':d===1?'Длина '+a+' см, ширина '+b+' см. Найди периметр (см).':'Площадь прямоугольника '+s+' см², ширина '+b+' см. Найди длину (см).',d===0?s:d===1?p:a,[scP('Чертёж',scRect(d===2?'?':a,b)),scP('Формула и подстановка',d===0?'S = a × b = '+a+' × '+b+' = '+s:d===1?'P = 2(a + b) = 2 × '+(a+b)+' = '+p:'a = S ÷ b = '+s+' ÷ '+b+' = '+a),scCheck(d===1?a+' + '+b+' + '+a+' + '+b+' = '+p:a+' × '+b+' = '+s)]);
+});
+scRegister(80,'При равномерном движении расстояние равно скорости, умноженной на время. Если известны две величины, третью можно найти обратным действием.',['Запиши s, v и t в согласованных единицах.','Выбери s = v × t, v = s ÷ t или t = s ÷ v.','Вычисли и проверь равенство s = v × t.'],(d,r)=>{
+ const v=r(12,90),t=r(2,d===2?12:6),s=v*t;
+ return scQuestion(d===0?'Велосипедист едет '+v+' км/ч в течение '+t+' ч. Какое расстояние (км)?':d===1?'Машина проехала '+s+' км за '+t+' ч равномерно. Найди скорость (км/ч).':'Катер прошёл '+s+' км со скоростью '+v+' км/ч. Сколько часов он двигался?',d===0?s:d===1?v:t,[scP('Краткая запись',scTable(['s, км','v, км/ч','t, ч'],[[d===0?'?':s,d===1?'?':v,d===2?'?':t]])),scP('Формула',d===0?'s = v × t':d===1?'v = s ÷ t':'t = s ÷ v'),scP('Вычислим',d===0?v+' × '+t+' = '+s:d===1?s+' ÷ '+t+' = '+v:s+' ÷ '+v+' = '+t),scCheck(v+' × '+t+' = '+s)]);
+});
+scRegister(115,'Стоимость товара равна произведению цены за единицу и количества. Цена = стоимость ÷ количество; количество = стоимость ÷ цена.',['Запиши цену, количество и стоимость.','Выбери действие по вопросу.','Проверь, умножив цену на количество.'],(d,r)=>{
+ const a=r(3,50)*10,b=r(2,12),t=a*b;
+ return scQuestion(d===0?'Один блокнот стоит '+a+' монет. Сколько стоят '+b+' блокнотов?':d===1?'За '+b+' одинаковых предметов заплатили '+t+' монет. Какова цена одного?':'Бюджет '+t+' монет, цена одного предмета '+a+'. Сколько предметов можно купить?',d===0?t:d===1?a:b,[scP('Краткая запись',scTable(['Цена','Количество','Стоимость'],[[d===1?'?':a,d===2?'?':b,d===0?'?':t]])),scP('Вычислим',d===0?a+' × '+b+' = '+t:d===1?t+' ÷ '+b+' = '+a:t+' ÷ '+a+' = '+b),scCheck(a+' × '+b+' = '+t)]);
+});
+scRegister(116,'Объём прямоугольного параллелепипеда — число единичных кубиков внутри него. V = a × b × c; для куба V = a³.',['Найди площадь основания.','Умножь её на высоту.','Если высота неизвестна, раздели объём на площадь основания.'],(d,r)=>{
+ const a=r(2,10),b=d===0?a:r(2,8),c=d===0?a:r(2,7),base=a*b,v=base*c;
+ return scQuestion(d===0?'Ребро куба '+a+' см. Найди объём (см³).':d===1?'Размеры коробки '+a+' × '+b+' × '+c+' см. Найди объём (см³).':'Объём '+v+' см³, основание '+a+' × '+b+' см. Найди высоту (см).',d===2?c:v,[scP('Основание',scRect(a,b)+'<br>'+a+' × '+b+' = '+base+' см²'),scP('Вычислим',d===2?v+' ÷ '+base+' = '+c:base+' × '+c+' = '+v),scCheck(a+' × '+b+' × '+c+' = '+v+' см³')]);
+});
+// Fraction and decimal arithmetic, percentages and equations.
+scRegister(84,'Обыкновенная дробь — число вида a/b, b ≠ 0. При сложении и вычитании дробей с разными знаменателями сначала приводим их к общему знаменателю. Для сравнения приводим к одному знаменателю и сравниваем числители.',['Найди общий знаменатель (удобно взять НОК).','Домножь числитель и знаменатель каждой дроби на нужный множитель.','Выполни действие с числителями или сравни их; проверь.'],(d,r)=>{
+ let b=r(2,9),e=d===0?b:r(2,10),a=r(1,b-1),c=r(1,e-1);if(d===2&&a*e<c*b){[a,c]=[c,a];[b,e]=[e,b];} const den=b*e/scGcd(b,e),x=a*den/b,y=c*den/e,op=d===1?'+':'−';
+ const q=d===0?'Сравни '+a+'/'+b+' и '+c+'/'+e+'.':a+'/'+b+' '+op+' '+c+'/'+e+' = ?/'+den+'. Введи числитель (без сокращения).';
+ const n=d===0?scSign(x,y):d===1?x+y:x-y;
+ return scQuestion(q,n,[scP('Найдём общий знаменатель','НОК('+b+', '+e+') = '+den+'.'),scP('Приведём дроби',a+'/'+b+' = '+x+'/'+den+'; '+c+'/'+e+' = '+y+'/'+den+'<br>'+scStrip(den,x)+scStrip(den,y)),scP('Выполним действие',d===0?x+' '+n+' '+y:x+' '+op+' '+y+' = '+n+'; дробь '+n+'/'+den),scCheck(d===0?a+' × '+e+' = '+a*e+'; '+c+' × '+b+' = '+c*b:d===1?n+' − '+y+' = '+x:n+' + '+y+' = '+x)],d===0?scSigns:null);
+});
+scRegister(117,'Дробь не меняется, когда числитель и знаменатель умножают или делят на одно и то же ненулевое число. Для полного сокращения используют НОД.',['Найди общий делитель или множитель.','Выполни одинаковое действие с числителем и знаменателем.','Проверь равенство перекрёстным умножением.'],(d,r)=>{
+ const b=r(2,12),a=r(1,b-1),k=r(2,9),x=a*k,y=b*k,g=scGcd(x,y),m=d===0?k:d===1?g:k;
+ return scQuestion(d===0?'Сократи '+x+'/'+y+' на '+k+'. Введи числитель.':d===1?'Полностью сократи '+x+'/'+y+'. Введи знаменатель.':'Дополни '+a+'/'+b+' = ?/'+y+'. Введи числитель.',d===0?a:d===1?y/g:x,[scP('Множитель',d===2?y+' ÷ '+b+' = '+k:d===1?'НОД('+x+', '+y+') = '+g:'Делим обе части на '+k),scP('Преобразуем',d===2?'('+a+' × '+k+')/('+b+' × '+k+') = '+x+'/'+y:'('+x+' ÷ '+m+')/('+y+' ÷ '+m+') = '+x/m+'/'+y/m),scCheck(d===2?a+' × '+y+' = '+b+' × '+x+' = '+a*y:x+' × '+y/m+' = '+y+' × '+x/m+' = '+x*y/m)]);
+});
+scRegister(118,'Смешанное число состоит из целой части и правильной дроби. Чтобы получить неправильную дробь, умножь целую часть на знаменатель и прибавь числитель. Обратное преобразование — деление с остатком.',['Запиши знаменатель.','Выполни умножение и сложение или деление с остатком.','Проверь исходное число обратным преобразованием.'],(d,r)=>{
+ const w=r(1,12),b=r(2,12),a=r(1,b-1),n=w*b+a;
+ return scQuestion(d===0?w+' цел. '+a+'/'+b+' = ?/'+b+'. Введи числитель.':d===1?'Выдели целую часть '+n+'/'+b+'.':'Выдели целую часть '+n+'/'+b+' и введи числитель дробной части.',d===0?n:d===1?w:a,[scP('Модель',w+' целых и '+a+' из '+b+' частей<br>'+scStrip(b,a)),scP('Вычислим',d===0?w+' × '+b+' = '+w*b+'<br>'+w*b+' + '+a+' = '+n:n+' ÷ '+b+' = '+w+' (остаток '+a+')'),scCheck(w+' × '+b+' + '+a+' = '+n)]);
+});
+scRegister(119,'При умножении дробей перемножают числители и знаменатели. При делении умножают на дробь, обратную делителю. Результат сокращают, если возможно.',['При делении переверни только вторую дробь.','Перемножь числители и знаменатели.','Сократи результат, проверь обратным действием.'],(d,r)=>{
+ const b=r(2,9),e=r(2,9),a=r(1,b-1),c=r(1,e-1),div=d===1,x=a*(div?e:c),y=b*(div?c:e),g=scGcd(x,y);
+ return scQuestion(d===2?'Умножь '+a+'/'+b+' на '+c+'/'+e+', полностью сократи. Введи знаменатель.':a+'/'+b+' '+(div?'÷':'×')+' '+c+'/'+e+' = ?/'+y+'. Введи числитель до сокращения.',d===2?y/g:x,[scP('Запишем действие',div?a+'/'+b+' × '+e+'/'+c:'('+a+' × '+c+')/('+b+' × '+e+')'),scP('Умножим','Числитель '+a+' × '+(div?e:c)+' = '+x+'; знаменатель '+b+' × '+(div?c:e)+' = '+y),scP('Упростим','НОД('+x+', '+y+') = '+g+'; '+x+'/'+y+' = '+x/g+'/'+y/g),scCheck(div?x+'/'+y+' × '+c+'/'+e+' = '+(x*c)+'/'+(y*e)+' = '+a+'/'+b:x+'/'+y+' ÷ '+c+'/'+e+' = '+(x*e)+'/'+(y*c)+' = '+a+'/'+b)]);
+});
+function scDecimalText(n,f){return (n/f).toFixed(Math.round(Math.log10(f))).replace('.',',');}
+scRegister(85,'При сложении и вычитании десятичных дробей подписываем запятую под запятой. Недостающие разряды справа можно заполнить нулями. Считаем столбиком, затем ставим запятую в том же столбце.',['Уравняй число знаков после запятой.','Расположи разряды друг под другом.','Сложи или вычти по разрядам и проверь обратным действием.'],(d,r)=>{
+ const f=d===0?10:d===1?100:1000,a=r(f+3,8*f),b=r(1,Math.min(a-1,4*f)),op=d===1?'−':d===2&&r(0,1)?'−':'+',n=op==='+'?a+b:a-b;
+ const A=scDecimalText(a,f),B=scDecimalText(b,f),N=scDecimalText(n,f),p=writtenSumPlan(a,b,op);
+ const calc=writtenSumSteps(p).map(s=>scP(s.title,s.html||scEsc(s.text)));
+ return scQuestion(A+' '+op+' '+B+' = ?',n/f,[scP('Выровняем запятые','<pre class="school-column">'+A.padStart(10)+'\n'+op+' '+B.padStart(8)+'\n──────────</pre>Умножим оба числа на '+f+', чтобы показать разрядные вычисления.'),...calc,scP('Вернём запятую',n+' ÷ '+f+' = '+N),scCheck(N+' '+(op==='+'?'−':'+')+' '+B+' = '+A)]);
+});
+scRegister(86,'Чтобы умножить десятичные дроби, сначала умножь как целые числа и отдели столько знаков справа, сколько их у обоих множителей вместе. При делении перенеси запятую в обоих числах на одинаковое число позиций, чтобы делитель стал целым.',['Определи количество знаков после запятой.','Сведи вычисление к умножению или делению целых чисел.','Верни запятую, проверь обратным действием.'],(d,r)=>{
+ const a=r(12,98),b=r(2,19),f=d===0?10:100,g=d===0?1:10;
+ if(d<2){const A=scDecimalText(a,f),B=g===1?String(b):scDecimalText(b,g),n=a*b;
+  return scQuestion(A+' × '+B+' = ?',n/(f*g),[scP('Уберём запятые',a+' × '+b+'; после запятой будет '+Math.log10(f*g)+' знаков.'),...writtenMulSteps(writtenMulPlan(a,b)).map(s=>scP(s.title,s.html||scEsc(s.text))),scP('Поставим запятую',n+' ÷ '+f*g+' = '+scFmt(n/(f*g))),scCheck(scFmt(n/(f*g))+' ÷ '+B+' = '+A)]);
+ }
+ const q=r(2,30),n=a*q;
+ return scQuestion(scDecimalText(n,10)+' ÷ '+scDecimalText(a,10)+' = ?',q,[scP('Перенесём запятую','Умножим делимое и делитель на 10: '+n+' ÷ '+a),...writtenDivisionSteps(longDivisionPlan(n,a)).map(s=>scP(s.title,s.html||scEsc(s.text))),scCheck(scDecimalText(a,10)+' × '+q+' = '+scDecimalText(n,10))]);
+});
+scRegister(120,'Для сравнения десятичных дробей допиши нули и сравни цифры по разрядам. При округлении посмотри на следующую цифру: 0–4 оставляют предыдущую без изменения, 5–9 увеличивают её на один.',['Выбери сравниваемый или округляемый разряд.','При сравнении уравняй число дробных знаков; при округлении проверь следующую цифру.','Запиши результат и проверь пределы округления.'],(d,r)=>{
+ const a=r(105,9989),b=r(100,9999),A=scDecimalText(a,1000),B=scDecimalText(b,1000);
+ if(d===0)return scQuestion('Сравни '+A+' и '+B+'.',scSign(a,b),[scP('Разряды',scTable(['Число','Тысячных'],[[A,a],[B,b]])),scP('Сравним',a+' '+scSign(a,b)+' '+b),scCheck(A+' '+scSign(a,b)+' '+B)],scSigns);
+ const factor=d===1?100:10,n=Math.round(a/factor)*factor;
+ return scQuestion('Округли '+A+' до '+(d===1?'десятых':'сотых')+'.',n/1000,[scP('Найдём следующую цифру',String(Math.floor(a/(factor/10))%10)),scP('Округлим',A+' ≈ '+scDecimalText(n,1000/factor*factor).replace(/0+$/,'').replace(/,$/,'')),scCheck('Расстояние до округлённого числа: '+scFmt(Math.abs(a-n)/1000)+'; не больше '+scFmt(factor/2000)+'.')]);
+});
+scRegister(112,'При округлении до десятков, сотен или тысяч смотрят на цифру разряда справа. Если она меньше 5, округляем вниз, иначе увеличиваем округляемый разряд на 1. Остальные младшие разряды заменяем нулями.',['Определи разряд округления.','Найди ближайшие круглые числа и расстояния до них.','Выбери ближайшее; при равенстве расстояний округляй вверх.'],(d,r)=>{
+ const k=10**(d+1),a=r(2*k,100*k),lo=Math.floor(a/k)*k,hi=lo+k,n=Math.round(a/k)*k;
+ return scQuestion('Округли '+a+' до '+['десятков','сотен','тысяч'][d]+'.',n,[scP('Соседние круглые числа',scLine(lo,a,hi)),scP('Расстояния',a+' − '+lo+' = '+(a-lo)+'<br>'+hi+' − '+a+' = '+(hi-a)),scP('Выбор','Ближайшее число '+n+(a-lo===hi-a?' (при равенстве округляем вверх)':'')+'.'),scCheck('|'+a+' − '+n+'| = '+Math.abs(a-n)+' ≤ '+k/2)]);
+});
+function scPercent(id,advanced){
+ scRegister(id,'Процент — одна сотая целого. Чтобы найти p% от числа, найди 1% и умножь на p. Чтобы восстановить целое, раздели известную часть на p и умножь на 100.',['Запиши целое, долю и проценты.','Найди значение одного процента или отношение части к целому.','Выполни вычисление и проверь.'],(d,r)=>{
+ const p=scPick(r,d===0?[10,20,25,50]:[5,12,15,20,30,40,60,75,80,90]),u=r(2,15),a=u*100,b=p*u;
+ const type=advanced?d:0;
+ return scQuestion(type===0?'Найди '+p+'% от '+a+'.':type===1?p+'% числа равны '+b+'. Найди число.':'Какой процент числа '+a+' составляет '+b+'?',type===0?b:type===1?a:p,[scP('Модель',scTable(['Целое','Часть'],[[type===1?'?':a,type===0?'?':b],['100%',type===2?'?':p+'%']])),scP('Один процент',type===1?b+' ÷ '+p+' = '+u:a+' ÷ 100 = '+u),scP('Вычислим',type===0?u+' × '+p+' = '+b:type===1?u+' × 100 = '+a:b+' ÷ '+u+' = '+p),scCheck(a+' ÷ 100 × '+p+' = '+b)]);
+ });
+}
+scPercent(7,false);scPercent(8,true);
+scRegister(121,'Среднее арифметическое — сумма всех значений, делённая на их количество. Если среднее известно, общую сумму можно восстановить умножением.',['Сосчитай число значений.','Найди сумму и раздели её на количество.','Проверь: среднее × количество = сумма.'],(d,r)=>{
+ const mid=r(12,40),a=r(1,8),b=r(1,6),vals=d===0?[mid-a,mid+a]:[mid-a,mid-b,mid+a+b],sum=vals.reduce((x,y)=>x+y,0),n=d===2?vals[2]:mid;
+ return scQuestion(d===2?'Среднее трёх чисел '+mid+'. Первые два '+vals[0]+', '+vals[1]+'. Найди третье.':'Найди среднее арифметическое чисел '+vals.join(', ')+'.',n,[scP('Краткая запись',scTable(['№','Значение'],vals.map((v,j)=>[j+1,d===2&&j===2?'?':v]))),scP('Сумма',d===2?mid+' × 3 = '+sum:vals.join(' + ')+' = '+sum),scP('Вычислим',d===2?sum+' − '+vals[0]+' − '+vals[1]+' = '+n:sum+' ÷ '+vals.length+' = '+mid),scCheck(vals.join(' + ')+' = '+sum+' = '+mid+' × '+vals.length)]);
+});
+scRegister(87,'Прямой угол — 90°, развёрнутый — 180°. Острый угол меньше 90°, тупой больше 90°, но меньше 180°. Смежные углы вместе дают 180°, сумма внутренних углов треугольника также 180°.',['Определи, какие углы заданы.','Выбери правило 90° или 180°.','Вычисли неизвестный угол и проверь сумму.'],(d,r)=>{
+ const a=r(20,75),b=r(20,85),v=d===0?90-a:d===1?180-a:180-a-b;
+ const diag='<svg viewBox="0 0 240 100" width="100%" style="max-height:125px" role="img" aria-label="'+(d===2?'Треугольник':'Два угла')+'">'+(d===2?'<path d="M20 85 L220 85 L100 10Z" fill="none" stroke="currentColor" stroke-width="2"/><text x="46" y="80" fill="currentColor">α</text><text x="181" y="80" fill="currentColor">β</text><text x="100" y="40" fill="currentColor">?</text>':'<path d="M20 85H220 M120 85 L170 15" stroke="currentColor" stroke-width="2" fill="none"/><text x="90" y="65" fill="currentColor">?</text><text x="151" y="70" fill="currentColor">α</text>')+'</svg>';
+ return scQuestion(d===0?'Один из двух углов, составляющих прямой угол, '+a+'°. Найди второй (градусы).':d===1?'Один из смежных углов '+a+'°. Найди второй (градусы).':'Углы треугольника '+a+'° и '+b+'°. Найди третий (градусы).',v,[scP('Правило',d===0?'Сумма 90°.':diag+'Сумма 180°.'),scP('Вычислим',d===0?'90 − '+a+' = '+v:d===1?'180 − '+a+' = '+v:'180 − '+a+' − '+b+' = '+v),scCheck(d===0?a+' + '+v+' = 90':d===1?a+' + '+v+' = 180':a+' + '+b+' + '+v+' = 180')]);
+});
+// Grade 6
+scRegister(88,'Числа слева от нуля отрицательные, справа — положительные. Модуль числа — расстояние до нуля, поэтому он неотрицателен. Противоположные числа имеют одинаковый модуль.',['Отметь число и ноль на координатной прямой.','Для модуля посчитай расстояние до нуля; для сравнения найди правое число.','Проверь, что модуль неотрицательный.'],(d,r)=>{
+ const a=r(1,40),b=r(1,40),x=-a,y=r(0,1)?b:-b;
+ return scQuestion(d===0?'Найди модуль числа '+scFmt(x)+'.':d===1?'Сравни '+scFmt(x)+' и '+scFmt(y)+'.':'Расстояние от '+scFmt(x)+' до '+b+' на прямой равно?',d===0?a:d===1?scSign(x,y):a+b,[scP('Координатная прямая',scLine(...(d===1?[x,0,y].sort((a,b)=>a-b):[x,0,b]))),scP('Вычислим',d===0?'|'+scFmt(x)+'| = '+a:d===1?scFmt(x)+' '+scSign(x,y)+' '+scFmt(y):b+' − ('+scFmt(x)+') = '+(a+b)),scCheck(d===0?a+' ≥ 0':d===1?'Число справа больше, совпадающие точки равны.':scFmt(x)+' + '+(a+b)+' = '+b)],d===1?scSigns:null);
+});
+scRegister(122,'Для сложения чисел одного знака складывают модули и сохраняют знак. Для разных знаков вычитают меньший модуль из большего и ставят знак числа с большим модулем. Вычитание заменяется сложением противоположного.',['Замени вычитание сложением противоположного числа.','Сравни знаки и модули.','Вычисли и проверь обратным действием.'],(d,r)=>{
+ const a=-r(2,40),b=d===0?-r(1,30):d===1?r(1,50):-r(1,50),op=d===2?'−':'+',bb=op==='−'?-b:b,n=a+bb;
+ const f=scFmt;
+ return scQuestion(f(a)+' '+op+' ('+f(b)+') = ?',n,[scP('Преобразуем',f(a)+' + ('+f(bb)+')'),scP('Модули',Math.abs(a)+' и '+Math.abs(bb)+'. '+(Math.sign(a)===Math.sign(bb)?'Одинаковые знаки: складываем модули.':'Разные знаки: вычитаем меньший модуль из большего.')),scP('Вычислим',f(a)+' + ('+f(bb)+') = '+f(n)),scCheck(f(n)+' − ('+f(bb)+') = '+f(a))]);
+});
+scRegister(89,'При умножении и делении двух чисел с одинаковыми знаками результат положительный, с разными — отрицательный. Ноль, умноженный на любое число, равен нулю; делить на ноль нельзя.',['Определи знак результата.','Умножь или раздели модули.','Поставь знак и проверь обратным действием.'],(d,r)=>{
+ const a=r(2,28)*(r(0,1)?1:-1),b=r(2,12)*(d===0?-Math.sign(a):Math.sign(a)),n=d===2?a*b:a,op=d===2?'÷':'×',out=d===2?a:a*b,F=scFmt;
+ return scQuestion('('+F(n)+') '+op+' ('+F(b)+') = ?',out,[scP('Знаки',Math.sign(n)===Math.sign(b)?'Одинаковые — плюс.':'Разные — минус.'),scP('Модули',Math.abs(n)+' '+op+' '+Math.abs(b)+' = '+Math.abs(out)),scP('Результат',F(out)),scCheck(d===2?'('+F(out)+') × ('+F(b)+') = '+F(n):'('+F(out)+') ÷ ('+F(b)+') = '+F(n))]);
+});
+scRegister(90,'Пропорция — равенство двух отношений a/b = c/d. Произведения крайних и средних членов равны: a × d = b × c. Знаменатели не равны нулю.',['Запиши пропорцию.','Перемножь соответствующие члены крест-накрест.','Реши уравнение и проверь равенство произведений.'],(d,r)=>{
+ const a=r(2,12),b=r(2,12),k=r(2,7),c=a*k,e=b*k,n=d===1?e:d===2?b:c;
+ return scQuestion(d===0?a+'/'+b+' = x/'+e+'. Найди x.':d===1?a+'/'+b+' = '+c+'/x. Найди x.':a+'/x = '+c+'/'+e+'. Найди x.',n,[scP('Пропорция',scTable(['Первое отношение','Второе отношение'],[[a,d===0?'x':c],[d===2?'x':b,d===1?'x':e]])),scP('Перемножим крест-накрест',d===0?b+'x = '+a+' × '+e+' = '+a*e:d===1?a+'x = '+b+' × '+c+' = '+b*c:c+'x = '+a+' × '+e+' = '+a*e),scP('Найдём x',d===0?a*e+' ÷ '+b+' = '+n:d===1?b*c+' ÷ '+a+' = '+n:a*e+' ÷ '+c+' = '+n),scCheck(a+' × '+e+' = '+b+' × '+c+' = '+a*e)]);
+});
+scRegister(91,'Распределительное свойство: a(b + c) = ab + ac. Подобные слагаемые имеют одинаковую буквенную часть; при приведении подобных складывают их коэффициенты.',['Раскрой скобки, умножая каждый член.','Собери слагаемые с x и свободные члены отдельно.','Проверь на одном значении x; преобразования должны быть тождественными.'],(d,r)=>{
+ const a=r(2,8),b=r(1,9),c=r(1,8),e=r(1,9),coef=d===2?a-c:a+c,cn=d===0?a*b:d===1?-a*b:a*b+c*e;
+ const poly=(k,n)=>k===0?String(n): (k===1?'x':k===-1?'−x':scFmt(k)+'x')+(n===0?'':(n>0?' + ':' − ')+Math.abs(n));const res=poly(coef,cn),options=[res,poly(coef+1,cn),poly(coef,cn+1),poly(coef-1,cn)];
+ const expr=d===0?a+'(x + '+b+') + '+c+'x':d===1?a+'(x − '+b+') + '+c+'x':a+'(x + '+b+') − '+c+'(x − '+e+')';
+ const q='Упрости выражение: '+expr,expanded=d===0?a+'x + '+a*b+' + '+c+'x':d===1?a+'x − '+a*b+' + '+c+'x':a+'x + '+a*b+' − '+c+'x + '+c*e;
+ return scQuestion(q,res,[scP('Раскроем скобки',expanded),scP('Приведём подобные','Коэффициент x: '+a+(d===2?' − ':' + ')+c+' = '+coef+'.<br>Свободный член: '+(d===2?a*b+' + '+c*e+' = '+cn:scFmt(cn))+'.'),scP('Результат',res),scCheck('При x = 2 исходное выражение и результат равны '+(coef*2+cn)+'.')],options);
+});
+scRegister(92,'Решить уравнение — найти все значения неизвестного, при которых равенство верно. Можно выполнять одно и то же обратимое действие над обеими частями равенства.',['Избавься от скобок или свободного слагаемого, сохраняя равенство.','Раздели обе части на ненулевой коэффициент x.','Подставь корень в исходное уравнение.'],(d,r)=>{
+ const a=r(2,9),b=r(1,15),x=r(-12,12),n=d===0?x+b:d===1?a*x-b:a*(x+b),q=d===0?'x + '+b+' = '+n:d===1?a+'x − '+b+' = '+n:a+'(x + '+b+') = '+n;
+ return scQuestion(q+'. Найди x.',x,[scP('Обратное действие',d===0?'x = '+n+' − '+b:d===1?a+'x = '+n+' + '+b+' = '+a*x:'x + '+b+' = '+n+' ÷ '+a+' = '+(x+b)),scP('Вычислим x',d===0?n+' − '+b+' = '+x:d===1?a*x+' ÷ '+a+' = '+x:(x+b)+' − '+b+' = '+x),scCheck(d===0?'('+x+') + '+b+' = '+n:d===1?a+' × ('+x+') − '+b+' = '+n:a+' × ('+x+' + '+b+') = '+n)]);
+});
+scRegister(123,'Масштаб 1 : n означает, что одной единице длины на плане соответствует n таких же единиц на местности. Для расчёта сначала согласуй единицы.',['Запиши масштаб и известное расстояние.','Умножь или раздели на знаменатель масштаба.','Переведи единицы и проверь.'],(d,r)=>{
+ const k=r(1,25)*1000,a=r(2,20),real=a*k,m=real/100;
+ return scQuestion(d===0?'Масштаб 1:'+k+'. На плане '+a+' см. Какое расстояние на местности (м)?':d===1?'Масштаб 1:'+k+'. На местности '+m+' м. Какой длины отрезок на плане (см)?':'На плане '+a+' см, на местности '+m+' м. Найди знаменатель масштаба 1:?.',d===0?m:d===1?a:k,[scP('Соответствие',scTable(['План, см','Местность, см'],[[1,d===2?'?':k],[d===1?'?':a,d===0?'?':real]])),scP('Вычислим',d===0?a+' × '+k+' = '+real+' см<br>'+real+' ÷ 100 = '+m+' м':m+' × 100 = '+real+' см<br>'+real+' ÷ '+(d===1?k:a)+' = '+(d===1?a:k)),scCheck(a+' × '+k+' = '+real+' см = '+m+' м')]);
+});
+scRegister(124,'Прямо пропорциональные величины изменяются в одно и то же число раз. При обратной пропорциональности произведение величин постоянно: например, время работы уменьшается при увеличении числа одинаковых исполнителей.',['Определи, какая зависимость дана.','Для прямой найди коэффициент (на одну единицу); для обратной — постоянное произведение.','Вычисли и проверь коэффициент или произведение.'],(d,r)=>{
+ const a=r(2,8),b=r(2,7),k=r(2,5),c=a*k,price=r(5,30),s=a*price,t=b*k;
+ return scQuestion(d===0?a+' одинаковых предметов стоят '+s+' монет. Сколько стоят '+c+' предметов?':d===1?a+' одинаковых принтеров выполняют работу за '+t+' ч. За сколько часов её выполнят '+c+' принтеров?':'При скорости '+a*10+' км/ч путь занимает '+t+' ч. Сколько часов при скорости '+c*10+' км/ч?',d===0?c*price:b,[scP('Таблица',scTable(['Величина 1','Величина 2'],[[d===2?a*10:a,d===0?s:t],[d===2?c*10:c,'?']])),scP('Зависимость',d===0?'Прямая: '+s+' ÷ '+a+' = '+price+' монет за 1 предмет.':'Обратная: '+(d===2?a*10:a)+' × '+t+' = '+(d===2?a*10:a)*t),scP('Вычислим',d===0?c+' × '+price+' = '+c*price:(d===2?a*10:a)*t+' ÷ '+(d===2?c*10:c)+' = '+b),scCheck(d===0?c*price+' ÷ '+c+' = '+price:(d===2?c*10:c)+' × '+b+' = '+(d===2?a*10:a)*t)]);
+});
+scRegister(125,'Диаметр окружности равен двум радиусам. Длина окружности C = 2πr, площадь круга S = πr². Здесь π — постоянное число, примерно равное 3,14.',['Найди радиус.','Выбери формулу диаметра, длины или площади.','Подставь радиус, проверь единицы и коэффициент перед π.'],(d,r)=>{
+ const a=r(2,20),n=d===2?a*a:2*a;
+ const diagram='<svg viewBox="0 0 240 130" width="100%" style="max-height:150px" role="img" aria-label="Радиус и диаметр"><circle cx="120" cy="65" r="53" fill="none" stroke="currentColor" stroke-width="2"/><path d="M67 65H173" stroke="#648BA6" stroke-width="3"/><circle cx="120" cy="65" r="3" fill="currentColor"/><text x="145" y="55" fill="currentColor" text-anchor="middle">r='+a+'</text><text x="120" y="128" fill="currentColor" text-anchor="middle">d = 2r</text></svg>';
+ return scQuestion(d===0?'Радиус '+a+' см. Найди диаметр (см).':d===1?'Радиус '+a+' см. Найди коэффициент перед π в длине окружности.':'Радиус '+a+' см. Найди коэффициент перед π в площади круга.',n,[scP('Чертёж',diagram),scP('Формула',d===0?'d = 2r':d===1?'C = 2πr':'S = πr²'),scP('Вычислим',d===2?a+' × '+a+' = '+n:'2 × '+a+' = '+n),scCheck(d===2?n+' ÷ '+a+' = '+a:n+' ÷ 2 = '+a)]);
+});
+scRegister(126,'Медиана — середина упорядоченного ряда (для чётного количества — среднее двух центральных). Мода — наиболее частое значение, размах — разность максимума и минимума.',['Упорядочь значения.','Для медианы найди середину, для моды посчитай частоты, для размаха — крайние значения.','Проверь по исходному набору.'],(d,r)=>{
+ const a=r(2,12),b=a+r(1,5),c=b+r(1,5),e=c+r(1,5),f=e+r(1,5),values=d===1?[b,a,c,b,e,b]:[c,a,f,b,e];
+ const sorted=values.slice().sort((x,y)=>x-y),n=d===0?c:d===1?b:f-a;
+ return scQuestion('Найди '+['медиану','моду','размах'][d]+': '+values.join(', ')+'.',n,[scP('Упорядочим',scLine(...sorted)),scP('Вычислим',d===0?'Третье число из пяти: '+c:d===1?scTable(['Значение','Частота'],[[a,1],[b,3],[c,1],[e,1]]):f+' − '+a+' = '+n),scCheck(d===0?'Слева и справа по 2 числа.':d===1?b+' встречается 3 раза, остальные по одному.':a+' + '+n+' = '+f)]);
+});
+// Additional core arithmetic without changing the existing column-writing topics.
+function scCore(id,kind,max,rule,keepTheory=false){
+ scRegister(id,rule,['Запиши числа и выбери действие.','Выполни вычисление по разрядам или по таблице.','Проверь обратным действием.'],(d,r)=>{
+  let a,b,op,n;
+  if(kind==='sum'){op='+';a=r(10,d===0?30:Math.floor(max*.7));b=r(1,op==='+'?Math.min(max-a,d===0?9:Math.floor(max*.4)):a);n=op==='+'?a+b:a-b;}
+  else if(kind==='sub'){a=r(12,max);b=r(d===0?1:10,d===0?Math.min(a,9):a);op='−';n=a-b;}
+  else if(kind==='mul'&&!(id===42&&d>0&&r(0,1))||id===43&&d>0&&r(0,1)){a=r(2,d===0?5:d===1||id===69||id===42?9:30);b=r(2,d===2&&id!==69&&id!==42?12:9);op='×';n=a*b;}
+  else{b=r(2,d===0?6:d===1||id===42?9:19);n=r(2,d===0||id===42?9:d===1?12:60);a=b*n;op='÷';}
+  const steps=naturalArithmeticSteps(a,op,b,n).map(s=>scP(s.title,s.html||scEsc(s.text).replace(/\n/g,'<br>')));
+  return scQuestion(a+' '+op+' '+b+' = ?',n,[...steps,scCheck(op==='+'?n+' − '+b+' = '+a:op==='−'?n+' + '+b+' = '+a:op==='×'?n+' ÷ '+b+' = '+a:n+' × '+b+' = '+a)]);
+ },{keepTheory});
+}
+scCore(1,'sum',100,'При сложении двузначных чисел складывают единицы с единицами, десятки с десятками. Десять единиц заменяют одним десятком.');
+scCore(2,'sub',100,'При вычитании вычитают по разрядам. Если единиц недостаточно, один десяток разменяют на десять единиц.');
+scCore(3,'mul',100,'Умножение натуральных чисел — сложение одинаковых слагаемых. При многозначных множителях используем разрядную запись.',true);
+scCore(4,'div',100,'Деление на равные части выполняют с помощью таблицы умножения, а для больших чисел — в столбик.',true);
+scCore(69,'mul',100,'Таблица умножения показывает произведения однозначных чисел. Перестановка множителей не изменяет произведение.');
+scCore(42,'mul',100,'Умножение и деление связаны обратным действием: a × b = c, c ÷ b = a при b ≠ 0.');
+scCore(43,'div',100,'Для внетабличного деления можно делить в столбик, выделяя неполное делимое и последовательно снося цифры.',true);
+scRegister(44,'При делении с остатком a = b × q + r, где q — неполное частное, 0 ≤ r < b.',['Найди наибольшее кратное делителя, не превышающее делимое.','Вычти найденное кратное.','Проверь, что остаток меньше делителя.'],(d,r)=>{
+ const b=r(2,d===0?9:19),q=r(2,d===0?9:d===1?20:90),rem=r(1,b-1),a=b*q+rem;
+ return scQuestion(d===1?'Найди неполное частное: '+a+' ÷ '+b+'.':'Найди остаток: '+a+' ÷ '+b+'.',d===1?q:rem,[...writtenDivisionSteps(longDivisionPlan(a,b)).map(s=>scP(s.title,s.html||scEsc(s.text))),scCheck(a+' = '+b+' × '+q+' + '+rem+'; '+rem+' < '+b)]);
+},{keepTheory:true});
+scRegister(83,'НОД — наибольший общий делитель, НОК — наименьшее общее кратное. Для натуральных a и b выполняется НОД(a,b) × НОК(a,b) = a × b.',['Разложи числа на простые множители или выпиши делители.','Для НОД возьми общие множители в наименьших степенях.','Для НОК используй все множители в наибольших степенях.'],(d,r)=>{
+ const k=r(2,8),a=k*r(2,9),b=k*r(2,10),g=scGcd(a,b),m=a*b/g,div=n=>Array.from({length:n},(_,i)=>i+1).filter(i=>n%i===0);
+ const rows=[];let x=a,y=b;while(y){rows.push([x,y,x%y]);[x,y]=[y,x%y];}
+ return scQuestion('Найди '+(d===0?'НОД':'НОК')+' чисел '+a+' и '+b+'.',d===0?g:m,[scP('Найдём НОД',d===0?'Делители '+a+': '+div(a).join(', ')+'<br>Делители '+b+': '+div(b).join(', ')+'<br>Наибольший общий: '+g:scTable(['Делимое','Делитель','Остаток'],rows)+'Последний ненулевой делитель: '+g),scP('Вычислим',d===0?'НОД = '+g:a+' × '+b+' ÷ '+g+' = '+m),scCheck(g+' × '+m+' = '+a+' × '+b+' = '+a*b)]);
+});
+scRegister(93,'Координатная плоскость состоит из двух перпендикулярных числовых осей. Точка (x; y) задаётся сначала абсциссой, затем ординатой.',['От начала координат отложи x по горизонтали.','Затем отложи y по вертикали.','Проверь знаки координат и положение точки.'],(d,r)=>{
+ const x=r(-4,4),y=r(-4,4),n=d===0?x:d===1?y:Math.abs(x)+Math.abs(y);
+ let grid='';for(let j=20;j<=180;j+=20)grid+='<path d="M'+j+' 20V180 M20 '+j+'H180" stroke="currentColor" opacity=".15"/>';
+ const diagram='<svg viewBox="0 0 200 200" width="100%" style="max-height:230px" role="img" aria-label="Точка A на координатной плоскости">'+grid+'<path d="M10 100H190M100 190V10" stroke="currentColor" stroke-width="1.5"/><text x="187" y="94" fill="currentColor">x</text><text x="107" y="15" fill="currentColor">y</text><path d="M100 100H'+(100+x*20)+'V'+(100-y*20)+'" stroke="#72a9c2" stroke-width="2" stroke-dasharray="4 3" fill="none"/><circle cx="'+(100+x*20)+'" cy="'+(100-y*20)+'" r="5" fill="#72a9c2"/><text x="'+(100+x*20+7)+'" y="'+(100-y*20-7)+'" fill="currentColor">A</text></svg>';
+ return scQuestion(d===0?diagram+' Одна клетка — единица. Найди абсциссу A.':d===1?diagram+' Одна клетка — единица. Найди ординату A.':'Точка A('+x+'; '+y+'). Сколько единичных шагов по осям нужно от начала координат до неё?',n,[scP('Чертёж',diagram),scP('Координаты','Горизонтальная: '+x+'; вертикальная: '+y+'.'),scP('Вычислим',d===2?'|'+x+'| + |'+y+'| = '+Math.abs(x)+' + '+Math.abs(y)+' = '+n:'Координата: '+n),scCheck('Из начала координат перемещение ('+x+'; '+y+') приводит к A.')]);
+});
+
+// Remaining school topics. Previously polished generators for written calculations retain their formats.
+const scNames=['Аня','Боря','Вера','Глеб','Дина','Егор','Женя','Зоя','Ира','Коля'];
+scRegister(16,'Порядковый номер показывает место предмета в ряду. Если считать с другого края, номера изменятся.',['Укажи начало ряда.','Считай предметы по одному, включая первый.','Проверь номер пересчётом с другого края.'],(d,r)=>{
+ const n=r(5,10),k=r(1,n),from=d===0?'слева':'справа',names=scNames.slice(0,n),idx=from==='слева'?k-1:n-k,ans=d===2?n-k+1:d===1?k:names[idx];
+ const row=scTable(['Место слева','Имя'],names.map((name,i)=>[i+1,name]));
+ const q=d===0?'В очереди слева направо: '+names.join(', ')+'. Кто на месте '+k+'?':d===1?'В очереди слева направо: '+names.join(', ')+'. Какой номер справа у участника по имени '+names[idx]+'?':'В ряду '+n+' предметов. Предмет на '+k+'-м месте справа. Какой у него номер слева?';
+ return scQuestion(q,ans,[scP('Ряд',row),scP('Отсчёт',d===0?'Слева место '+k+' занимает '+names[idx]:n+' − '+(d===1?idx+1:k)+' + 1 = '+ans),scCheck(d===0?'Перед '+names[idx]+' ровно '+(k-1)+' предметов.': 'Номера с двух краёв в сумме дают '+(n+1)+'.')],d===0?[names[idx],...names.filter(x=>x!==names[idx]).slice(0,3)]:null);
+});
+const scShapes=[['треугольник',3,'△'],['четырёхугольник',4,'□'],['пятиугольник',5,'⬠'],['шестиугольник',6,'⬡']];
+scRegister(22,'Многоугольник — замкнутая фигура из отрезков. Число её сторон равно числу вершин. У круга нет углов. У квадрата четыре равные стороны и четыре прямых угла.',['Рассмотри границу фигуры.','Посчитай стороны или вершины.','Сравни результат с названием фигуры.'],(d,r)=>{
+ const f=scPick(r,scShapes.slice(0,d===0?2:4)),n=r(2,8),m=r(1,5),q=d===0?'Сколько сторон у фигуры '+f[2]+'?':d===1?'Как называется многоугольник с '+f[1]+' сторонами?':'Нарисовали '+n+' фигуры '+f[2]+' и '+m+' круга. Сколько всего вершин у многоугольников?';
+ return scQuestion(q,d===0?f[1]:d===1?f[0]:n*f[1],[scP('Фигура',f[2]+' — '+f[0]+', сторон: '+f[1]),scP('Считаем',d===2?n+' × '+f[1]+' = '+n*f[1]:String(f[1])+' стороны и столько же вершин.'),scCheck(d===2?'Круги вершин не добавляют. '+n+' групп по '+f[1]+' = '+n*f[1]+'.':'Число сторон равно числу вершин.')],d===1?scShapes.map(x=>x[0]):null);
+});
+scRegister(23,'Положение слева и справа определяется направлением взгляда. Между двумя предметами находятся только те, которые лежат строго внутри промежутка.',['Запиши ряд слева направо.','Найди указанный предмет или промежуток.','Пересчитай позиции, не включая границы промежутка.'],(d,r)=>{
+ const n=r(5,10),a=r(1,n-2),b=r(a+2,n),k=r(2,n-1),row=scLine(...Array.from({length:n},(_,i)=>i+1));
+ const q=d===0?'В ряду числа от 1 до '+n+' слева направо. Какое число слева от '+k+' (сосед)?':d===1?'В ряду числа от 1 до '+n+' слева направо. Какое число справа от '+k+' (сосед)?':'В ряду числа от 1 до '+n+'. Сколько чисел строго между '+a+' и '+b+'?';
+ return scQuestion(q,d===0?k-1:d===1?k+1:b-a-1,[scP('Ряд',row),scP('Вычислим',d===0?k+' − 1 = '+(k-1):d===1?k+' + 1 = '+(k+1):b+' − '+a+' − 1 = '+(b-a-1)),scCheck(d===2?'Между границами: '+Array.from({length:b-a-1},(_,i)=>a+i+1).join(', '):'Соседнее число отличается на 1.')]);
+});
+function scData(id,cap){
+ scRegister(id,'Таблица связывает строку и столбец. Диаграмма показывает величины длиной полосы; читать её нужно по одинаковым единицам.',['Найди нужную строку или полосу.','Выбери действие: сложение для итога, вычитание для разницы.','Сверь значения с исходными данными.'],(d,r)=>{
+  const a=r(1,cap),b=r(1,cap),c=r(1,cap),rows=[['Яблоки',a],['Груши',b],['Сливы',c]],table=scTable(['Фрукты','Количество'],rows),bars=rows.map(([s,v])=>'<div>'+s+': '+scStrip(cap,v)+' '+v+'</div>').join(''),vis=id===73&&r(0,1)?bars:table;
+  const q=d===0?'Сколько всего яблок и груш?':d===1?'На сколько большее из количеств яблок и слив превышает меньшее?':'Сколько всего фруктов?';
+  return scQuestion(vis+q,d===0?a+b:d===1?Math.abs(a-c):a+b+c,[scP('Читаем данные',table),scP('Действие',d===0?a+' + '+b+' = '+(a+b):d===1?Math.max(a,c)+' − '+Math.min(a,c)+' = '+Math.abs(a-c):a+' + '+b+' + '+c+' = '+(a+b+c)),scCheck(d===0?(a+b)+' − '+b+' = '+a:d===1?Math.min(a,c)+' + '+Math.abs(a-c)+' = '+Math.max(a,c):(a+b+c)+' − '+c+' − '+b+' = '+a)]);
+ });
+}
+scData(25,9);scData(73,20);
+function scTime(id){
+ scRegister(id,'Сутки состоят из 24 часов, час — из 60 минут. На круглом циферблате длинная стрелка показывает минуты, короткая — часы.',['Прочитай часы и минуты.','При переходе через 60 минут прибавь час.','Проверь расчёт переводом в минуты.'],(d,r)=>{
+  const h=r(1,10),m=d===0?0:r(0,11)*5,delta=id===60?60:r(1,12)*5,total=h*60+m+delta,fmt=(v)=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),start=fmt(h*60+m),end=fmt(total);
+  const q=d===0?'Сейчас '+h+' часов ровно. Сколько будет часов через '+(id===60?1:2)+' ч?':d===1?'Сейчас '+start+'. Сколько минут пройдёт до '+end+'?':'Начало в '+start+'. Через '+delta+' мин занятие закончится. Сколько часов и минут покажут часы?';
+  const answer=d===0?h+(id===60?1:2):d===1?delta:end;
+  return scQuestion(q,answer,[scP('Отметки времени',scLine(start,d===0?fmt((h+(id===60?1:2))*60):end)),scP('Вычисление',d===0?h+' + '+(id===60?1:2)+' = '+answer:d===1?total+' − '+(h*60+m)+' = '+delta:(h*60+m)+' + '+delta+' = '+total+' минут; '+end),scCheck(d===0?'Прошло '+(id===60?60:120)+' минут.':total+' − '+delta+' = '+(h*60+m)+' минут от полуночи.')],d===2?[end,fmt(total+5),fmt(total+60),fmt(total+15)]:null);
+ });
+}
+scTime(60);scTime(33);
+const scWeek=['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
+scRegister(61,'Неделя состоит из семи дней. После воскресенья снова наступает понедельник. Календарь помогает определить день по дате или последовательности.',['Найди начальный день.','Отсчитай нужное число переходов вперёд или назад.','При выходе за границу недели продолжай с её начала.'],(d,r)=>{
+ const a=r(0,6),k=d===0?1:r(2,7),dir=d===2?-1:1,ans=scWeek[(a+dir*k+14)%7],q='Сегодня '+scWeek[a]+'. Какой день '+(dir===1?'через ':'за ')+k+(dir===1?' дн.?':' дн. до сегодня?');
+ return scQuestion(q,ans,[scP('Неделя',scLine(...scWeek)),scP('Переходы',scLine(...Array.from({length:k+1},(_,i)=>scWeek[(a+dir*i+14)%7]))),scCheck('Пересчитано '+k+' переходов; получаем '+ans+'.')], [ans,...scWeek.filter(x=>x!==ans).slice(0,3)]);
+});
+scRegister(62,'Точка обозначает положение. Прямая не имеет концов, отрезок ограничен двумя точками. Ломаная состоит из последовательно соединённых отрезков.',['Определи вид линии.','Для ломаной посчитай её звенья.','Проверь длину сложением длин всех звеньев.'],(d,r)=>{
+ const a=r(1,5),b=r(1,5),c=r(1,5),n=r(3,9),q=d===0?'На прямой отметили '+n+' точек подряд. Сколько отрезков между соседними точками?':d===1?'Ломаная состоит из звеньев '+a+' и '+b+' см. Найди её длину (см).':'Звенья ломаной имеют длины '+a+', '+b+' и '+c+' см. Какова общая длина (см)?';
+ return scQuestion(q,d===0?n-1:d===1?a+b:a+b+c,[scP('Схема',d===0?scLine(...Array.from({length:n},(_,i)=>'●')):scLine(...(d===1?[a,b]:[a,b,c]))),scP('Вычисление',d===0?n+' − 1 = '+(n-1):d===1?a+' + '+b+' = '+(a+b):a+' + '+b+' + '+c+' = '+(a+b+c)),scCheck(d===0?(n-1)+' + 1 = '+n:d===1?(a+b)+' − '+b+' = '+a:(a+b+c)+' − '+b+' − '+c+' = '+a)]);
+});
+const scSolids=[['куб',6,8,12],['прямоугольный параллелепипед',6,8,12],['треугольная призма',5,6,9],['четырёхугольная пирамида',5,5,8]];
+scRegister(63,'Объёмные фигуры занимают место в пространстве. У многогранника есть плоские грани, рёбра и вершины. У шара поверхность гладкая, у цилиндра два круглых основания.',['Назови фигуру.','Различай грани, рёбра и вершины.','Сверь количество по модели или таблице.'],(d,r)=>{
+ const f=scPick(r,scSolids.slice(0,d===0?2:4)),n=r(2,5),col=d===0?1:d===1?2:3,v=f[col];
+ return scQuestion('Фигура: '+f[0]+'. '+(d===2?'Сколько рёбер у '+n+' отдельных одинаковых фигур?':d===1?'Сколько вершин у одной фигуры?':'Сколько граней у одной фигуры?'),d===2?n*v:v,[scP('Состав фигуры',scTable(['Грани','Вершины','Рёбра'],[f.slice(1)])),scP('Считаем',d===2?n+' × '+v+' = '+n*v:'Ищем соответствующий столбец: '+v),scCheck(d===2?n*v+' ÷ '+n+' = '+v:'Сверяем с таблицей: '+v+'.')]);
+});
+scRegister(64,'Чётные числа можно разделить на пары без остатка. Нечётные числа оставляют один предмет без пары. Число 0 тоже чётное.',['Разбей предметы на пары.','Проверь, остался ли один предмет.','Сверь с последней цифрой числа.'],(d,r)=>{
+ const n=r(0,d===0?10:20),k=Math.floor(n/2),rest=n%2,kind=rest?'нечётное':'чётное',q=d===0?'Число '+n+' чётное или нечётное?':d===1?'Сколько полных пар образуют '+n+' предметов?':'Число '+n+' делят на пары. Сколько предметов останется без пары?';
+ return scQuestion(q,d===0?kind:d===1?k:rest,[scP('Пары',n<=20?scLine(...Array.from({length:k},()=> '●●'),...(rest?['●']:[]))||'0':k+' пар'+(rest?' и один предмет':'')),scP('Вычисление',n+' = 2 × '+k+' + '+rest),scCheck('Остаток '+rest+', число '+kind+'.')],d===0?['чётное','нечётное']:null);
+});
+scRegister(67,'Десять единиц образуют один десяток. Круглые десятки оканчиваются на 0. При счёте десятками изменяется число десятков.',['Раздели числа на десятки и единицы.','Сложи или вычти десятки.','Переведи обратно в единицы и проверь.'],(d,r)=>{
+ const a=r(1,8),b=r(1,9-a),c=r(1,a),q=d===0?'Продолжи ряд: '+(a*10)+', '+((a+1)*10)+', ?':d===1?a*10+' + '+b*10+' = ?':a*10+' − '+c*10+' = ?';
+ const ans=d===0?(a+2)*10:d===1?(a+b)*10:(a-c)*10;
+ return scQuestion(q,ans,[scP('Десятки',d===0?scLine(a,a+1,a+2):scLine(a,d===1?a+b:a-c)),scP('Вычисление',d===0?(a+1)+' + 1 = '+(a+2):a+(d===1?' + '+b:' − '+c)+' = '+ans/10),scCheck(ans/10+' × 10 = '+ans)]);
+});
+scRegister(68,'При переходе через десяток удобно сначала дополнить число до круглого десятка, затем прибавить остаток. При вычитании сначала отними единицы до круглого десятка, затем остаток.',['Найди ближайший круглый десяток.','Разложи второе число на две части.','Выполни два действия и проверь обратным.'],(d,r)=>{
+ const a=r(1,8)*10+r(1,9),add=d===0||d===2&&r(0,1),first=add?10-a%10:a%10,b=r(first+1,first+9),second=b-first,mid=add?a+first:a-first,ans=add?a+b:a-b,op=add?'+':'−';
+ return scQuestion(a+' '+op+' '+b+' = ?',ans,[scP('Разложим число',b+' = '+first+' + '+second),scP('Через десяток',scLine(a,mid,ans)),scP('Два действия',a+' '+op+' '+first+' = '+mid+'<br>'+mid+' '+op+' '+second+' = '+ans),scCheck(ans+(add?' − ':' + ')+b+' = '+a)]);
+});
+scRegister(70,'Умножение и деление — обратные действия. Если произведение a × b = c, то при ненулевых множителях c ÷ a = b и c ÷ b = a.',['Запиши равенство с умножением.','Определи неизвестный множитель или делимое.','Проверь найденное число обратным действием.'],(d,r)=>{
+ const a=r(2,d===0?5:10),b=r(2,10),p=a*b,ans=d===0?p:d===1?b:a;
+ return scQuestion(d===0?a+' × '+b+' = ?':d===1?p+' ÷ '+a+' = ?':'? × '+b+' = '+p,ans,[scP('Связь действий',scTable(['Множитель','Множитель','Произведение'],[[a,b,p]])),scP('Вычислим',d===0?a+' × '+b+' = '+p:d===1?p+' ÷ '+a+' = '+b:p+' ÷ '+b+' = '+a),scCheck(d===0?p+' ÷ '+b+' = '+a:a+' × '+b+' = '+p)]);
+});
+scRegister(37,'Прямой угол — угол в 90 градусов, как угол листа бумаги. Ломаная состоит из звеньев. Многоугольник — замкнутая ломаная без самопересечений.',['Определи вид фигуры.','Для ломаной сложи длины звеньев.','Для многоугольника проверь количество сторон и вершин.'],(d,r)=>{
+ const a=r(2,12),b=r(2,12),n=r(3,8),c=r(2,10);
+ if(d===0){const q=a===b?'Сколько прямых углов у квадрата?':'Сколько прямых углов у '+(a%2?'прямоугольника':'двух отдельных прямоугольников')+'?'; const ans=a===b||a%2?4:8;return scQuestion(q,ans,[scP('Схема',scRect(a,b)+(ans===8?scRect(b,a):'')),scP('Считаем',ans===8?'4 + 4 = 8':'4 угла.'),scCheck('Каждый угол прямоугольника равен 90°.')]);}
+ return scQuestion(d===1?'Длины звеньев ломаной: '+a+', '+b+', '+c+' см. Найди длину (см).':'У многоугольника '+n+' сторон. Сколько вершин?',d===1?a+b+c:n,[scP('Схема',d===1?scLine(a,b,c):scLine(...Array.from({length:n},()=> '●'))),scP('Считаем',d===1?a+' + '+b+' + '+c+' = '+(a+b+c):'Одна вершина на стыке каждой пары соседних сторон.'),scCheck(d===1?(a+b+c)+' − '+b+' − '+c+' = '+a:'Число сторон и вершин равно '+n+'.')]);
+});
+scRegister(75,'При осевой симметрии каждой точке фигуры соответствует точка на таком же расстоянии с другой стороны оси. Точки на оси остаются на месте.',['Найди ось симметрии.','Отсчитай расстояние от каждой точки до оси.','Построй отражение на противоположной стороне и проверь расстояния.'],(d,r)=>{
+ const a=r(1,9),b=r(1,9),n=r(2,9),ans=d===0?a:d===1?2*a:2*n+b,q=d===0?'Точка расположена в '+a+' клетках слева от оси. На сколько клеток справа расположено отражение?':d===1?'Точка в '+a+' клетках от оси. Сколько клеток между точкой и отражением?':'С одной стороны оси '+n+' точек, с другой — их отражения. На оси ещё '+b+' точек. Сколько точек всего?';
+ return scQuestion(q,ans,[scP('Схема',d===2?scTable(['Слева','На оси','Справа'],[[n,b,n]]):scTable(['Точка','Ось','Отражение'],[[a+' кл.','│',a+' кл.']])),scP('Вычислим',d===0?a+' = '+a:d===1?a+' + '+a+' = '+2*a:n+' + '+b+' + '+n+' = '+ans),scCheck(d===2?ans+' − '+b+' = '+2*n:'Расстояния от обеих точек до оси равны '+a+'.')]);
+});
+scRegister(9,'Уравнение — равенство с неизвестным числом. Чтобы его найти, используют связь между действиями: неизвестное слагаемое находят вычитанием, множитель — делением, делимое — умножением.',['Определи, какой компонент неизвестен.','Выполни обратное действие.','Подставь найденное значение и проверь равенство.'],(d,r)=>{
+ const x=r(2,30),a=r(2,15),b=r(2,8),kind=r(0,1);
+ let q,calc,check;
+ if(d===0){q=kind?'x + '+a+' = '+(x+a):(x+a)+' − x = '+a;calc='x = '+(x+a)+' − '+a+' = '+x;check=kind?x+' + '+a+' = '+(x+a):(x+a)+' − '+x+' = '+a;}
+ else if(d===1){q=kind?a+' × x = '+a*x:'x ÷ '+a+' = '+b;calc=kind?'x = '+a*x+' ÷ '+a+' = '+x:'x = '+b+' × '+a+' = '+b*a;check=kind?a+' × '+x+' = '+a*x:a*b+' ÷ '+a+' = '+b;}
+ else{q=a+' × x + '+b+' = '+(a*x+b);calc=a+' × x = '+(a*x+b)+' − '+b+' = '+a*x+'<br>x = '+a*x+' ÷ '+a+' = '+x;check=a+' × '+x+' + '+b+' = '+(a*x+b);}
+ return scQuestion('Найди x: '+q,d===1&&!kind?a*b:x,[scP('Равенство',q),scP('Обратное действие',calc),scCheck(check)]);
+});
+// Keep the well-tested traditional generator and specialised visual hint for these six topics.
+// Register an original example with the same mathematical method, without changing stored question formats.
+function scWrittenExample(id,rule,algorithm,gen){
+ scRegister(id,rule,algorithm,gen,{keepTheory:true,keepGenerator:true});
+}
+function scColEx(a,b,op){
+ const p=writtenSumPlan(a,b,op),parts=writtenSumSteps(p).map(s=>scP(s.title,s.html||scEsc(s.text)));
+ return scQuestion(a+' '+op+' '+b+' = ?',p.result,[...parts,scCheck(op==='+'?p.result+' − '+b+' = '+a:p.result+' + '+b+' = '+a)]);
+}
+const scColSteps=['Запиши числа по разрядам: единицы под единицами.','Начни справа, учитывая перенос или заимствование.','Проверь результат обратным действием.'];
+scWrittenExample(28,'Сложение и вычитание в столбик выполняют по разрядам справа налево.',scColSteps,(d,r)=>scColEx(46,27,'+'));
+scWrittenExample(41,'Трёхзначные числа складывают и вычитают по единицам, десяткам и сотням.',scColSteps,(d,r)=>scColEx(703,258,'−'));
+scWrittenExample(113,'Многозначные числа складывают и вычитают по разрядам, начиная с единиц.',scColSteps,(d,r)=>scColEx(304205,87639,'−'));
+scWrittenExample(77,'При умножении в столбик вычисляют неполные произведения и складывают их с учётом разрядов.',['Запиши множители по разрядам.','Умножь на каждую цифру второго числа, сдвигая строку.','Сложи неполные произведения и проверь делением.'],()=>{
+ const a=243,b=36,p=writtenMulPlan(a,b),parts=writtenMulSteps(p).map(s=>scP(s.title,s.html||scEsc(s.text)));
+ return scQuestion(a+' × '+b+' = ?',a*b,[...parts,scCheck(a*b+' ÷ '+b+' = '+a)]);
+});
+scWrittenExample(78,'При делении в столбик последовательно находят цифры частного, вычитают произведение и сносят следующую цифру.',['Выбери первое неполное делимое.','Найди цифру частного, вычти произведение, снеси следующую цифру.','Проверь умножением делителя на частное.'],()=>{
+ const a=936,b=12,p=longDivisionPlan(a,b);
+ return scQuestion(a+' ÷ '+b+' = ?',p.q,[...writtenDivisionSteps(p).map(s=>scP(s.title,s.html||scEsc(s.text))),scCheck(b+' × '+p.q+' = '+a)]);
+});
+scWrittenExample(82,'Число делится на другое нацело, если остаток равен нулю. Признаки делимости помогают проверить это без полного деления.',['Определи нужный делитель и его признак.','Примени признак к цифрам числа.','Проверь частное и остаток.'],()=>{
+ const a=714,b=6,p=divisibilityEvidence(a,b);
+ return scQuestion('Делится ли '+a+' на '+b+' без остатка?','Да',[...p.map(s=>scP(s.title,scEsc(s.text).replace(/\n/g,'<br>'))),scCheck(a+' = '+b+' × '+a/b+' + 0')],['Да','Нет']);
+});
+
+// Extra task formats for the smallest banks; keep the level bounds and complete solutions.
+function scDiversify(id,extra){
+ const lesson=SCHOOL_LESSONS.get(id),original=lesson.gen;
+ const gen=(d,r)=>r(0,1)?original(d,r):extra(d,r);
+ lesson.gen=gen;
+ const make=d=>()=>{const q=gen(d,rnd);if(q[3])q[3]=sh(q[3]);q[4]={level:d,method:lesson.algorithm[0]+(d===0?'':' '+lesson.algorithm[d])};return q;};
+ L[id].g=make(0);H[id]=[make(1),make(2)];
+}
+function scCalc(q,a,b,op){
+ const result=op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:a/b;
+ return scQuestion(q,result,[scP('Запишем действие',a+' '+op+' '+b),scP('Вычислим',a+' '+op+' '+b+' = '+result),scCheck(op==='+'?result+' − '+b+' = '+a:op==='−'?result+' + '+b+' = '+a:op==='×'?result+' ÷ '+b+' = '+a:result+' × '+b+' = '+a)]);
+}
+scDiversify(10,(d,r)=>{
+ const a=r(1,8),b=r(a+1,10),kind=r(0,3),q=kind===0?'Назови число после '+a+'.':kind===1?'Назови число перед '+b+'.':kind===2?'Сколько чисел от '+a+' до '+b+' включительно?':'На сколько '+b+' больше '+a+'?',ans=kind===0?a+1:kind===1?b-1:kind===2?b-a+1:b-a;
+ return scQuestion(q,ans,[scP('Числа по порядку',scLine(...Array.from({length:b-a+1},(_,i)=>a+i))),scP('Отсчёт',kind===0?a+' + 1 = '+ans:kind===1?b+' − 1 = '+ans:kind===2?b+' − '+a+' + 1 = '+ans:b+' − '+a+' = '+ans),scCheck('Проверяем пересчётом: '+ans+'.')]);
+});
+scDiversify(14,(d,r)=>{
+ const a=r(11,20),b=r(11,20),kind=r(0,2),ans=kind===0?Math.max(a,b):kind===1?Math.min(a,b):Math.abs(a-b);
+ return scQuestion(kind===0?'Какое число больше: '+a+' или '+b+'?':kind===1?'Какое число меньше: '+a+' или '+b+'?':'На сколько отличаются '+a+' и '+b+'?',ans,[scP('Числовой ряд',scLine(...Array.from({length:Math.abs(a-b)+1},(_,i)=>Math.min(a,b)+i))),scP('Сравнение',kind===2?Math.max(a,b)+' − '+Math.min(a,b)+' = '+ans:a+' '+scSign(a,b)+' '+b),scCheck('Ответ: '+ans+'.')]);
+});
+scDiversify(51,(d,r)=>{
+ const a=r(0,10),k=r(0,3),q=k===0?'0 + '+a+' = ?':k===1?a+' − 0 = ?':k===2?'? + 0 = '+a:a+' − ? = '+a,ans=k===3?0:a;
+ return scQuestion(q,ans,[scP('Ноль ничего не добавляет и не убирает',primaryParts(a,a,0)),scP('Равенство',k===3?a+' − 0 = '+a:k===1?a+' − 0 = '+a:'0 + '+a+' = '+a),scCheck('Подставим '+ans+' в пустое место: равенство верно.')]);
+});
+scDiversify(22,(d,r)=>{
+ const n=r(1,5),m=r(1,4),f=scPick(r,scShapes.slice(0,d===0?2:4)),q='Есть '+n+' фиг. '+f[2]+' и '+m+' фиг. ○. Сколько '+(d===0?'многоугольников':d===1?'всего фигур':'вершин у многоугольников')+'?';
+ return scQuestion(q,d===0?n:d===1?n+m:n*f[1],[scP('Ряд фигур',scLine(...Array(n).fill(f[2]),...Array(m).fill('○'))),scP('Считаем',d===0?'Только многоугольники: '+n:d===1?n+' + '+m+' = '+(n+m):n+' × '+f[1]+' = '+n*f[1]),scCheck('Круги: '+m+'; многоугольники: '+n+'.')]);
+});
+scDiversify(37,(d,r)=>{
+ const n=r(2,8),m=r(1,6),a=n*4,b=m*3;
+ return scQuestion('Нарисовано '+n+' отдельных прямоугольников и '+m+' отдельных треугольников. Сколько '+(d===0?'прямых углов только у прямоугольников':d===1?'сторон у прямоугольников':'сторон у всех фигур')+'?',d===2?a+b:a,[scP('Считаем стороны и углы',scTable(['Фигуры','Количество','Сторон у одной'],[['Прямоугольники',n,4],['Треугольники',m,3]])),scP('Расчёт',n+' × 4 = '+a+(d===2?'<br>'+m+' × 3 = '+b+'<br>'+a+' + '+b+' = '+(a+b):'')),scCheck(d===2?(a+b)+' − '+b+' = '+a:a+' ÷ '+n+' = 4')]);
+});
+scDiversify(63,(d,r)=>{
+ const f=scPick(r,scSolids),n=r(1,5),m=r(1,5),q='В коробке '+n+' фигур «'+f[0]+'» и '+m+' шаров. Сколько '+(d===0?'всего фигур':d===1?'многогранников':'граней у всех многогранников')+'?',ans=d===0?n+m:d===1?n:n*f[1];
+ return scQuestion(q,ans,[scP('Таблица',scTable(['Предмет','Количество'],[[f[0],n],['Шары',m]])),scP('Считаем',d===0?n+' + '+m+' = '+ans:d===1?'Многогранники: '+n:n+' × '+f[1]+' = '+ans),scCheck(d===0?ans+' − '+m+' = '+n:d===1?'Шары не многогранники.':ans+' ÷ '+n+' = '+f[1])]);
+});
+scDiversify(60,(d,r)=>{
+ const a=r(1,8),b=r(1,12-a),ans=a+b;
+ return scQuestion('Часы показывают '+a+':00. Каким будет час через '+b+' ч?',ans,[scP('Часы',scLine(a+':00',ans+':00')),scP('Сложение',a+' + '+b+' = '+ans),scCheck(ans+' − '+b+' = '+a)]);
+});
+scDiversify(33,(d,r)=>{
+ const a=r(1,10),b=r(1,d===0?5:12);
+ return scQuestion('От '+a+':00 прошло '+b*5+' минут. Сколько минут будет до '+(a+1)+':00?',60-b*5,[scP('Час',scTable(['Минут прошло','Осталось'],[[b*5,'?']])),scP('Вычислим','60 − '+b*5+' = '+(60-b*5)),scCheck(b*5+' + '+(60-b*5)+' = 60')]);
+});
+scDiversify(61,(d,r)=>{
+ const a=r(0,6),b=r(1,6),dir=r(0,1)?1:-1,ans=scWeek[(a+dir*b+14)%7];
+ return scQuestion('Сегодня '+scWeek[a]+'. Какой день был/будет '+(dir===1?'через ':'за ')+b+(dir===1?' дн.?':' дн. до сегодня?'),ans,[scP('Отсчёт',scLine(...Array.from({length:b+1},(_,i)=>scWeek[(a+dir*i+14)%7]))),scP('День недели',ans),scCheck('Проверяем '+b+' переходов.')],[ans,...scWeek.filter(x=>x!==ans).slice(0,3)]);
+});
+scDiversify(67,(d,r)=>{
+ const a=r(1,9),b=r(1,9),hi=Math.max(a,b),lo=Math.min(a,b);
+ return scQuestion('На сколько единиц '+hi*10+' больше '+lo*10+'?',(hi-lo)*10,[scP('Десятки',hi+' дес. и '+lo+' дес.'),scP('Вычислим',hi+' − '+lo+' = '+(hi-lo)+' дес. = '+(hi-lo)*10),scCheck(lo*10+' + '+(hi-lo)*10+' = '+hi*10)]);
+});
+scDiversify(75,(d,r)=>{
+ const a=r(1,9),b=r(1,9),n=r(1,8),ans=d===0?a+b:d===1?2*a+b:2*n+b;
+ return scQuestion(d===0?'Точка слева от оси на '+a+' кл., другая — справа на '+b+' кл. Сколько клеток между ними по одной горизонтали?':d===1?'Точка и её отражение находятся по '+a+' клеток от оси. На той же прямой ещё одна точка лежит правее отражения на '+b+' клеток. Каково расстояние от левой до крайней правой точки?':'Слева '+n+' точек, справа их отражения, на оси '+b+' точек. Сколько всего?',ans,[scP('Схема',scTable(['Слева','Ось','Справа'],[[d===2?n:a,d===2?b:'│',d===2?n:d===0?b:a]])),scP('Сумма',d===0?a+' + '+b+' = '+ans:d===1?a+' + '+a+' + '+b+' = '+ans:n+' + '+n+' + '+b+' = '+ans),scCheck(ans+' − '+b+' = '+(ans-b))]);
+});
+
+function scUnitReverse(id,units){
+ scDiversify(id,(d,r)=>{
+  const [big,small,f]=scPick(r,units),a=r(1,d===0?9:20),b=r(1,Math.min(f-1,9)),n=a*f;
+  const kind=r(0,1),ans=kind?a:a*f+b,q=kind?n+' '+small+' = ? '+big:a+' '+big+' '+b+' '+small+' = ? '+small;
+  return scQuestion(q,ans,[scP('Соотношение','1 '+big+' = '+f+' '+small),scP('Вычислим',kind?n+' ÷ '+f+' = '+a:a+' × '+f+' + '+b+' = '+ans),scCheck(kind?a+' × '+f+' = '+n:ans+' − '+b+' = '+n)]);
+ });
+}
+scUnitReverse(21,[['дм','см',10]]);
+scUnitReverse(31,[['м','см',100],['дм','см',10],['см','мм',10],['м','дм',10]]);
+scUnitReverse(46,[['км','м',1000],['м','мм',1000],['дм','мм',100]]);
+scUnitReverse(47,[['кг','г',1000],['т','кг',1000],['ц','кг',100]]);
+scUnitReverse(48,[['сут.','ч',24],['нед.','сут.',7],['мин','с',60]]);
+scUnitReverse(79,[['ч','мин',60],['кг','г',1000],['км','м',1000],['м','см',100]]);
+scDiversify(38,(d,r)=>{
+ const a=r(2,10),b=r(2,10),p=2*(a+b),ans=d===2?b:p;
+ return scQuestion(d===2?'Периметр прямоугольника '+p+' см, одна сторона '+a+' см. Найди вторую сторону (см).':'Стороны прямоугольника '+a+' и '+b+' см. Найди периметр (см).',ans,[scP('Схема',scRect(a,d===2?'?':b)),scP('Вычислим',d===2?p+' ÷ 2 − '+a+' = '+b:a+' + '+b+' + '+a+' + '+b+' = '+p),scCheck('2 × ('+a+' + '+b+') = '+p)]);
+});
+scDiversify(49,(d,r)=>{
+ const a=r(2,10),b=r(2,10),p=a*b,ans=d===2?b:p;
+ return scQuestion(d===2?'Площадь прямоугольника '+p+' см². Ширина '+a+' см. Найди длину (см).':'В прямоугольнике '+a+' рядов по '+b+' единичных квадратов. Найди площадь (см²).',ans,[scP('Схема',scRect(a,d===2?'?':b)),scP('Расчёт',d===2?p+' ÷ '+a+' = '+b:a+' × '+b+' = '+p),scCheck(a+' × '+b+' = '+p)]);
+});
+scDiversify(116,(d,r)=>{
+ const a=r(2,12),b=r(2,12),c=r(2,9),base=a*b,v=base*c;
+ return scQuestion(d===2?'Объём коробки '+v+' см³, высота '+c+' см. Найди площадь основания (см²).':'Основание коробки '+base+' см², высота '+c+' см. Найди объём (см³).',d===2?base:v,[scP('Модель',scTable(['Площадь основания','Высота','Объём'],[[d===2?'?':base,c,d===2?v:'?']])),scP('Формула','V = S × h'),scP('Вычислим',d===2?v+' ÷ '+c+' = '+base:base+' × '+c+' = '+v),scCheck(base+' × '+c+' = '+v)]);
+});
+scDiversify(125,(d,r)=>{
+ const a=r(2,25),dia=2*a,ans=d===0?a:d===1?dia:a*a;
+ return scQuestion(d===0?'Диаметр '+dia+' см. Найди радиус (см).':d===1?'Диаметр окружности '+dia+' см. В формуле C = kπ найди k.':'Диаметр круга '+dia+' см. В формуле S = kπ найди k.',ans,[scP('Радиус',dia+' ÷ 2 = '+a),scP('Формула',d===0?'r = d ÷ 2':d===1?'C = 2πr; коэффициент 2 × '+a+' = '+dia:'S = πr²; коэффициент '+a+' × '+a+' = '+ans),scCheck('2 × '+a+' = '+dia)]);
+});
+
 loadLearner();loadResumeMap();loadTraining();const savedAtStartup=savedProfiles();const pickAtStartup=!directProfileOpen&&(savedAtStartup.length>1||(!learner&&savedAtStartup.length>0));if(pickAtStartup)profileChooser(false);else{if(directProfileOpen&&learner)tab='profile';home();}
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
 if(!pickAtStartup&&!directProfileOpen)showStartupResume();
@@ -4810,7 +5372,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.9.0';
+const APP_VERSION = '2.0.10.0';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
