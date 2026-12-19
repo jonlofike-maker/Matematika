@@ -840,6 +840,7 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 #topic-help-other .alt-show{white-space:normal;min-height:48px;line-height:1.3}
 .arithmetic-substep{margin:10px 0;padding-top:8px;border-top:1px solid var(--line)}.solution-step-body .arithmetic-substep p{margin:6px 0}.written-mul-board{font:700 clamp(20px,6vw,28px)/1.4 ui-monospace,Consolas,monospace;white-space:pre;overflow-x:auto;text-align:center;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:10px;padding:12px;margin:12px 0}
  .lesson-diagram{margin:8px 0 14px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}.lesson-diagram svg{display:block;width:100%;max-height:200px}.lesson-diagram figcaption{font-size:.9em;color:var(--soft);padding:4px 8px}.lesson-method ol{padding-left:1.4em}.lesson-method li{margin:4px 0}
+.ug-note{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.ug-note summary{font-weight:700;cursor:pointer}.ug-note p{margin:8px 0 0}
 .catalog-subject{margin:0 0 12px;min-width:0}
 .catalog-subject-toggle{border-color:var(--area-tint);min-height:68px}
 .catalog-subject-body{margin:9px 0 4px;padding-left:8px;border-left:2px solid var(--learning-edge,var(--line))}
@@ -860,10 +861,6 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 #work-search svg{display:block;width:24px;height:24px;color:var(--ink)}
 #work-tools[hidden]{display:none}
 #work-tools{margin:0 0 10px}
-.catalog-group-title .work-meter{display:flex;align-items:center;gap:2px;margin-top:5px;font-size:12px}
-.work-meter i{flex:1;border-radius:4px;height:8px;background:#8bbb9a44}
-.work-meter i.reached{background:#50ac72}
-.work-meter span{margin-left:7px;white-space:nowrap}
 .work-options label{display:flex;align-items:center;min-height:44px;gap:10px;line-height:1.3}
 .work-options input[type=checkbox]{flex:none;accent-color:#37834c;width:21px;height:21px;margin:0}
 .mix-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:7px 0 12px}
@@ -3376,7 +3373,12 @@ function catalogSections(grade){const ids=NAV().filter(i=>L[i].gr===grade),avail
 function catalogOrder(){return COURSE_GRADES.flatMap(g=>catalogSections(g).flatMap(section=>section.ids));}
 function topicPlural(n){return n%100>=11&&n%100<=14?'тем':n%10===1?'тема':n%10>=2&&n%10<=4?'темы':'тем';}
 function catalogTopicRow(i){const n=pg(i).filter(v=>v>=2).length,started=n>0||startedTopics.has(i)||mistakes.some(x=>x.i===i),status=n===3?'Освоена':started?'Начата':'Не начата';return '<button class="row topic-item'+(n===3?' complete':started?' started':'')+'" data-r="'+i+'" aria-label="'+L[i].t+' — '+status+', '+n+' из 3 уровней"><span class="topic-glyph">'+topicGlyph(i)+'</span><b>'+L[i].t+'</b><small class="topic-count">'+(n===3?'✓':n+'/3')+'</small><span class="chev">›</span></button>';}
-function catalogGroupHtml(group,j,expanded){const open=expanded.has(group.name),total=group.ids.length,done=group.ids.reduce((n,i)=>n+pg(i).filter(v=>v>=2).length,0);return '<section class="catalog-group"><button class="catalog-group-toggle" type="button" data-group="'+j+'" aria-expanded="'+open+'" aria-controls="catalog-group-'+j+'"><span class="topic-glyph">'+topicGlyph(group.ids[0])+'</span><span class="catalog-group-title"><b>'+group.name+'</b><small>'+total+' '+topicPlural(total)+' · '+done+'/'+(total*3)+' уровней</small></span><svg class="catalog-group-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div id="catalog-group-'+j+'" class="catalog-group-body topic-items'+(catalogGrid?' tiles':'')+'" '+(open?'':'hidden')+'>'+group.ids.map(catalogTopicRow).join('')+'</div></section>';}
+// All catalogue summaries use the same completed-level criterion as before.
+function catalogProgressHtml(ids){
+ const total=ids.length*3,done=ids.reduce((sum,i)=>sum+pg(i).filter(v=>v>=2).length,0);
+ return '<small>'+ids.length+' '+topicPlural(ids.length)+' · Пройдено '+done+' из '+total+' уровней</small>';
+}
+function catalogGroupHtml(group,j,expanded){const open=expanded.has(group.name);return '<section class="catalog-group"><button class="catalog-group-toggle" type="button" data-group="'+j+'" aria-expanded="'+open+'" aria-controls="catalog-group-'+j+'"><span class="topic-glyph">'+topicGlyph(group.ids[0])+'</span><span class="catalog-group-title"><b>'+group.name+'</b>'+catalogProgressHtml(group.ids)+'</span><svg class="catalog-group-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div id="catalog-group-'+j+'" class="catalog-group-body topic-items'+(catalogGrid?' tiles':'')+'" '+(open?'':'hidden')+'>'+group.ids.map(catalogTopicRow).join('')+'</div></section>';}
 // Subject accordions affect the textbook only; keep the canonical catalogue and all topic IDs unchanged.
 function catalogSubjects(grade,groups){
  const math=[],geo=[];
@@ -3389,10 +3391,10 @@ function catalogSubjects(grade,groups){
  return math.length&&geo.length?[{key:'math',name:grade>=7?'Алгебра':'Математика',items:math},{key:'geo',name:'Геометрия',items:geo}]:[];
 }
 function catalogSubjectHtml(subject,expanded){
- const key='subject:'+subject.key,open=expanded.has(key),ids=subject.items.flatMap(x=>x.group.ids),done=ids.reduce((sum,i)=>sum+pg(i).filter(v=>v>=2).length,0);
+ const key='subject:'+subject.key,open=expanded.has(key),ids=subject.items.flatMap(x=>x.group.ids);
  const icon=subject.key==='geo'?'<circle cx="6" cy="6" r="3"/><rect x="13" y="3" width="7" height="7" rx="1"/><path d="m12 13 5 8H7z"/>':'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 15h8"/>';
  const body=(subject.key==='geo'||catalogGrid)?'<div class="topic-items'+(catalogGrid?' tiles':'')+'">'+ids.map(catalogTopicRow).join('')+'</div>':subject.items.map(({group,j})=>catalogGroupHtml(group,j,expanded)).join('');
- return '<section class="catalog-subject"><button class="catalog-group-toggle catalog-subject-toggle" type="button" data-subject="'+subject.key+'" aria-expanded="'+open+'" aria-controls="catalog-subject-'+subject.key+'"><span class="topic-glyph"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg></span><span class="catalog-group-title"><b>'+subject.name+'</b><small>'+ids.length+' '+topicPlural(ids.length)+' · '+done+'/'+(ids.length*3)+' уровней</small></span><svg class="catalog-group-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div id="catalog-subject-'+subject.key+'" class="catalog-subject-body" '+(open?'':'hidden')+'>'+body+'</div></section>';
+ return '<section class="catalog-subject"><button class="catalog-group-toggle catalog-subject-toggle" type="button" data-subject="'+subject.key+'" aria-expanded="'+open+'" aria-controls="catalog-subject-'+subject.key+'"><span class="topic-glyph"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg></span><span class="catalog-group-title"><b>'+subject.name+'</b>'+catalogProgressHtml(ids)+'</span><svg class="catalog-group-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div id="catalog-subject-'+subject.key+'" class="catalog-subject-body" '+(open?'':'hidden')+'>'+body+'</div></section>';
 }
 function catalogListHtml(training,grade,groups,expanded){
  if(!groups.length)return '<p class="sub">Темы скоро появятся.</p>';
@@ -3426,11 +3428,6 @@ function workDashboard(groups){
  function reveal(show){tools.hidden=!show;toggle.setAttribute('aria-expanded',String(show))}
  toggle.onclick=()=>{reveal(tools.hidden);if(!tools.hidden)field.focus();else{field.value='';field.oninput()}};
  const search=field.oninput;field.oninput=()=>{if(field.value)reveal(true);search()};
- $.querySelectorAll('.catalog-group-title small').forEach((el,j)=>{
-   const ids=groups[j].ids,total=ids.length*3,done=ids.reduce((s,i)=>s+pg(i).filter(x=>x>=2).length,0);
-   el.className='work-meter';el.setAttribute('aria-label','Пройдено уровней '+done+' из '+total);
-   el.innerHTML='<i class="reached"></i>'.repeat(done)+'<i></i>'.repeat(total-done)+'<span>'+done+' из '+total+'</span>';
- });
  returnToDashboard=null;
  bindDailyLessonCard();
  for(const id of ['work-own','work-errors','work-random']){
@@ -5073,8 +5070,8 @@ scRegister(50,'Сравнивать количества удобно попар
  return d===0?scQuestion(diagram+'В какой группе больше предметов?',top>bot?'А':'Б',steps,['А','Б']):scQuestion(diagram+(d===1?'На сколько отличаются количества?':'Сколько предметов добавить в меньшую группу?'),a-b,steps);
 });
 scRegister(51,'Ноль обозначает отсутствие предметов. Если к числу прибавить 0 или вычесть 0, оно не изменится. Разность двух одинаковых чисел равна нулю.',['Определи, отнимаем ли все предметы или ничего не меняем.','Выполни действие.','Проверь обратным действием.'],(d,r)=>{
- const a=r(1,10);if(d===0)return scQuestion(a+' − '+a+' = ?',0,[scP('Убираем все предметы',primaryParts(a,a,0)),scP('Вычитаем',a+' − '+a+' = 0'),scCheck('0 + '+a+' = '+a)]);
- if(d===1)return scQuestion(a+' + 0 = ?',a,[scP('Не добавляем предметы',primaryParts(a,a,0)),scP('Количество не меняется',a+' + 0 = '+a),scCheck(a+' − 0 = '+a)]);
+ const a=r(1,10);if(d===0)return scQuestion(a+' − '+a+' = ?',0,[scP('Почему получается ноль?','Если убрать все предметы, ничего не останется.'),scP('Вычитаем',a+' − '+a+' = 0'),scCheck('0 + '+a+' = '+a)]);
+ if(d===1)return scQuestion(a+' + 0 = ?',a,[scP('Почему число не меняется?','Прибавляем 0 — ничего не добавляем.'),scP('Количество не меняется',a+' + 0 = '+a),scCheck(a+' − 0 = '+a)]);
  return scQuestion('0 + '+a+' − '+a+' = ?',0,[scP('Первое действие','0 + '+a+' = '+a),scP('Второе действие',a+' − '+a+' = 0'),scCheck(a+' + 0 = '+a)]);
 });
 scRegister(52,'На числовой прямой соседние числа разделены одним шагом. Вправо числа увеличиваются, влево уменьшаются.',['Отметь исходное число.','Отсчитай нужное число одинаковых шагов.','Проверь обратным движением.'],(d,r)=>{
@@ -5466,7 +5463,8 @@ scDiversify(14,(d,r)=>{
 });
 scDiversify(51,(d,r)=>{
  const a=r(0,10),k=r(0,3),q=k===0?'0 + '+a+' = ?':k===1?a+' − 0 = ?':k===2?'? + 0 = '+a:a+' − ? = '+a,ans=k===3?0:a;
- return scQuestion(q,ans,[scP('Ноль ничего не добавляет и не убирает',primaryParts(a,a,0)),scP('Равенство',k===3?a+' − 0 = '+a:k===1?a+' − 0 = '+a:'0 + '+a+' = '+a),scCheck('Подставим '+ans+' в пустое место: равенство верно.')]);
+ const eq=q.replace('?',String(ans));
+ return scQuestion(q,ans,[scP('Почему так?',k===1||k===3?'При вычитании нуля число не изменяется.':'При прибавлении нуля число не изменяется.'),scP('Равенство','<strong>'+eq+'</strong>'),scCheck('Подставим '+ans+' вместо вопросительного знака: '+eq+'.')]);
 });
 scDiversify(22,(d,r)=>{
  const n=r(1,5),m=r(1,4),f=scPick(r,scShapes.slice(0,d===0?2:4)),q='Есть '+n+' фиг. '+f[2]+' и '+m+' фиг. ○. Сколько '+(d===0?'многоугольников':d===1?'всего фигур':'вершин у многоугольников')+'?';
@@ -5532,6 +5530,326 @@ scDiversify(125,(d,r)=>{
 });
 
 for(const p of GEOMETRY_NEW){const example=p.gen(1,(a,b)=>Math.floor((a+b)/2));SCHOOL_LESSONS.set(p.i,{...p,example,keepGenerator:false});LESSON_METHODS[p.i]=[p.algorithm,p.rule];}
+// Original upper-grade geometry: classical derivations and worked tasks.
+const ugAlgorithms=['Выпиши известные элементы и найди их на чертеже.','Выбери теорему, которая связывает известные и искомые величины.','Подставь данные, выполни вычисления и проверь результат по исходному условию.'];
+const ugData=new Map();
+const ugHints={
+99:['Сложи два известных угла.','Используй теорему о внешнем угле.','Обозначь одну долю отношения через x.'],
+129:['Определи пару накрест лежащих углов.','Запиши сумму двух односторонних углов.','Сложи выражения для углов и приравняй к 180°.'],
+130:['Проверь равенство двух сторон и угла между ними.','Проверь равенство стороны и прилежащих углов.','Запиши периметр как сумму трёх соответствующих сторон.'],
+131:['Медиана делит сторону пополам.','Биссектриса делит угол пополам.','Используй половину произведения основания и высоты.'],
+104:['Возведи в квадрат оба катета.','Из квадрата гипотенузы вычти квадрат катета.','Диагональ образует прямоугольный треугольник со сторонами.'],
+105:['Умножь основание на перпендикулярную высоту.','Вырази высоту из формулы площади треугольника.','Сначала найди сумму оснований через площадь и высоту.'],
+135:['Сравни отношения соответствующих сторон.','Определи коэффициент подобия по известной паре сторон.','Найди отношение площадей и извлеки корень.'],
+136:['Раздели градусную меру дуги пополам.','Удвой вписанный угол.','Вспомни, чему равен угол, опирающийся на диаметр.'],
+110:['Вычти абсциссу начала из абсциссы конца.','Сложи ординаты обоих векторов.','Возведи обе координаты в квадрат.'],
+141:['Раздели многоугольник диагоналями из одной вершины.','Найди сумму внутренних углов и раздели на число сторон.','Найди внешний угол как смежный с внутренним.'],
+111:['Найди отношение противолежащего катета к гипотенузе.','Найди отношение прилежащего катета к гипотенузе.','Вырази противолежащий катет из формулы тангенса.']
+};
+function ugRegister(id,rule,proof,mistake,gen){
+ const l=L[id];if(!l||l.gr<7||SCHOOL_LESSONS.has(id))throw Error('Upper geometry ID '+id);
+ const algorithm=ugAlgorithms.slice(),example=gen(1,(a,b)=>Math.floor((a+b)/2));
+ SCHOOL_LESSONS.set(id,{rule,algorithm,example,gen,keepGenerator:false});ugData.set(id,{proof,mistake});
+ l.th='<p>'+rule+'</p><details class="ug-note"><summary>Почему это работает?</summary><p>'+proof+'</p></details><details class="ug-note"><summary>Типичная ошибка</summary><p>'+mistake+'</p></details>';
+ const make=d=>()=>{const q=gen(d,rnd);if(q[3])q[3]=sh(q[3]);q[4]={level:d,method:ugHints[id][d]};return q;};
+ l.g=make(0);H[id]=[make(1),make(2)];
+}
+const ugQ=(q,a,diagram,rule,calc,check,options=null)=>scQuestion(q,a,[scP('Чертёж',diagram),scP('Применим правило',rule),scP('Вычисления и вывод',calc),scCheck(check)],options);
+const ugAngleTri=(a,b,c,names=["A","B","C"])=>{
+ const A=a*Math.PI/180,B=b*Math.PI/180,ratio=Math.sin(B)/Math.sin(Math.PI-A-B),base=Math.min(135,85/Math.max(.2,ratio*Math.sin(A)),160/Math.max(1,Math.abs(ratio*Math.cos(A))));
+ const ax=55,ay=106,bx=ax+base,cx=ax+base*ratio*Math.cos(A),cy=ay-base*ratio*Math.sin(A);
+ return geoSVG('<path d="M'+ax+' '+ay+'L'+bx+' '+ay+'L'+cx+' '+cy+'Z"/>'+geoText(ax-13,119,names[0]+' '+a+'°')+geoText(bx+13,119,names[1]+' '+b+'°')+geoText(cx,Math.max(11,cy-6),names[2]+' '+(c==='?'?'?':c+'°')),'Углы треугольника, чертёж по условию');
+};
+const ugRight=(a,b,c,hide='',label='Прямоугольный треугольник')=>{
+ const scale=Math.min(165/a,82/b),x=35,y=105,w=a*scale,h=b*scale;
+ return geoSVG('<path d="M'+x+' '+y+'h'+w+'L'+x+' '+(y-h)+'Z M'+(x+9)+' '+y+'v-9h-9"/>'+geoText(x+w/2,122,hide==='a'?'?':a)+geoText(x-13,y-h/2,hide==='b'?'?':b)+geoText(x+w/2+13,y-h/2-7,hide==='c'?'?':c)+(label.startsWith('Острый')?geoText(x+w-17,y-8,'α'):''),label);
+};
+const ugTriples=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,12,15],[20,21,29],[12,35,37]];
+const ugTriple=(r,d)=>{const k=r(1,d+3);return scPick(r,ugTriples).map(v=>v*k);};
+ugRegister(99,'В любом треугольнике сумма внутренних углов 180°. Внешний угол равен сумме двух внутренних углов, не смежных с ним.','Через вершину проведём прямую, параллельную противоположной стороне. Два угла у этой прямой равны углам при основании (накрест лежащие). Вместе с углом вершины они образуют развёрнутый угол, то есть 180°.','Внешний угол не надо прибавлять к трём внутренним; он смежен только с одним из них.',(d,r)=>{
+ const a=r(30,70),b=r(30,75),c=180-a-b;
+ if(d===0)return ugQ('Углы при A и B равны '+a+'° и '+b+'°. Найди угол C (°).',c,ugAngleTri(a,b,'?'),'∠A + ∠B + ∠C = 180°.',a+' + '+b+' = '+(a+b)+'; 180 − '+(a+b)+' = '+c,a+' + '+b+' + '+c+' = 180');
+ if(d===1)return ugQ('Внутренние углы A и B равны '+a+'° и '+b+'°. Найди внешний угол при C (°).',a+b,ugAngleTri(a,b,c),'Внешний угол при C равен ∠A + ∠B.',a+' + '+b+' = '+(a+b),(a+b)+' + '+c+' = 180');
+ const x=r(15,30),u=2*x,v=3*x,w=180-u-v;
+ return ugQ('Углы треугольника A и B относятся как 2 : 3, угол C = '+w+'°. Найди меньший из углов A и B (°).',u,ugAngleTri(u,v,w),'Пусть ∠A = 2x, ∠B = 3x. Тогда 5x + '+w+' = 180.', '5x = 180 − '+w+' = '+(5*x)+'; x = '+x+'; ∠A = 2 × '+x+' = '+u, u+' + '+v+' + '+w+' = 180; '+u+' : '+v+' = 2 : 3');
+});
+const ugParallel=(a,b,alternate=false)=>geoSVG('<path d="M20 35H240M20 95H240M70 125L180 5"/>'+geoText(111,51,a)+geoText(alternate?142:68,89,b),'Две параллельные прямые и секущая, отмечены углы (схема)');
+ugRegister(129,'При пересечении параллельных прямых секущей накрест лежащие и соответственные углы равны. Односторонние внутренние углы дают в сумме 180°. Верно и обратное утверждение для каждой пары.','Углы при параллельных прямых совпадают при переносе одной прямой на другую вдоль секущей. Используя равенство вертикальных и сумму смежных углов, получаем остальные соотношения.','Углы с одной стороны секущей не обязательно равны: внутренние односторонние дополняют друг друга до 180°.',(d,r)=>{
+ const a=r(25,80),b=180-a;
+ if(d===0)return ugQ('Накрест лежащие углы при параллельных прямых. Один равен '+a+'°. Найди второй (°).',a,ugParallel(a+'°','?',true),'Накрест лежащие углы равны.','β = '+a+'°.',a+'° = '+a+'°; смежный угол равен '+b+'°.');
+ if(d===1)return ugQ('Один внутренний односторонний угол '+a+'°. Найди второй (°).',b,ugParallel(a+'°','?'),'α + β = 180°.', 'β = 180 − '+a+' = '+b,a+' + '+b+' = 180');
+ const x=r(15,29),z=180-4*x;
+ return ugQ('Внутренние односторонние углы при параллельных прямых равны  x° и (3x + '+z+')°. Найди x.',x,ugParallel('x°','?'),'x + 3x + '+z+' = 180.','4x = 180 − '+z+' = '+4*x+'; x = '+4*x+' ÷ 4 = '+x,x+' + '+(3*x+z)+' = 180');
+});
+const ugTwo=(a,b,c,k=1)=>{const path=(x,w,h)=>'<path d="M'+x+' 100h'+w+'l-'+w*.65+' -'+h+'Z"/>';const equal=k===1;return geoSVG(path(18,72,60)+path(146,equal?72:94,equal?60:78)+geoText(54,119,a)+geoText(18,67,b)+geoText(77,67,c)+geoText(193,119,typeof k==='number'?a*k:k)+geoText(146,57,typeof k==='number'?b*k:'?')+geoText(233,57,typeof k==='number'?c*k:'?'),'Два треугольника, условная схема соответствующих сторон');};
+ugRegister(130,'Треугольники равны по двум сторонам и углу между ними (SAS), стороне и двум прилежащим углам (ASA) или трём сторонам (SSS). После доказательства равенства можно приравнивать соответствующие элементы.','При наложении одного треугольника на другой две заданные стороны и угол между ними однозначно определяют положение третьей вершины. Для трёх сторон вершина определяется пересечением окружностей с соответствующими радиусами; отражение не меняет равенства.','Две стороны и произвольный угол, не лежащий между ними, не являются первым признаком.',(d,r)=>{
+ const [a,b,c]=ugTriple(r,d),p=a+b+c,x=r(30,65),y=r(35,70);
+ if(d===0)return ugQ('У треугольников ABC и DEF: AB = DE = '+a+', AC = DF = '+b+', ∠A = ∠D = 90°. Известно BC = '+c+' см. Найди EF (см).',c,ugRight(a,b,c)+ugRight(a,b,c,'c'),'Даны две пары равных сторон и равные углы между ними.','По первому признаку △ABC ≅ △DEF, значит EF = BC = '+c+'.','Соответствие A↔D, B↔E, C↔F.');
+ if(d===1)return ugQ('AB = DE = '+a+' см, ∠A = ∠D = '+x+'°, ∠B = ∠E = '+y+'°. Найди ∠F (°).',180-x-y,ugAngleTri(x,y,180-x-y)+ugAngleTri(x,y,'?',['D','E','F']),'По стороне и двум прилежащим углам треугольники равны.','∠F = ∠C = 180 − '+x+' − '+y+' = '+(180-x-y),x+' + '+y+' + '+(180-x-y)+' = 180');
+ return ugQ('Два треугольника равны. У первого стороны '+a+', '+b+', '+c+' см. Найди периметр второго (см).',p,ugTwo(a,b,c,1),'У равных треугольников соответствующие три стороны равны.','P = '+a+' + '+b+' + '+c+' = '+p,'Все длины положительны, '+Math.min(a,b,c)+' + '+(p-Math.min(a,b,c)-Math.max(a,b,c))+' > '+Math.max(a,b,c)+'. Периметры совпадают.');
+});
+const ugMedian=(name,label)=>geoSVG('<path d="M35 105H225L105 18Z M105 18L130 105" stroke="currentColor"/>'+geoText(105,14,'A')+geoText(35,122,'B')+geoText(225,122,'C')+geoText(130,122,label),'Треугольник с отрезком из вершины: '+name);
+ugRegister(131,'Медиана соединяет вершину с серединой стороны. Биссектриса делит угол пополам, а высота перпендикулярна прямой противоположной стороны. В прямоугольном треугольнике площадь равна половине произведения катетов.','Эти отрезки определяются разными свойствами: равенством длин, равенством углов и перпендикулярностью. В равнобедренном треугольнике проведённый к основанию отрезок совмещает все три свойства по равенству двух полученных треугольников.','Медиана произвольного треугольника не обязана быть высотой или биссектрисой.',(d,r)=>{
+ const a=r(4,20),b=r(25,65),h=r(3,14);
+ if(d===0)return ugQ('AM — медиана, BM = '+a+' см. Найди BC (см).',2*a,ugMedian('медиана','M'),'BM = MC.',a+' + '+a+' = '+2*a,2*a+' ÷ 2 = '+a);
+ if(d===1)return ugQ('AD — биссектриса угла A. ∠BAD = '+b+'°. Найди ∠BAC (°).',2*b,ugMedian('биссектриса','D'),'∠BAD = ∠DAC.',b+' + '+b+' = '+2*b,2*b+' ÷ 2 = '+b);
+ return ugQ('Высота треугольника '+h+' см, основание '+2*a+' см. Найди площадь (см²).',a*h,geoSVG('<path d="M35 105H225L105 18Z M105 18V105 M105 96H114V105"/>'+geoText(94,65,h)+geoText(130,122,2*a),'Перпендикулярная высота'), 'S = BC × AH ÷ 2.',2*a+' × '+h+' ÷ 2 = '+a*h,2*(a*h)+' ÷ '+2*a+' = '+h);
+});
+ugRegister(104,'Для прямоугольного треугольника с катетами a, b и гипотенузой c выполняется c² = a² + b². Чтобы найти длину, извлеки положительный квадратный корень.','Четыре одинаковых прямоугольных треугольника можно разместить внутри квадрата со стороной a + b так, чтобы в центре остался квадрат со стороной c. Вычитая площади треугольников: c² = (a + b)² − 4ab/2 = a² + b².','Гипотенуза находится напротив прямого угла; нельзя вычитать квадраты катетов для её нахождения.',(d,r)=>{
+ const [a,b,c]=ugTriple(r,d);
+ if(d===0)return ugQ('В прямоугольном треугольнике катеты '+a+' и '+b+' см. Найди гипотенузу (см).',c,ugRight(a,b,c,'c'),'c² = a² + b².',a+'² + '+b+'² = '+a*a+' + '+b*b+' = '+c*c+'; c = √'+c*c+' = '+c,c+'² = '+c*c+'; '+c+' > '+Math.max(a,b));
+ if(d===1)return ugQ('Гипотенуза '+c+' см, катет '+a+' см. Найди второй катет (см).',b,ugRight(a,b,c,'b'),'b² = c² − a².',c+'² − '+a+'² = '+c*c+' − '+a*a+' = '+b*b+'; b = √'+b*b+' = '+b,a*a+' + '+b*b+' = '+c*c);
+ return ugQ('Диагональ прямоугольника '+c+' см, длина '+b+' см. Найди ширину (см).',a,geoRect('?',b),'Диагональ и стороны образуют прямоугольный треугольник. a² = c² − b².',c*c+' − '+b*b+' = '+a*a+'; a = √'+a*a+' = '+a,a*a+' + '+b*b+' = '+c*c);
+});
+const ugArea=(kind,a,b,h)=>geoSVG((kind==='трапеция'?'<path d="M25 105H235L185 25H75Z M75 25V105 M75 96h9v9"/>':kind==='треугольник'?'<path d="M25 105H235L90 25Z M90 25V105 M90 96h9v9"/>':'<path d="M25 105H195L235 25H65Z M65 25V105 M65 96h9v9"/>')+geoText(130,122,a)+geoText(54,65,h)+(kind==='трапеция'?geoText(130,19,b):''),'Основание и перпендикулярная высота: '+kind);
+ugRegister(105,'Площадь параллелограмма S = ah, треугольника S = ah/2, трапеции S = (a + b)h/2. Высоту измеряют перпендикулярно основанию.','Отрезав крайний треугольник параллелограмма и переставив его, получаем прямоугольник той же площади. Два одинаковых треугольника составляют параллелограмм, как и две одинаковые трапеции с суммарным основанием a + b.','Наклонная сторона не является высотой. Для трапеции складывают только два параллельных основания.',(d,r)=>{
+ const a=2*r(3,14),b=2*r(3,12),h=r(3,14);
+ if(d===0)return ugQ('Основание параллелограмма '+a+' см, высота '+h+' см. Найди площадь (см²).',a*h,ugArea('параллелограмм',a,b,h),'S = ah.',a+' × '+h+' = '+a*h,a*h+' ÷ '+a+' = '+h);
+ if(d===1)return ugQ('Площадь треугольника '+a*h/2+' см², основание '+a+' см. Найди высоту (см).',h,ugArea('треугольник',a,b,'?'),'h = 2S/a.',2+' × '+a*h/2+' ÷ '+a+' = '+h,a+' × '+h+' ÷ 2 = '+a*h/2);
+ return ugQ('Площадь трапеции '+(a+b)*h/2+' см², высота '+h+' см и одно основание '+a+' см. Найди второе основание (см).',b,ugArea('трапеция',a,'?',h),'a + b = 2S/h.','2 × '+(a+b)*h/2+' ÷ '+h+' = '+(a+b)+'; '+(a+b)+' − '+a+' = '+b,'('+a+' + '+b+') × '+h+' ÷ 2 = '+(a+b)*h/2);
+});
+ugRegister(135,'У подобных треугольников соответствующие углы равны, а стороны пропорциональны. Признаки подобия: два угла; две пропорциональные стороны и равный угол между ними; три пропорциональные стороны. Площади относятся как k².','При увеличении треугольника в k раз все высоты тоже увеличиваются в k раз. Поэтому произведение основания и высоты, а значит и площадь, возрастает в k² раз.','Не перепутай направление отношения: если второй треугольник увеличен в k раз, его площадь больше в k² раз.',(d,r)=>{
+ const a=r(3,10),b=r(4,12),k=r(2,5),c=a+b-1,p=r(4,36);
+ if(d===0)return ugQ('Стороны первого треугольника '+a+', '+b+', '+c+' см, второго '+a*k+', '+b*k+', '+c*k+' см. Найди коэффициент подобия второго к первому.',k,ugTwo(a,b,c,k),'Сравним три пары соответствующих сторон.',a*k+' ÷ '+a+' = '+k+'; '+b*k+' ÷ '+b+' = '+k+'; '+c*k+' ÷ '+c+' = '+k,'Все отношения равны: подобие по трём сторонам.');
+ if(d===1)return ugQ('У подобных треугольников соответствующие стороны '+a+' и '+a*k+' см. Другая сторона первого '+b+' см. Найди соответствующую сторону второго (см).',b*k,ugTwo(a,b,c,'?'),'Коэффициент k = отношение второй стороны к первой.','k = '+a*k+' ÷ '+a+' = '+k+'; '+b+' × '+k+' = '+b*k,b*k+' ÷ '+b+' = '+k);
+ return ugQ('Площади двух подобных треугольников: '+p+' и '+p*k*k+' см². Найди коэффициент подобия второго к первому.',k,geoPoly(3)+geoPoly(3),'S₂/S₁ = k².','k² = '+p*k*k+' ÷ '+p+' = '+k*k+'; k = √'+k*k+' = '+k,p+' × '+k+'² = '+p*k*k);
+});
+const ugCircle=(a,b)=>{const rad=a*Math.PI/360,ax=130-49*Math.sin(rad),ay=64+49*Math.cos(rad),bx=260-ax;return geoSVG('<circle cx="130" cy="64" r="49"/><path d="M'+ax+' '+ay+'L130 64L'+bx+' '+ay+' M'+ax+' '+ay+'L130 15L'+bx+' '+ay+'"/>'+geoText(130,85,a+'°')+geoText(130,34,b)+'<circle cx="130" cy="64" r="1.8"/>','Центральный и вписанный углы на одной дуге');};
+ugRegister(136,'Центральный угол имеет вершину в центре окружности. Вписанный угол, опирающийся на ту же дугу, равен половине её градусной меры. Вписанный угол, опирающийся на диаметр, прямой.','Если центр лежит на стороне вписанного угла, соединение центра с другой точкой окружности образует равнобедренный треугольник. Внешний угол при центре равен сумме двух одинаковых углов, то есть удвоенному вписанному. Остальные случаи получают сложением или вычитанием таких углов.','Важно выбирать ту же дугу, которая не содержит вершину вписанного угла.',(d,r)=>{
+ const a=r(20,75),b=2*a;
+ if(d===0)return ugQ('Центральный угол '+b+'°. Найди вписанный угол на той же дуге (°).',a,ugCircle(b,'?'),'β = α/2.',b+' ÷ 2 = '+a,2+' × '+a+' = '+b);
+ if(d===1)return ugQ('Вписанный угол '+a+'°. Найди центральный угол на той же дуге (°).',b,ugCircle(b,a+'°'),'α = 2β.',2+' × '+a+' = '+b,b+' ÷ 2 = '+a);
+ return ugQ('В треугольнике ABC, вписанном в окружность, AB — диаметр, ∠A = '+a+'°. Найди ∠B (°).',90-a,ugCircle(180,'90°'),'∠C = 90°, так как он опирается на диаметр.','180 − 90 − '+a+' = '+(90-a),a+' + '+(90-a)+' + 90 = 180');
+});
+const ugVec=(x,y)=>{const s=Math.min(75/Math.max(1,Math.abs(x)),43/Math.max(1,Math.abs(y))),ex=130+x*s,ey=65-y*s,len=Math.hypot(x,y)||1,ux=x/len,uy=-y/len;return geoSVG('<path d="M15 65H245M130 120V10" opacity=".5"/><path d="M130 65H'+ex+'V'+ey+'" stroke-dasharray="4 4"/><path d="M130 65L'+ex+' '+ey+'" stroke-width="3"/>'+(x||y?'<path d="M'+(ex-9*ux+4*uy)+' '+(ey-9*uy-4*ux)+'L'+ex+' '+ey+'L'+(ex-9*ux-4*uy)+' '+(ey-9*uy+4*ux)+'"/>':'<circle cx="130" cy="65" r="3" fill="currentColor"/>')+geoText(130+60,119,'x')+geoText(145,14,'y'),'Вектор с компонентами '+x+' и '+y);};
+ugRegister(110,'Координаты вектора AB: (xB − xA; yB − yA). Сумма векторов получается сложением одноимённых координат. Длина вектора (x; y) равна √(x² + y²).','Переход от A к B можно разложить на горизонтальное и вертикальное перемещения. Их сумма даёт вектор, а модуль определяется теоремой Пифагора.','Не вычитай координаты начальной точки из конечной в обратном порядке: BA = −AB.',(d,r)=>{
+ const x=r(-9,9),y=r(-9,9),a=r(-9,9),b=r(-9,9);
+ if(d===0)return ugQ('A('+x+'; '+y+'), B('+a+'; '+b+'). Найди координату x вектора AB.',a-x,ugVec(a-x,b-y),'xAB = xB − xA.',a+' − ('+x+') = '+(a-x),x+' + ('+(a-x)+') = '+a);
+ if(d===1)return ugQ('Векторы ('+x+'; '+y+') и ('+a+'; '+b+'). Найди координату y их суммы.',y+b,ugVec(x+a,y+b),'Складываем одноимённые координаты.',y+' + ('+b+') = '+(y+b),(y+b)+' − ('+b+') = '+y);
+ const [u,v,c]=ugTriple(r,d),s=r(0,1)?1:-1;
+ return ugQ('Найди длину вектора ('+s*u+'; '+v+').',c,ugVec(s*u,v),'|v| = √(x² + y²).','('+s*u+')² + '+v+'² = '+u*u+' + '+v*v+' = '+c*c+'; √'+c*c+' = '+c,c+'² = '+c*c);
+});
+ugRegister(141,'У правильного n-угольника все стороны и углы равны. Сумма внутренних углов равна (n − 2) × 180°, каждый внутренний угол равен этой сумме, делённой на n; центральный угол равен 360°/n.','Диагонали из одной вершины выпуклого многоугольника разделяют его на n − 2 треугольника. Сложение их углов даёт формулу суммы углов. Все центральные углы образуют полный оборот.','В формуле внутреннего угла делят на n, а не на n − 2. Центральный и внутренний углы различны.',(d,r)=>{
+ const n=scPick(r,[4,5,6,8,9,10,12]),c=360/n,a=180-c,sum=(n-2)*180;
+ if(d===0)return ugQ('Число сторон правильного многоугольника '+n+'. Найди сумму внутренних углов (°).',sum,geoPoly(n),'Σ = (n − 2) × 180°.', '('+n+' − 2) × 180 = '+sum,n+' × '+a+' = '+sum);
+ if(d===1)return ugQ('Найди внутренний угол правильного '+n+'-угольника (°).',a,geoPoly(n),'α = (n − 2) × 180°/n.',sum+' ÷ '+n+' = '+a,a+' + '+c+' = 180');
+ return ugQ('Внутренний угол правильного многоугольника '+a+'°. Сколько у него сторон?',n,geoPoly(n),'Внешний угол β = 180° − α. Сумма внешних углов 360°.','180 − '+a+' = '+c+'; 360 ÷ '+c+' = '+n,n+' × '+c+' = 360');
+});
+ugRegister(111,'В прямоугольном треугольнике для выбранного острого угла sin α = противолежащий катет / гипотенуза, cos α = прилежащий катет / гипотенуза, tg α = противолежащий катет / прилежащий.','Все прямоугольные треугольники с одним и тем же острым углом подобны по двум углам. Поэтому отношения соответствующих сторон постоянны и зависят только от угла.','Сначала найди нужный угол на чертеже. Один и тот же катет может быть прилежащим к одному углу и противолежащим к другому.',(d,r)=>{
+ const [b,a,c]=ugTriple(r,d),g=scGcd(a,c),h=scGcd(b,c),t=scGcd(a,b);
+ const diag=ugRight(b,a,c,'','Острый угол при нижней правой вершине');
+ const frac=(x,y)=>{const k=scGcd(x,y);return x/k+'/'+y/k;};
+ const choices=[frac(a,c),frac(b,c),frac(a,b),frac(c,a)];
+ if(d===0)return ugQ('Противолежащий катет '+a+' см, гипотенуза '+c+' см. Найди sin α.',frac(a,c),diag,'sin α = противолежащий катет / гипотенуза.','sin α = '+a+'/'+c+' = '+frac(a,c),'Числитель и знаменатель поделены на '+g+'.',choices);
+ if(d===1)return ugQ('Прилежащий катет '+b+' см, гипотенуза '+c+' см. Найди cos α.',frac(b,c),diag,'cos α = прилежащий катет / гипотенуза.','cos α = '+b+'/'+c+' = '+frac(b,c),'Числитель и знаменатель поделены на '+h+'.',choices);
+ return ugQ('tg α = '+a/t+'/'+b/t+'. Прилежащий катет '+b+' см. Найди противолежащий катет (см).',a,ugRight(b,a,c,'b','Острый угол при нижней правой вершине'),'tg α = противолежащий катет / прилежащий.',b+' × '+a/t+' ÷ '+b/t+' = '+a,a+' ÷ '+b+' = '+a/t+'/'+b/t);
+});
+
+// Preserve the existing three-level generators; enrich their theory with derivations.
+const ugExistingNotes={
+154:['Проведём биссектрису из вершины между равными сторонами. Полученные треугольники равны по двум сторонам и углу между ними. Поэтому половины основания и углы при основании равны, а два смежных угла у основания биссектрисы составляют 180° и равны по 90°.','Не путай угол при вершине с углом при основании.',''],
+155:['Если два отрезка соединить концами, расстояние между свободными концами меньше суммы длин, пока отрезки не лежат на одной прямой. Поэтому для третьей стороны c должны выполняться |a − b| < c < a + b.','Равенство c = a + b недопустимо: вершины окажутся на одной прямой.',''],
+156:['Через середины боковых сторон проходит отрезок, параллельный основаниям. Проведём диагональ: части этого отрезка являются средними линиями двух треугольников, их длины a/2 и b/2. Складываем их и получаем (a + b)/2.','Средняя линия не равна половине разности оснований.','<p>Другой способ найти площадь — разделить трапецию диагональю на два треугольника. При основаниях 6 и 10 и высоте 4 получаем 6 × 4 ÷ 2 + 10 × 4 ÷ 2 = 12 + 20 = 32.</p>'],
+157:['Диагонали ромба делятся пополам, как у любого параллелограмма. Два треугольника с общей половиной диагонали и равными сторонами ромба равны по трём сторонам; отсюда равны смежные углы при пересечении, то есть каждый равен 90°. Четыре прямоугольных треугольника составляют площадь d₁d₂/2.','Если даны половины диагоналей, сначала восстанови полные длины.',''],
+158:['Разместим стороны a и b из общей вершины. Проекция стороны b на направление a равна b cos γ, а перпендикулярная компонента — b sin γ. По теореме Пифагора c² = (a − b cos γ)² + (b sin γ)². Раскрывая скобки и учитывая sin²γ + cos²γ = 1, получаем теорему косинусов.','При тупом угле косинус отрицательный, поэтому вычитание 2ab cos γ увеличивает c².',''],
+159:['Горизонтальная и вертикальная разности координат — катеты прямоугольного треугольника. Отсюда формула расстояния по Пифагору. При движении на половину отрезка каждое изменение координаты тоже уменьшается вдвое, поэтому координаты середины равны средним арифметическим.','Координату середины не следует путать с длиной отрезка. Квадратный корень нужен только при поиске длины.','']
+};
+for(const [id,[proof,mistake,alt]] of Object.entries(ugExistingNotes)){
+ L[id].th+='<details class="ug-note"><summary>Почему это работает?</summary><p>'+proof+'</p></details><details class="ug-note"><summary>Типичная ошибка</summary><p>'+mistake+'</p></details>'+(alt?'<details class="ug-note"><summary>Другой способ решения</summary>'+alt+'</details>':'');
+}
+
+// Original algebra lessons for grades 7–9. Existing curriculum IDs, scores and storage are unchanged.
+const UA_LESSONS=new Map();
+const uaN=n=>n<0?'('+n+')':String(n),uaS=n=>n<0?' − '+Math.abs(n):' + '+n,uaF=n=>scFmt(n);
+const uaSup=n=>String(n).split('').map(x=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+x]||x).join('');
+const uaEq=lines=>lines.map(scEsc).join('<br>');
+const uaChoose=(answer,others)=>[answer,...new Set(others.filter(x=>x!==answer))].slice(0,4);
+function uaGcdSteps(a,b){const steps=[];while(b){const q=Math.floor(a/b),rem=a%b;steps.push(a+' = '+b+' × '+q+' + '+rem);a=b;b=rem;}return steps;}
+const uaFrac=(a,b)=>{const g=scGcd(Math.abs(a),Math.abs(b));return a/g+'/'+b/g;};
+function uaRegister(id,rule,why,mistake,algorithm,gen,alt=''){
+ const l=L[id];if(!l||l.gr<7||SCHOOL_LESSONS.has(id))throw Error('Algebra ID '+id);
+ const example=gen(1,(a,b)=>Math.floor((a+b)/2));
+ UA_LESSONS.set(id,{id,algorithm});SCHOOL_LESSONS.set(id,{rule,algorithm,gen,example,keepGenerator:false});
+ l.th='<p>'+rule+'</p><details class="ug-note"><summary>Почему это работает?</summary><p>'+why+'</p></details><details class="ug-note"><summary>Типичная ошибка</summary><p>'+mistake+'</p></details>'+(alt?'<details class="ug-note"><summary>Другой способ решения</summary><p>'+alt+'</p></details>':'');
+ const make=d=>()=>{const q=gen(d,rnd);if(q[3])q[3]=sh(q[3]);q[4]={level:d,method:algorithm[d]};return q;};
+ l.g=make(0);H[id]=[make(1),make(2)];
+}
+function uaQ(q,a,rule,work,check,diagram='',opts=null){
+ return scQuestion(q,a,[scP('Правило',scEsc(rule)),scP('Подстановка и преобразования',uaEq(work)),...(diagram?[scP('Наглядная схема',diagram)]:[]),scCheck(scEsc(check))],opts);
+}
+function uaGraph(fn,points,caption){
+ const xs=Array.from({length:61},(_,i)=>-5+i/6),ys=xs.map(fn),all=ys.concat(points.map(p=>p[1]),[0]);
+ const ymin=Math.min(...all)-1,ymax=Math.max(...all)+1,x=v=>25+(v+5)*21,y=v=>110-(v-ymin)*93/(ymax-ymin);
+ const grid=geoSVG('<path d="M25 '+y(0)+'H235 M'+x(0)+' 10V116" opacity=".65"/><polyline points="'+xs.map((v,i)=>x(v)+','+y(ys[i])).join(' ')+'"/>'+points.map(([a,b])=>'<circle cx="'+x(a)+'" cy="'+y(b)+'" r="3" fill="currentColor"/>').join('')+geoText(245,y(0)+4,'x')+geoText(x(0)+9,12,'y'),caption+' (схема)');
+ return grid+scTable(['x','y'],points);
+}
+function uaInterval(a,b,inside,closed){
+ const color='stroke="#38834b" stroke-width="5"';
+ return geoSVG('<path d="M15 65H245"/>'+(inside?'<path d="M85 65H175" '+color+'/>':'<path d="M15 65H85 M175 65H245" '+color+'/>')+[85,175].map(v=>'<circle cx="'+v+'" cy="65" r="5" fill="'+(closed?'#38834b':'var(--paper)')+'" stroke="#38834b"/>').join('')+geoText(85,87,a)+geoText(175,87,b)+geoText(48,53,'+')+geoText(130,53,'−')+geoText(210,53,'+'),'Метод интервалов, '+(inside?'между корнями':'вне корней'));
+}
+uaRegister(94,'Степень aⁿ — произведение n одинаковых множителей. При умножении степеней с одинаковым основанием показатели складываются, при делении ненулевых степеней — вычитаются; при возведении степени в степень показатели умножаются.',
+'В произведении общее количество множителей равно сумме показателей. При делении одинаковые множители сокращаются. Повторение произведения n множителей m раз даёт nm множителей.',
+'Не умножай основания, если складываешь показатели. При отрицательном основании учитывай скобки.',['Запиши степень произведением.','Посчитай все одинаковые множители.','При возведении степени в степень умножь показатели.'],(d,r)=>{
+ const a=r(2,6),b=r(2,4),m=r(2,9),n=r(2,6);
+ if(d===0)return uaQ(a+uaSup(b)+' = ?',a**b,'Степень — произведение одинаковых множителей.',[Array(b).fill(a).join(' × ')+' = '+a**b],a**(b-1)+' × '+a+' = '+a**b);
+ if(d===1)return uaQ('x'+uaSup(m)+' × x'+uaSup(n)+' = x?. Найди показатель.',m+n,'xᵐ × xⁿ = xᵐ⁺ⁿ.',[m+' + '+n+' = '+(m+n),'x'+uaSup(m+n)],'Число множителей: '+m+' и ещё '+n+'.',scLine(m,n,m+n));
+ return uaQ('(x'+uaSup(m)+')'+uaSup(n)+' = x?. Найди показатель.',m*n,'(xᵐ)ⁿ = xᵐⁿ.',[m+' × '+n+' = '+m*n,'x'+uaSup(m*n)],'Сумма '+n+' одинаковых показателей '+m+' равна '+m*n+'.');
+});
+uaRegister(95,'Одночлен состоит из числового коэффициента и буквенных множителей. Многочлен — сумма одночленов. Подобные слагаемые имеют одинаковые буквенные части. Для раскрытия скобок применяется распределительный закон.',
+'Коэффициент показывает число одинаковых буквенных частей: ax + bx = (a + b)x. При умножении переменных одинаковые основания объединяются по правилам степеней.',
+'Нельзя складывать коэффициенты у x и x² как у подобных слагаемых.',['Сравни буквенные части.','Перемножь коэффициенты и степени.','Раскрой скобки, затем приведи подобные.'],(d,r)=>{
+ const a=r(2,12),b=r(2,10),c=r(1,9);
+ if(d===0)return uaQ(a+'x² + '+b+'x². Найди коэффициент при x².',a+b,'Подобные слагаемые объединяются.', ['('+a+' + '+b+')x²', (a+b)+'x²'],'При x = 1 сумма равна '+(a+b)+'.');
+ if(d===1)return uaQ(a+'x × '+b+'x². Найди коэффициент при x³.',a*b,'Умножаем коэффициенты и складываем показатели.',[a+' × '+b+' = '+a*b,'x × x² = x³',a*b+'x³'],'При x = 1 произведение равно '+a*b+'.');
+ return uaQ(a+'x(x + '+b+') − '+c+'x. Найди коэффициент при x.',a*b-c,'Распределительный закон.',[a+'x² + '+a*b+'x − '+c+'x',a+'x²'+uaS(a*b-c)+'x'],'При x = 1: '+a+' × (1 + '+b+') − '+c+' = '+(a+a*b-c)+'.');
+});
+uaRegister(96,'Формулы: (a + b)² = a² + 2ab + b²; (a − b)² = a² − 2ab + b²; (a − b)(a + b) = a² − b².',
+'Умножая каждое слагаемое первой скобки на каждое слагаемое второй, получаем четыре произведения. В квадрате суммы два произведения ab складываются, в разности квадратов взаимно уничтожаются.',
+'В квадрате суммы не пропускай средний член 2ab.',['Умножь две одинаковые скобки.','Учти знак среднего члена.','Применяй разность квадратов к произведению сопряжённых выражений.'],(d,r)=>{
+ const a=r(2,12),b=r(2,9);
+ if(d<2){const m=d===0?a:-a,k=2*m,q='(x'+uaS(m)+')²';return uaQ(q+'. Найди коэффициент при x.',k,'Квадрат двучлена.',[q+' = (x'+uaS(m)+')(x'+uaS(m)+')','x²'+uaS(m)+'x'+uaS(m)+'x + '+a*a,'x²'+uaS(k)+'x + '+a*a],'При x = 1: '+uaN(1+m)+'² = '+(1+m)**2+'; 1'+uaS(k)+' + '+a*a+' = '+(1+m)**2+'.',scTable(['×','x',m],[['x','x²',m+'x'],[m,m+'x',a*a]]));}
+ const u=a+b,v=a;return uaQ(u+'² − '+v+'² = ?',u*u-v*v,'a² − b² = (a − b)(a + b).',['('+u+' − '+v+') × ('+u+' + '+v+')',b+' × '+(u+v)+' = '+(u*u-v*v)],u*u+' − '+v*v+' = '+(u*u-v*v));
+});
+uaRegister(97,'Линейная функция y = kx + b имеет график — прямую. k задаёт наклон, b — ординату точки пересечения с осью y. Для построения достаточно двух различных точек.',
+'При увеличении x на 1 значение y меняется на k. Отношение приращений y и x не зависит от выбранных точек.',
+'При отрицательном x и отрицательном k не забывай скобки при подстановке.',['Подставь x в формулу.','Вырази x при известном y.','Вычисли отношение приращений.'],(d,r)=>{
+ const k=r(2,6)*(r(0,1)?1:-1),b=r(-7,7),x=r(-4,4),y=k*x+b,eq='y = '+k+'x'+uaS(b),fn=v=>k*v+b;
+ if(d===0)return uaQ(eq+'. Найди y при x = '+x+'.',y,'Подставляем значение x.',[k+' × '+uaN(x)+uaS(b)+' = '+k*x+uaS(b)+' = '+y], 'Точка ('+x+'; '+y+') удовлетворяет формуле.',uaGraph(fn,[[0,b],[x===0?1:x,fn(x===0?1:x)]],'График линейной функции'));
+ if(d===1)return uaQ(eq+'. При y = '+y+' найди x.',x,'Вычитаем свободный член и делим на k.',[k+'x = '+y+' − '+uaN(b)+' = '+k*x,'x = '+k*x+' ÷ '+uaN(k)+' = '+x],k+' × '+uaN(x)+uaS(b)+' = '+y,uaGraph(fn,[[0,b],[x===0?1:x,fn(x===0?1:x)]],'Заданная прямая'));
+ const x1=r(-4,-1),x2=r(1,4),y1=fn(x1),y2=fn(x2);return uaQ('Прямая проходит через A('+x1+'; '+y1+') и B('+x2+'; '+y2+'). Найди k.',k,'k = (y₂ − y₁)/(x₂ − x₁).',[y2+' − '+uaN(y1)+' = '+(y2-y1),x2+' − '+uaN(x1)+' = '+(x2-x1),(y2-y1)+' ÷ '+(x2-x1)+' = '+k],'b = '+(y1-k*x1)+', обе точки лежат на прямой.',uaGraph(fn,[[x1,y1],[x2,y2]],'Прямая по двум точкам'));
+});
+uaRegister(98,'Решение системы — пара (x; y), которая удовлетворяет каждому уравнению. Метод сложения исключает одну переменную. При необходимости умножь одно уравнение на ненулевое число.',
+'Сложение равенств и умножение обеих частей на одно ненулевое число сохраняют равенства. После нахождения одной переменной подстановка восстанавливает вторую.',
+'Проверять нужно оба исходных уравнения, а не только одно.',['Сложи уравнения, чтобы убрать y.','Вычти одно уравнение из другого.','Вычти уравнения с одинаковым коэффициентом при y.'],(d,r)=>{
+ const x=r(-9,12),y=r(-8,12),a=r(2,7),s=x+y,t=d===2?a*x+y:x-y,eq=d===2?a+'x + y = '+t:'x − y = '+t;
+ return uaQ('Система: x + y = '+s+'; '+eq+'. Найди '+(d===1?'y':'x')+'.',d===1?y:x,'Метод сложения (исключение переменной).',d===2?[(a-1)+'x = '+t+' − '+uaN(s)+' = '+(a-1)*x,'x = '+(a-1)*x+' ÷ '+(a-1)+' = '+x,'y = '+s+' − '+uaN(x)+' = '+y]:d===1?['2y = '+s+' − '+uaN(t)+' = '+2*y,'y = '+2*y+' ÷ 2 = '+y,'x = '+s+' − '+uaN(y)+' = '+x]:['2x = '+s+' + '+uaN(t)+' = '+2*x,'x = '+2*x+' ÷ 2 = '+x,'y = '+s+' − '+uaN(x)+' = '+y],x+' + '+uaN(y)+' = '+s+'; '+(d===2?a+' × '+uaN(x)+' + '+uaN(y):x+' − '+uaN(y))+' = '+t,scTable(['x','y'],[[x,y]]));
+},'Метод подстановки: вырази y из одного уравнения и подставь во второе. Например x + y = 8, x − y = 2: y = 8 − x, x − (8 − x) = 2, 2x = 10, x = 5, y = 3.');
+uaRegister(127,'Разложение на множители — запись суммы в форме произведения. Вынеси общий множитель, используй группировку или формулы сокращённого умножения.',
+'Распределительный закон в обратном направлении даёт ab + ac = a(b + c). Разность квадратов получается из (a − b)(a + b).',
+'При вынесении множителя раздели на него каждое слагаемое.',['Найди общий делитель числовых коэффициентов.','Распознай разность квадратов.','Вынеси общий буквенный и числовой множитель.'],(d,r)=>{
+ const a=r(2,11),b=r(2,11),k=r(2,7),g=scGcd(a*k,b*k);
+ if(d===0)return uaQ('Найди наибольший общий числовой множитель '+a*k+'x + '+b*k+'.',g,'Общий числовой множитель — НОД коэффициентов.',[...uaGcdSteps(a*k,b*k),'НОД = '+g,a*k+' ÷ '+g+' = '+a*k/g,b*k+' ÷ '+g+' = '+b*k/g,g+'('+a*k/g+'x + '+b*k/g+')'],'Раскрытие скобок даёт '+a*k+'x + '+b*k+'.');
+ if(d===1)return uaQ('x² − '+a*a+' = (x − ?)(x + ?). Найди пропущенное число.',a,'Разность квадратов.',[a*a+' = '+a+'²','(x − '+a+')(x + '+a+')'],'Раскрывая скобки, получаем x² − '+a*a+'.');
+ return uaQ(a*k+'x² + '+b*k+'x = '+k+'x(?x + '+b+'). Найди коэффициент вместо ?. ',a,'Раздели каждый член на общий множитель.',[a*k+'x² ÷ ('+k+'x) = '+a+'x',b*k+'x ÷ ('+k+'x) = '+b,k+'x('+a+'x + '+b+')'],'При раскрытии скобок получаем '+a*k+'x² + '+b*k+'x.');
+});
+uaRegister(128,'Чтобы решить линейное уравнение, раскрывают скобки, приводят подобные, переносят слагаемые с переменной в одну часть, числа — в другую и делят на ненулевой коэффициент.',
+'Перенос слагаемого означает вычитание этого слагаемого из обеих частей; равенство сохраняется.',
+'При раскрытии скобок умножай на коэффициент все слагаемые.',['Вычти одинаковое слагаемое из обеих частей.','Собери x слева и константы справа.','Раскрой скобки перед переносом.'],(d,r)=>{
+ const a=r(2,8),b=a+r(1,8),x=r(-8,12),c=r(1,12),z=(b-a)*x+(d===2?b*c:d===1?c:0);
+ const lhs=d===2?b+'(x + '+c+')':b+'x'+(d===1?' + '+c:''),rhs=a+'x'+uaS(z);
+ return uaQ(lhs+' = '+rhs+'. Найди x.',x,'Выполняем одинаковые операции над обеими частями.',[...(d===2?[b+'x + '+b*c+' = '+rhs]:[]),(b-a)+'x = '+z+' − '+(d===2?b*c:d===1?c:0)+' = '+(b-a)*x,'x = '+(b-a)*x+' ÷ '+(b-a)+' = '+x],(d===2?b+' × ('+x+' + '+c+')':b+' × '+uaN(x)+(d===1?' + '+c:''))+' = '+(b*x+(d===2?b*c:d===1?c:0))+'; правая часть: '+a+' × '+uaN(x)+uaS(z)+' = '+(a*x+z));
+});
+uaRegister(100,'Арифметический квадратный корень √a — неотрицательное число, квадрат которого равен a (a ≥ 0). При a, b ≥ 0 выполняется √(ab) = √a × √b.',
+'Квадрат неотрицательного числа однозначно определяет его. Квадрат произведения двух корней равен произведению подкоренных чисел.',
+'√a не обозначает сразу два числа; например √25 = 5, а не ±5.',['Найди неотрицательное число с данным квадратом.','Извлеки корни отдельно.','Сначала применяй свойства корней.'],(d,r)=>{
+ const a=r(2,18),b=r(2,15);
+ if(d===0)return uaQ('√'+a*a+' = ?',a,'√a² = a при a ≥ 0.',[a+'² = '+a*a,'√'+a*a+' = '+a],a+' × '+a+' = '+a*a);
+ if(d===1)return uaQ('√'+a*a+' + √'+b*b+' = ?',a+b,'Извлечём каждый корень.',[a+' + '+b+' = '+(a+b)],a+'² = '+a*a+', '+b+'² = '+b*b);
+ return uaQ('√('+a*a+' × '+b*b+') = ?',a*b,'√(ab) = √a × √b.', ['√'+a*a+' × √'+b*b,a+' × '+b+' = '+a*b],a*b+'² = '+(a*b)**2+' = '+a*a+' × '+b*b);
+});
+const uaQuad=(a,b,c)=>a+'x²'+uaS(b)+'x'+uaS(c);
+uaRegister(101,'Квадратное уравнение ax² + bx + c = 0, a ≠ 0, решают через дискриминант D = b² − 4ac. При D ≥ 0 корни x = (−b ± √D)/(2a); при D = 0 корень один, при D < 0 действительных корней нет.',
+'Умножим исходное уравнение на 4a и выделим полный квадрат: (2ax + b)² = b² − 4ac. Отсюда формула корней.',
+'Не забывай скобки вокруг 2a и знак ± перед корнем.',['Реши неполное уравнение через квадратный корень.','Вычисли D и оба корня.','Вычисли D для общего уравнения.'],(d,r)=>{
+ const u=r(-8,4),v=u+r(1,9),a=d===2?r(2,5):1,b=-a*(u+v),c=a*u*v,D=b*b-4*a*c;
+ if(d===0){const z=r(2,15);return uaQ('x² = '+z*z+'. Найди положительный корень.',z,'Корни x² = A при A > 0: ±√A.', ['x = ±√'+z*z+' = ±'+z,'Положительный корень: '+z],z+'² = '+z*z);}
+ return uaQ(uaQuad(a,b,c)+' = 0. Найди '+(d===1?'меньший корень':'дискриминант')+'.',d===1?u:D,'D = b² − 4ac; x₁,₂ = (−b ± √D)/(2a).',[ 'D = '+uaN(b)+'² − 4 × '+a+' × '+uaN(c)+' = '+b*b+' − '+uaN(4*a*c)+' = '+D,'√D = '+Math.sqrt(D),'x₁ = ('+(-b)+' − '+Math.sqrt(D)+') ÷ '+2*a+' = '+u,'x₂ = ('+(-b)+' + '+Math.sqrt(D)+') ÷ '+2*a+' = '+v], 'Подстановка: '+a+' × '+uaN(u)+'²'+uaS(b*u)+uaS(c)+' = 0; для '+v+' значение также 0.');
+},'Для уравнения x² − 9x + 20 = 0 можно разложить левую часть: (x − 4)(x − 5) = 0. Получаем x = 4 или x = 5.');
+const uaRay=(x,sign)=>geoSVG('<path d="M15 65H245"/><path d="'+(sign==='>'?'M130 65H245':'M15 65H130')+'" stroke="#38834b" stroke-width="5"/><circle cx="130" cy="65" r="5" stroke="#38834b" fill="var(--paper)"/>'+geoText(130,86,x),'Числовая прямая, решение строгого неравенства');
+uaRegister(102,'Сложение и вычитание одинаковых чисел сохраняют знак неравенства. Деление или умножение на отрицательное число меняет знак на противоположный. Решение — множество чисел.',
+'На числовой прямой умножение на отрицательное число меняет порядок точек. Поэтому если a > b, то −a < −b.',
+'Не сохраняй знак при делении на отрицательное число. При строгом неравенстве граница не входит в ответ.',['Раздели на положительный коэффициент.','При делении на отрицательное число переверни знак.','Сначала перенеси свободный член.'],(d,r)=>{
+ const x=r(-10,10),a=r(2,9)*(d===1?-1:1),b=d===2?r(1,13):0,z=a*x+b,sign=a<0?'<':'>',result='x '+sign+' '+x,opts=uaChoose(result,['x '+(sign==='>'?'<':'>')+' '+x,'x = '+x,'x '+sign+' '+(x+1)]);
+ return uaQ(a+'x'+(b?uaS(b):'')+' > '+z+'. Выбери решение.',result,'Делим на коэффициент; отрицательный коэффициент меняет знак.',[a+'x > '+z+(b?' − '+b+' = '+a*x:''),'x '+sign+' '+x], 'Проверим x = '+(sign==='>'?x+1:x-1)+': левая часть '+(a*(sign==='>'?x+1:x-1)+b)+' > '+z+'. Граница даёт равенство.',uaRay(x,sign),opts);
+});
+uaRegister(103,'Алгебраическая дробь определена при ненулевом знаменателе. Сокращать можно общий множитель числителя и знаменателя, но исходное ограничение остаётся. Для сложения дробей нужен общий знаменатель.',
+'Если k ≠ 0, то (ka)/(kb) = a/b при b ≠ 0. Равенство не расширяет область допустимых значений исходной дроби.',
+'Нельзя сокращать отдельные слагаемые суммы.',['Запиши ограничение знаменателя.','Найди общий знаменатель и сложи числители.','Разложи числитель на множители и сократи.'],(d,r)=>{
+ const a=r(2,9),b=r(2,10),x=r(2,12);
+ if(d===0)return uaQ('При x = '+x+' вычисли '+a+'x/x.',a,'x ≠ 0; сокращаем общий множитель x.',[a+' × '+x+' ÷ '+x+' = '+a],a+' × '+x+' = '+a*x);
+ if(d===1)return uaQ('При x = '+x+' запиши '+a+'/x + '+b+'/x одной дробью со знаменателем x. Найди числитель.',a+b,'Знаменатели одинаковы.', ['('+a+' + '+b+')/x = '+(a+b)+'/x','x ≠ 0'], 'Числители суммируются: '+a+' + '+b+' = '+(a+b)+'.');
+ const z=a+r(1,8);return uaQ('При x = '+z+' вычисли (x² − '+a*a+')/(x − '+a+').',z+a,'ОДЗ: x ≠ '+a+'. Разность квадратов.', ['(x − '+a+')(x + '+a+')/(x − '+a+') = x + '+a,z+' + '+a+' = '+(z+a)],'('+z*z+' − '+a*a+') ÷ ('+z+' − '+a+') = '+(z+a));
+});
+uaRegister(132,'Корни из неотрицательных чисел можно перемножать: √(ab) = √a√b. Множитель выносится из-под корня через полный квадрат; одинаковые корни складываются как подобные слагаемые.',
+'Если a ≥ 0, √(a²b) = a√b. Распределительный закон даёт a√b + c√b = (a + c)√b.',
+'√(a + b) обычно не равен √a + √b.',['Выдели полный квадрат под корнем.','Сравни подкоренные выражения.','Вынеси множитель и приведи подобные.'],(d,r)=>{
+ const a=r(2,12),b=r(2,12),k=scPick(r,[2,3,5,7]);
+ return uaQ(d===0?'√'+a*a*k+' = ?√'+k+'. Найди коэффициент.':d===1?a+'√'+k+' + '+b+'√'+k+' = ?√'+k+'. Найди коэффициент.':'√'+a*a*k+' + '+b+'√'+k+' = ?√'+k+'. Найди коэффициент.',d===0?a:a+b,'Вынесение полного квадрата, сложение подобных корней.',[...(d!==1?['√'+a*a*k+' = √('+a*a+' × '+k+') = '+a+'√'+k]:[]),...(d!==0?['('+a+' + '+b+')√'+k+' = '+(a+b)+'√'+k]:[])],(d!==1?a+'² × '+k+' = '+a*a*k:'')+(d===2?'; ':'')+(d!==0?a+' + '+b+' = '+(a+b):'')+'.');
+});
+uaRegister(133,'Для приведённого квадратного уравнения x² + bx + c = 0 с действительными корнями x₁ + x₂ = −b, x₁x₂ = c. Если корни целые, их удобно искать подбором суммы и произведения.',
+'Раскрытие (x − x₁)(x − x₂) даёт x² − (x₁ + x₂)x + x₁x₂. Сравнение коэффициентов доказывает теорему.',
+'Сумма корней равна коэффициенту при x с противоположным знаком.',['Сравни коэффициент при x с суммой корней.','Сравни свободный член с произведением.','Вычти известный корень из суммы.'],(d,r)=>{
+ const a=r(-9,9),b=r(-9,9),sum=a+b,p=a*b;
+ return uaQ(uaQuad(1,-sum,p)+' = 0. '+(d===0?'Найди сумму корней.':d===1?'Найди произведение корней.':'Один корень '+a+'. Найди второй.'),d===0?sum:d===1?p:b,'x₁ + x₂ = −b, x₁x₂ = c.', ['x₁ + x₂ = '+sum,'x₁ × x₂ = '+p,...(d===2?['x₂ = '+sum+' − '+uaN(a)+' = '+b]:[])], 'Корни '+a+' и '+b+': сумма '+sum+', произведение '+p+'.');
+});
+uaRegister(134,'Рациональное уравнение содержит дроби с переменной в знаменателе. Сначала выпиши область допустимых значений (ОДЗ). Затем умножь обе части на общий ненулевой знаменатель, реши уравнение и проверь ОДЗ.',
+'Умножение равенства на ненулевой множитель обратимо. В запрещённых точках знаменатель равен нулю, поэтому найденные там значения исключаются.',
+'Не принимай корень, обращающий исходный знаменатель в ноль.',['Исключи x = 0.','Исключи нуль знаменателя x − a.','Раскрой скобки, собери переменные и проверь ОДЗ.'],(d,r)=>{
+ const a=r(1,8),b=r(2,9),x=a+r(2,10),k=r(1,b-1),z=b*(x-a)-k*x;
+ if(d===0)return uaQ(b*x+'/x = '+b+'. Найди x.',x,'ОДЗ: x ≠ 0. Умножаем обе части на x.',[b*x+' = '+b+'x','x = '+b*x+' ÷ '+b+' = '+x],b*x+' ÷ '+x+' = '+b+'; x ≠ 0.');
+ if(d===1)return uaQ(b*(x-a)+'/(x − '+a+') = '+b+'. Найди x.',x,'ОДЗ: x ≠ '+a+'. Умножаем на x − '+a+'.',[b*(x-a)+' = '+b+'(x − '+a+')','x − '+a+' = '+(x-a),'x = '+(x-a)+' + '+a+' = '+x],b*(x-a)+' ÷ '+(x-a)+' = '+b+'; знаменатель '+(x-a)+' ≠ 0.');
+ return uaQ('('+k+'x'+uaS(z)+')/(x − '+a+') = '+b+'. Найди x.',x,'ОДЗ: x ≠ '+a+'. Умножаем на знаменатель.',[k+'x'+uaS(z)+' = '+b+'x − '+b*a,(b-k)+'x = '+z+' + '+b*a+' = '+(b-k)*x,'x = '+(b-k)*x+' ÷ '+(b-k)+' = '+x], '('+k+' × '+x+uaS(z)+') ÷ '+(x-a)+' = '+b+'; знаменатель ненулевой.');
+});
+uaRegister(106,'Арифметическая прогрессия — последовательность с постоянной разностью d. aₙ = a₁ + (n − 1)d; Sₙ = n(a₁ + aₙ)/2.',
+'Чтобы перейти от первого члена к n-му, прибавим разность n − 1 раз. Если записать сумму от начала и с конца, каждая пара даёт a₁ + aₙ.',
+'Не прибавляй разность n раз: от первого до n-го члена n − 1 переходов.',['Посчитай число переходов.','Вычисли разность через начальный и конечный члены.','Найди последний член и используй формулу суммы.'],(d,r)=>{
+ const a=r(-10,15),k=r(1,8)*(r(0,1)?1:-1),n=r(3,11),z=a+(n-1)*k,s=n*(a+z)/2,diagram=scTable(['№','1','2','3',n],[['Член',a,a+k,a+2*k,z]]);
+ if(d===0)return uaQ('a₁ = '+a+', d = '+k+', n = '+n+'. Найди aₙ.',z,'aₙ = a₁ + (n − 1)d.',[a+' + ('+n+' − 1) × '+uaN(k),a+uaS((n-1)*k)+' = '+z],z+' − '+a+' = '+(n-1)*k,diagram);
+ if(d===1)return uaQ('a₁ = '+a+', aₙ = '+z+', n = '+n+'. Найди d.',k,'d = (aₙ − a₁)/(n − 1).',[z+' − '+uaN(a)+' = '+(z-a),(z-a)+' ÷ '+(n-1)+' = '+k],a+' + '+(n-1)+' × '+uaN(k)+' = '+z,diagram);
+ return uaQ('a₁ = '+a+', d = '+k+', n = '+n+'. Найди сумму первых n членов.',s,'Sₙ = n(a₁ + aₙ)/2.', ['aₙ = '+a+' + '+(n-1)+' × '+uaN(k)+' = '+z,'Sₙ = '+n+' × ('+a+' + '+uaN(z)+') ÷ 2 = '+s],Array.from({length:n},(_,j)=>uaN(a+j*k)).join(' + ')+' = '+s,diagram);
+});
+uaRegister(107,'Геометрическая прогрессия — последовательность, в которой каждый следующий член получается умножением на постоянный знаменатель q. bₙ = b₁qⁿ⁻¹; при q ≠ 1 сумма Sₙ = b₁(qⁿ − 1)/(q − 1); при q = 1 Sₙ = nb₁.',
+'Умножение Sₙ на q сдвигает ряд на один член. Вычитая Sₙ из qSₙ, получаем (q − 1)Sₙ = b₁(qⁿ − 1).',
+'Не путай знаменатель q с разностью соседних членов.',['Посчитай количество умножений.','Раздели соседний член на предыдущий ненулевой.','Подставь первый член, знаменатель и количество членов.'],(d,r)=>{
+ const a=r(1,8),q=r(2,5)*(r(0,3)===0?-1:1),n=r(3,6),z=a*q**(n-1),s=a*(q**n-1)/(q-1),diagram=scTable(['№','1','2','3',n],[['Член',a,a*q,a*q*q,z]]);
+ if(d===0)return uaQ('b₁ = '+a+', q = '+q+', n = '+n+'. Найди bₙ.',z,'bₙ = b₁qⁿ⁻¹.',[a+' × '+uaN(q)+uaSup(n-1)+' = '+a+' × '+uaN(q**(n-1))+' = '+z],a*q**(n-2)+' × '+uaN(q)+' = '+z,diagram);
+ if(d===1)return uaQ('b₁ = '+a+', b₂ = '+a*q+'. Найди q.',q,'q = b₂/b₁.',[a*q+' ÷ '+a+' = '+q],a+' × '+uaN(q)+' = '+a*q,diagram);
+ return uaQ('b₁ = '+a+', q = '+q+', n = '+n+'. Найди сумму первых n членов.',s,'Sₙ = b₁(qⁿ − 1)/(q − 1).',[uaN(q)+uaSup(n)+' = '+q**n,'Sₙ = '+a+' × ('+q**n+' − 1) ÷ '+uaN(q-1),'= '+a*(q**n-1)+' ÷ '+uaN(q-1)+' = '+s],Array.from({length:n},(_,j)=>uaN(a*q**j)).join(' + ')+' = '+s,diagram);
+});
+uaRegister(108,'Квадратичная функция y = ax² + bx + c (a ≠ 0) имеет график — параболу. Вершина: x₀ = −b/(2a), y₀ = f(x₀). При a > 0 ветви направлены вверх, при a < 0 — вниз.',
+'Выделим полный квадрат: y = a(x + b/(2a))² + c − b²/(4a). Квадрат равен нулю в вершине.',
+'Вычислив x вершины, не забудь подставить его в исходную функцию для нахождения y.',['Подставь значение x.','Найди x₀ по коэффициентам.','Подставь x₀ в функцию.'],(d,r)=>{
+ const a=r(1,4)*(r(0,1)?1:-1),h=r(-3,3),v=r(-8,8),b=-2*a*h,c=a*h*h+v,x=r(-4,4),fn=t=>a*t*t+b*t+c,eq='y = '+uaQuad(a,b,c),g=uaGraph(fn,[[h-1,fn(h-1)],[h,v],[h+1,fn(h+1)]],'График параболы');
+ if(d===0)return uaQ(eq+'. Найди y при x = '+x+'.',fn(x),'Подставь x и соблюдай порядок действий.',[a+' × '+uaN(x)+'²'+uaS(b*x)+uaS(c),a*x*x+uaS(b*x)+uaS(c)+' = '+fn(x)],'Точка ('+x+'; '+fn(x)+') удовлетворяет формуле.',g);
+ if(d===1)return uaQ(eq+'. Найди x вершины.',h,'x₀ = −b/(2a).',[(-b)+' ÷ '+uaN(2*a)+' = '+h], 'Значения при x = '+(h-1)+' и x = '+(h+1)+' равны '+fn(h+1)+'.',g);
+ return uaQ(eq+'. Найди y вершины.',v,'Сначала x₀ = −b/(2a), затем y₀ = f(x₀).',[(-b)+' ÷ '+uaN(2*a)+' = '+h,a+' × '+uaN(h)+'²'+uaS(b*h)+uaS(c),a*h*h+uaS(b*h)+uaS(c)+' = '+v],'Вершина ('+h+'; '+v+'); соседние симметричные точки дают '+fn(h+1)+'.',g);
+});
+uaRegister(109,'При равновозможных исходах вероятность события P = m/n, где m — число благоприятных исходов, n — число всех исходов. Вероятность лежит от 0 до 1; в процентах умножаем на 100.',
+'Все n исходов имеют одинаковую вероятность 1/n. Суммируя m таких вероятностей, получаем m/n.',
+'Знаменатель — все возможные исходы, а не только неблагоприятные.',['Посчитай все исходы и благоприятные.','Переведи дробь в проценты.','Найди противоположное событие через разность.'],(d,r)=>{
+ const n=scPick(r,[10,20,25,50,100]),m=r(1,n-1);
+ if(d===0)return uaQ('Из '+n+' жетонов '+m+' зелёных. Найди вероятность вытянуть зелёный в виде десятичной дроби.',m/n,'P = m/n.',[m+' ÷ '+n+' = '+uaF(m/n)],uaF(m/n)+' × '+n+' = '+m,scStrip(n,m));
+ if(d===1)return uaQ('Из '+n+' билетов '+m+' выигрышных. Найди вероятность выигрыша в процентах.',100*m/n,'P = m/n × 100%.',[m+' ÷ '+n+' × 100 = '+100*m/n],100*m/n+'% + '+100*(n-m)/n+'% = 100%.',scStrip(n,m));
+ return uaQ('В коробке '+n+' шаров, из них '+m+' красных. Найди вероятность вытянуть не красный в процентах.',100*(n-m)/n,'P(не A) = 1 − P(A).',[n+' − '+m+' = '+(n-m),(n-m)+' ÷ '+n+' × 100 = '+100*(n-m)/n],m+' + '+(n-m)+' = '+n+'; вероятности суммируются до 100%.',scStrip(n,n-m));
+});
+uaRegister(137,'Квадратное неравенство решают методом интервалов: находят корни, отмечают их на числовой прямой, определяют знак выражения на каждом промежутке. Для параболы с a > 0 и двумя различными корнями знак положительный вне корней и отрицательный между ними.',
+'У произведения a(x − x₁)(x − x₂) знак определяется знаками множителей. Между различными корнями множители противоположны; вне корней — одинаковы.',
+'При строгом знаке корни исключаются, при нестрогом включаются.',['Найди корни и отметь интервалы.','Подставь число в каждый множитель.','Проверь знак произведения и включение границ.'],(d,r)=>{
+ const a=r(-9,4),b=a+r(2,10),x=r(a-3,b+3),eq='(x'+uaS(-a)+')(x'+uaS(-b)+')',p=(x-a)*(x-b);
+ if(d===0){const inside=r(0,1)===0,ans=inside?'Между корнями':'Вне корней';return uaQ(eq+' '+(inside?'&lt;':'>')+' 0. Где лежат решения?',ans,'При a > 0 знак меняется в каждом простом корне.', ['x₁ = '+a+', x₂ = '+b,'На интервалах знаки: +, −, +',inside?'Решение: '+a+' < x < '+b:'Решение: x < '+a+' или x > '+b],'В корнях значение 0, строгий знак их исключает.',uaInterval(a,b,inside,false),uaChoose(ans,['Между корнями','Вне корней','Только в корнях']));}
+ if(d===1)return uaQ(eq+'. Найди значение при x = '+x+'.',p,'Подставляем x.', ['('+x+' − '+uaN(a)+') × ('+x+' − '+uaN(b)+')',uaN(x-a)+' × '+uaN(x-b)+' = '+p], 'Знаки множителей дают '+(p<0?'отрицательное':p>0?'положительное':'нулевое')+' значение.');
+ return uaQ('Является ли x = '+x+' решением '+eq+' ≤ 0?',p<=0?'Да':'Нет','При ≤ 0 выбираем отрезок между корнями включительно.', ['x₁ = '+a+', x₂ = '+b,uaN(x-a)+' × '+uaN(x-b)+' = '+p],p+(p<=0?' ≤ 0. Подходит.':' > 0. Не подходит.'),uaInterval(a,b,true,true),['Да','Нет']);
+});
+uaRegister(138,'Систему нелинейных уравнений можно решить подстановкой, исключением переменной или разложением выражения на множители. Каждая найденная пара проверяется в обоих уравнениях.',
+'Подстановка заменяет переменную равным ей выражением. Разность квадратов x² − y² = (x − y)(x + y) позволяет перейти к линейной системе, если x + y ≠ 0.',
+'Не дели на выражение, если оно может быть нулём; при необходимости отдельно рассмотри этот случай.',['Подставь известное значение x.','Разложи разность квадратов.','Найди сумму и разность, затем реши линейную систему.'],(d,r)=>{
+ const x=r(2,14),y=r(1,12),c=r(1,9),s=x+y,p=x*x-y*y;
+ if(d===0)return uaQ('Система: x = '+x+'; y = x² + '+c+'. Найди y.',x*x+c,'Метод подстановки.', [x+'² + '+c+' = '+x*x+' + '+c+' = '+(x*x+c)],'Пара ('+x+'; '+(x*x+c)+') удовлетворяет обоим уравнениям.');
+ return uaQ('Система: x + y = '+s+'; x² − y² = '+p+'. Найди '+(d===1?'x − y':'x')+'.',d===1?x-y:x,'Разность квадратов: (x − y)(x + y).',[ '(x − y) × '+s+' = '+p,'x − y = '+p+' ÷ '+s+' = '+(x-y),...(d===2?['2x = '+s+' + '+uaN(x-y)+' = '+2*x,'x = '+x,'y = '+s+' − '+x+' = '+y]:[])],x+' + '+y+' = '+s+'; '+x+'² − '+y+'² = '+p);
+});
+uaRegister(139,'Правило произведения: если первый выбор возможен a способами, а после каждого из них второй — b способами, всего ab вариантов. При выборе разных участников без повторений число доступных участников уменьшится на один после каждого выбора.',
+'Каждому варианту первого выбора соответствует группа из b вариантов второго; группы не пересекаются. Сумма a одинаковых групп равна ab.',
+'Для разных ролей порядок важен. При выборе неупорядоченной группы пришлось бы учитывать повторы перестановок.',['Перемножь число вариантов.','Уменьши число вариантов второй роли на 1.','Уменьшай число вариантов для каждой следующей роли.'],(d,r)=>{
+ const a=r(4,14),b=r(2,11),f=d===0?[a,b]:d===1?[a,a-1]:[a,a-1,a-2],p=f.reduce((x,y)=>x*y,1);
+ return uaQ(d===0?'Есть '+a+' видов блокнотов и '+b+' видов ручек. Сколько комплектов из одного блокнота и одной ручки?':d===1?'Из '+a+' участников выбирают капитана и заместителя. Сколько вариантов, если люди различны?':'Из '+a+' участников выбирают трёх на разные роли без повторений. Сколько вариантов?',p,'Правило произведения.',[f.join(' × ')+' = '+p],p+' ÷ '+f[0]+' = '+f.slice(1).reduce((x,y)=>x*y,1)+' варианта для каждого первого выбора.',scTable(f.map((_,i)=>'Выбор '+(i+1)),[f]));
+});
+uaRegister(140,'Основное тригонометрическое тождество: sin²α + cos²α = 1. tg α = sin α / cos α при cos α ≠ 0. Для острого угла синус и косинус положительны.',
+'На единичной окружности точка (cos α; sin α) удовлетворяет уравнению x² + y² = 1. Это даёт тождество для любого угла.',
+'Из sin²α нельзя всегда извлекать только положительный корень: знак зависит от четверти. В этих задачах угол острый.',['Вычти квадрат синуса из 1.','Вычти квадрат косинуса и извлеки положительный корень.','Раздели синус на косинус.'],(d,r)=>{
+ const [a,b,c]=ugTriple(r,d),u=uaFrac(a,c),v=uaFrac(b,c),t=uaFrac(a,b),a2=uaFrac(b*b,c*c);
+ return uaQ(d===0?'Острый угол α, sin α = '+u+'. Найди cos²α в виде дроби.':d===1?'Острый угол α, cos α = '+v+'. Найди sin α в виде дроби.':'sin α = '+u+', cos α = '+v+'. Найди tg α в виде дроби.',d===0?a2:d===1?u:t,'sin²α + cos²α = 1; tg α = sin α/cos α.',d===0?['1 − ('+a+'/'+c+')² = ('+c*c+' − '+a*a+')/'+c*c,'= '+b*b+'/'+c*c+' = '+a2]:d===1?['1 − ('+b+'/'+c+')² = ('+c*c+' − '+b*b+')/'+c*c,'sin α = √('+a*a+'/'+c*c+') = '+a+'/'+c+' = '+u]:['('+a+'/'+c+') ÷ ('+b+'/'+c+')','='+a+'/'+b+' = '+t],a*a+' + '+b*b+' = '+c*c,ugRight(b,a,c,'','Острый угол при нижней правой вершине'),uaChoose(d===0?a2:d===1?u:t,[u,v,t,uaFrac(c,a),uaFrac(a*a,c*c)]));
+});
+
 loadLearner();loadResumeMap();loadTraining();const savedAtStartup=savedProfiles();const pickAtStartup=!directProfileOpen&&(savedAtStartup.length>1||(!learner&&savedAtStartup.length>0));if(pickAtStartup)profileChooser(false);else{if(directProfileOpen&&learner)tab='profile';home();}
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
 if(!pickAtStartup&&!directProfileOpen)showStartupResume();
@@ -5539,7 +5857,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.11.0';
+const APP_VERSION = '2.0.13.1';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
