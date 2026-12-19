@@ -978,6 +978,7 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .math-visual-controls label{display:block;font-size:14px;font-weight:600}
 .math-visual-controls label>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .math-visual-controls output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.math-visual-controls select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);font:inherit;box-sizing:border-box}
 .math-visual-controls input[type=range]{display:block;width:100%;min-height:44px;box-sizing:border-box;accent-color:#438653;margin:0;touch-action:pan-y}
 #app .math-visual-reset{font-size:14px;min-height:44px;margin:8px 0 0}
 #app #formula-open{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 12px;border:1px solid var(--area-tint);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;width:100%;margin:0 0 12px;cursor:pointer}
@@ -1022,6 +1023,7 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .daily-goal-dialog .daily-lesson-track{display:block;height:8px;border-radius:8px;background:#42835a38;overflow:hidden;margin-bottom:12px}
 .daily-goal-dialog .daily-lesson-track>span{display:block;height:100%;background:#438653}
 .daily-goal-dialog #goal-close{min-height:44px}
+.mistake-guidance{margin:10px 0;padding:8px 10px;border-inline-start:3px solid currentColor;border-radius:3px;font-size:calc(14px * var(--study-scale));line-height:1.4;overflow-wrap:anywhere}.mistake-guidance b{display:block;margin-bottom:3px}
 /* Checked exercises keep the same action visible while explanations remain scrollable. */
 #app .number-pad[hidden]{display:none!important}
 body.noTabs #app .answer-advance{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(492px,calc(100% - 28px));margin:0;min-height:52px;z-index:5;box-shadow:0 0 0 6px var(--learning-bg,var(--paper)),0 5px 16px #0003}
@@ -1050,6 +1052,26 @@ body.noTabs #app:has(.answer-advance){padding-bottom:calc(110px + env(safe-area-
 .school-grid{display:grid;gap:2px;width:min(100%,190px);margin:10px auto}
 .school-grid i{aspect-ratio:1;border:1px solid var(--soft);background:var(--paper)}
 .school-column{font-family:monospace;white-space:pre;overflow-x:auto;color:var(--ink);margin:8px 0;line-height:1.45}
+</style><style>
+/* Feedback integrates with the existing theme and touch targets. */
+.feedback-settings{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:16px}
+.feedback-settings h2{font-size:17px;margin:0 0 4px}
+.feedback-row{display:grid;grid-template-columns:24px 1fr 16px;align-items:center;gap:9px;width:100%;min-height:49px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;padding:8px 0;cursor:pointer}
+.feedback-row:first-of-type{border-top:0}.feedback-row>span:last-child{color:var(--soft);font-size:22px;text-align:right}.feedback-bug svg{color:var(--bad)}.feedback-idea svg{color:#b79035}.feedback-review svg{color:var(--ok)}
+.feedback-flag{display:grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--soft);cursor:pointer}
+#app>.dashhead>.feedback-flag{grid-column:1;grid-row:1;justify-self:start}
+.practice-progress>.feedback-flag{margin-left:auto}.practice-segments{min-width:0}.practice-segments i{min-width:0}
+.feedback-review-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.feedback-review-head>.sub{margin:0}
+.feedback-dialog{max-height:85vh;max-height:85dvh}
+.feedback-dialog form{display:grid;gap:9px;min-width:0}
+.feedback-privacy,.feedback-counter{font-size:13px;line-height:1.4;color:var(--soft);margin:0}.feedback-counter{text-align:right}
+.feedback-context{border:1px solid var(--line);background:var(--paper);padding:9px;border-radius:10px;font-size:13px;overflow-wrap:anywhere}.feedback-context p{margin:4px 0 0;max-height:88px;overflow-y:auto}
+.feedback-dialog textarea{box-sizing:border-box;min-height:100px;max-width:100%;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;padding:10px;resize:vertical}
+.feedback-dialog .btn{margin:0;min-height:44px}
+.feedback-dialog .btn:disabled{opacity:.5;cursor:not-allowed}
+.feedback-dialog [hidden]{display:none!important}
+.feedback-rating{display:flex;flex-wrap:wrap;gap:5px;border:0;margin:0;padding:0;min-width:0}.feedback-rating legend{font-weight:600;margin-bottom:6px}.feedback-rating label{display:flex;flex:1;min-width:44px;align-items:center;justify-content:center;gap:3px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:4px;font-size:13px;cursor:pointer}.feedback-rating input{margin:0;accent-color:var(--gold)}.feedback-rating label:has(input:checked){border-color:var(--gold)}
+#feedback-turnstile{min-width:0;overflow:hidden}#feedback-status{font-size:14px;margin:0;line-height:1.4}.feedback-success{color:var(--ok);font-weight:600;line-height:1.5}
 </style></head>
 <body>
 <div id="startup-fallback" style="max-width:480px;margin:32px auto;padding:20px;text-align:center" role="status"><h2>Математика с нуля</h2><p id="startup-message">Загрузка приложения…</p><button class="btn alt" onclick="location.reload()">Повторить загрузку</button></div>
@@ -1506,10 +1528,10 @@ function planLesson(grade,count){
  const weak=assessmentWeak().filter(i=>ids.includes(i));
  const stats=i=>learning.topics[i]||{total:0,correct:0};
  const rate=i=>stats(i).correct/Math.max(stats(i).total,1);
- const familiar=ids.filter(i=>stats(i).total||masteredLevel(i)>=0||assessment?.answers?.some(x=>x.ok&&x.i===i));
+ const familiar=ids.filter(i=>stats(i).total||learning.adaptive[i]?.recent.length||masteredLevel(i)>=0||assessment?.answers?.some(x=>x.ok&&x.i===i));
  const reviewQueue=dueReviews(grade),due=reviewQueue.map(x=>x.i);
- const difficult=familiar.filter(i=>stats(i).total>=2&&rate(i)<.75).sort((a,b)=>rate(a)-rate(b));
- const unfinished=ids.filter(i=>masteredLevel(i)<2&&!(stats(i).total>=5&&rate(i)>=.8));
+ const difficult=familiar.filter(i=>learning.adaptive[i]?adaptiveStruggling(i):stats(i).total>=2&&rate(i)<.75).sort((a,b)=>Number(adaptiveStruggling(b))-Number(adaptiveStruggling(a))||rate(a)-rate(b));
+ const unfinished=ids.filter(i=>learning.adaptive[i]?!adaptiveReady(i):masteredLevel(i)<2&&!(stats(i).total>=5&&rate(i)>=.8));
  const last=resumeMap[grade]?.i;
  const focus=difficult[0]??errors[0]?.i??weak.find(i=>unfinished.includes(i))??
    (unfinished.includes(last)?last:null)??(unfinished.includes(assessment?.recommended)?assessment.recommended:null)??
@@ -1525,10 +1547,9 @@ function planLesson(grade,count){
  for(let k=0;k<size;k++){
   const item=errors.find(x=>!chosen.some(y=>y.q[0]===x.q[0]));
   if(item){chosen.push(item);add(item.i,item.q[4]?.level??0,1);}
-  else{const i=repeat[k%repeat.length];add(i,Math.max(0,masteredLevel(i)),4);}
+  else{const i=repeat[k%repeat.length];add(i,Math.min(Math.max(0,masteredLevel(i)),recommendLevel(i)),4);}
  }
- const base=Math.max(0,masteredLevel(focus));
- const d=stats(focus).total>=3&&rate(focus)<.6?0:Math.min(2,base+(masteredLevel(focus)>=0&&rate(focus)>=.8?1:0));
+ const d=recommendLevel(focus);
  for(let k=0;k<2*size;k++)add(focus,d,2);
  for(let k=0;k<size;k++)add(focus,d,3);
  // Reserve two independent questions per due topic, without removing saved mistakes or the final check.
@@ -1543,20 +1564,21 @@ function planLesson(grade,count){
  const reason=difficult.includes(focus)||errors.some(e=>e.i===focus)?'Потренируем то, что пока вызывает трудности.':
  weak.includes(focus)?'Тему подсказал входной тест.':last===focus?'Продолжим начатую тему.':
  !familiar.length?'Начнём с простых заданий выбранного класса.':'Закрепим материал и продолжим программу класса.';
- return {grade,count,focus,topics,chosen,reason};
+ return {grade,count,focus,topics,chosen,reason,level:d};
 }
 // Only future, generated items may change. Previously missed examples stay intact.
 function lessonVariant(i,d,qs,n,target,retry){
  const avoid=new Set(qs.filter((_,k)=>k!==target).map(q=>q[0]));
  const shape=q=>String(q[0]).replace(/<[^>]*>/g,' ').replace(/\d+(?:[.,]\d+)?/g,'#').replace(/\s+/g,' ').trim();
- const pattern=shape(qs[n]);
+ const pattern=shape(qs[n]),family=mistakeModel(i,qs[n])?.family,method=reviewMethod(i,qs[n]);
+ const recent=new Set((learning.adaptive[i]?.recent||[]).map(a=>a[2]));
  let best=null,rank=-1;
  for(let k=0;k<64;k++){
   const q=d?H[i][d-1]():L[i].g();
   if(q[0]===qs[n][0]||q[0]===qs[target-1][0]||q[0]===qs[target+1]?.[0])continue;
-  const score=(avoid.has(q[0])?0:2)+(!retry||shape(q)===pattern?1:0);
+  const score=(avoid.has(q[0])?0:8)+(!retry||(family?mistakeModel(i,q)?.family===family:reviewMethod(i,q)===method||shape(q)===pattern)?4:0)+(recent.has(adaptiveKey(q))?0:1);
   if(score>rank){best=q;rank=score;}
-  if(score===3)break;
+  if(score===13)break;
  }
  return best;
 }
@@ -1564,22 +1586,23 @@ function adaptLesson(mode,qs,n){
  const {topics,results}=mode,current=topics[n];
  const {i,d}=current;
  const success=results[n]===1;
- let streak=1;
+ let streak=1;const unique=new Set([adaptiveKey(qs[n])]);
  for(let k=n-1;k>=0;k--){
   const prev=topics[k];
   if(prev.i!==i)continue;
   if(prev.d!==d||(results[k]===1)!==success)break;
-  streak++;
+  const key=adaptiveKey(qs[k]);if(!success||!unique.has(key))streak++;unique.add(key);
  }
- const target=topics.findIndex((t,k)=>k>n&&t.i===i&&t.phase!==1&&t.phase!==5);
+ const target=topics.findIndex((t,k)=>k>n&&t.i===i&&[2,3,4].includes(t.phase));
  if(target<0)return;
  const next=topics[target];
- let level=d,reason='';
- if(success&&streak>=3&&d<2){level++;reason='up';}
- else if(!success&&streak>=2){level=Math.max(0,d-1);reason=d?'down':'rule';}
- else if(!success)reason=results[n]===2?'practice':'retry';
- // Keep the planned progression from a warm-up or a preserved error to the main topic.
- else if(current.phase<2||current.phase===4)return;
+ let level=next.d,reason='';
+ if(success&&streak>=3&&d<2&&(next.d<=d||[2,3].includes(current.phase))){level=d+1;reason='up';}
+ else if(!success&&streak>=2){level=Math.min(next.d,Math.max(0,d-1));reason=d?'down':'rule';}
+ else if(!success){level=Math.min(d,next.d);reason=results[n]===2?'practice':'retry';}
+ // A successful warm-up or saved review must not overwrite a harder planned exercise.
+ else if(current.phase===2||current.phase===3)level=d;
+ else return;
  if(!reason&&level===next.d)return;
  const question=lessonVariant(i,level,qs,n,target,!success);
  if(!question)return;
@@ -1589,7 +1612,7 @@ function adaptLesson(mode,qs,n){
 }
 function showLessonChange(step){
  const message={
-  up:'Три верных ответа подряд по этой теме. Попробуй задание сложнее.',
+  up:'Три разных задания решены самостоятельно. Попробуй задание сложнее.',
   down:'Попробуй задание попроще. Можно сначала повторить правило.',
   rule:'Давай повторим правило и попробуем ещё раз.',
   retry:'Попробуй ещё одно задание по этой теме.',
@@ -1770,7 +1793,7 @@ function openLesson(count){
  }).join('');
  const y=$e('lesson-start')?window.scrollY:0;
  nav(1);tab='ex';mark();
- $.innerHTML='<h1>Урок на сегодня</h1><div class="card lesson-plan">'+dailyLessonProgress()+'<small>'+grade+' класс · '+count+' '+taskWord(count)+'</small><h2>'+safeName(L[focus].t)+'</h2><p>'+reason+'</p>'+
+ $.innerHTML='<h1>Урок на сегодня</h1><div class="card lesson-plan">'+dailyLessonProgress()+'<small>'+grade+' класс · '+count+' '+taskWord(count)+'</small><h2>'+safeName(L[focus].t)+'</h2><p>'+reason+'</p><p class="sub">Начальный уровень основной темы: <b>'+LV[plan.level].toLowerCase()+'</b>.'+(learning.adaptive[focus]?' Учтены последние ответы по разным заданиям.':'')+'</p>'+
  (topics.some(t=>t.phase===5)?'<p class="sub">Тем к повторению в этом уроке: '+new Set(topics.filter(t=>t.phase===5).map(t=>t.i)).size+'. По два задания на каждую.</p>':'')+
  '<div class="mix-levels" role="group" aria-label="Количество заданий">'+lessonSizes.map(n=>'<button type="button" data-lesson-size="'+n+'" aria-pressed="'+(n===count)+'">'+n+' заданий</button>').join('')+'</div>'+
  groups+'</div><button class="btn" id="lesson-start">Начать урок</button><p class="sub mid">Сложность меняется по ходу урока. Можно сделать перерыв и продолжить позже.</p>';
@@ -2133,7 +2156,7 @@ g1viz(15,'Дополняй 8 до десяти',n=>g1row(8,n)+'<p>8 + '+n+' = '+
 g1viz(g1clock,'Передвигай часовую стрелку',n=>clk(n,0,150)+'<p>'+n+' ч.</p>',1,12,3);
 g1viz(21,'Измерь отрезок',n=>'<svg viewBox="0 0 320 80" width="100%"><rect x="10" y="32" width="300" height="38" rx="4" fill="#D5AA56" opacity=".3"/>'+Array.from({length:11},(_,j)=>'<path d="M'+(10+j*30)+' 32v13" stroke="currentColor"/><text x="'+(10+j*30)+'" y="62" text-anchor="middle" font-size="11" fill="currentColor">'+j+'</text>').join('')+'<path d="M10 20H'+(10+n*30)+'" stroke="#648BA6" stroke-width="5" stroke-linecap="round"/></svg><p>Длина: '+n+' см.</p>',1,10,4);
 function g1lessonExtra(i){
- const v=G1VIS[i];
+ const v=VISUAL_TOPICS[i]&&L[i].sec==='geo'?null:G1VIS[i];
  const visual=v?'<div class="card"><b>Посмотри и попробуй</b><p class="sub">'+v.label+'</p>'+
  (v.choices?'<div class="division-choices" role="group" aria-label="'+v.label+'">'+v.choices.map(n=>'<button type="button" data-g1part="'+n+'" aria-pressed="'+(n===v.start)+'">'+n+'</button>').join('')+'</div>':'')+
  '<div id="g1visual" aria-live="polite">'+v.fn(v.start)+'</div>'+
@@ -3025,7 +3048,8 @@ function readStudy(key){try{const a=JSON.parse(profileStorage.getItem(key)||'[]'
 
 /* Local study history and spaced repetition. */
 const LEARNING_KEY='math-learning-v1', REVIEW_INTERVALS=[1,3,7,14,30];
-function blankLearning(){return {days:{},topics:{},review:{},cards:{}};}
+const ADAPT_WINDOW=24;
+function blankLearning(){return {days:{},topics:{},review:{},cards:{},adaptive:{}};}
 function dayOffset(n,base=new Date()){const d=new Date(base);d.setDate(d.getDate()+n);return ymd(d);}
 function cleanAnswerCounts(v){
  const total=v.total,correct=v.correct,valid=n=>Number.isSafeInteger(n)&&n>=0&&n<=total-correct;
@@ -3044,11 +3068,59 @@ function cleanLearning(raw){
  for(const [k,v] of pairs(raw.topics)){if(validId(k)&&v&&count(v.total)&&count(v.correct)&&v.correct<=v.total)out.topics[k]=cleanAnswerCounts(v);}
  for(const [k,v] of pairs(raw.cards))if(validId(k)&&Number.isInteger(v)&&v>=1&&v<=7)out.cards[k]=v;
  for(const [k,v] of pairs(raw.review)){if(validId(k)&&v&&validDate(v.due)&&Number.isInteger(v.step)&&v.step>=0&&v.step<REVIEW_INTERVALS.length&&Number.isInteger(v.level)&&v.level>=0&&v.level<=2)out.review[k]={due:v.due,step:v.step,level:v.level};}
+ for(const [k,v] of pairs(raw.adaptive)){
+  if(!validId(k)||!v||![0,1,2].includes(v.level)||!Array.isArray(v.recent))continue;
+  const recent=[],seen=new Set();
+  for(const a of v.recent.slice(-ADAPT_WINDOW).reverse()){
+   if(!Array.isArray(a)||a.length!==3||![0,1,2].includes(a[0])||![0,1,2].includes(a[1])||typeof a[2]!=='string'||!/^([0-9a-f]{8})$/.test(a[2]))continue;
+   const key=a[0]+':'+a[2];if(seen.has(key))continue;seen.add(key);recent.unshift(a.slice());
+  }
+  if(recent.length)out.adaptive[k]={level:v.level,recent};
+ }
  return out;
 }
 let learning=cleanLearning(readLocalObject(LEARNING_KEY));
 function saveLearning(){try{profileStorage.setItem(LEARNING_KEY,JSON.stringify(learning));}catch(e){}}
-function recordStudyAnswer(i,credited,matched=credited){
+// Historical recommendations are independent of stars, course unlocks and daily totals.
+function adaptiveKey(q){
+ const text=String(q[0]).replace(/\s+/g,' ').trim()+'|'+String(q[1]);
+ let hash=2166136261;for(let j=0;j<text.length;j++)hash=Math.imul(hash^text.charCodeAt(j),16777619);
+ return (hash>>>0).toString(16).padStart(8,'0');
+}
+function legacyLessonDifficulty(i){
+ const s=learning.topics[i]||{total:0,correct:0},rate=s.correct/Math.max(1,s.total),base=Math.max(0,reviewLevel(i));
+ return s.total>=3&&rate<.6?0:Math.min(2,base+(reviewLevel(i)>=0&&rate>=.8?1:0));
+}
+function recommendLevel(i){return learning.adaptive[i]?.level??legacyLessonDifficulty(i);}
+function adaptiveEvidence(row,d){
+ const recent=(row?.recent||[]).filter(a=>a[0]===d).slice(-5).map(a=>a[1]===1);
+ const last=n=>recent.slice(-n),all=(n,v)=>recent.length>=n&&last(n).every(x=>x===v);
+ return {ready:all(3,true)||(recent.length===5&&last(2).every(Boolean)&&recent.filter(Boolean).length>=4),
+  struggling:all(2,false)||(recent.length===5&&!recent.at(-1)&&recent.filter(x=>!x).length>=3)};
+}
+function adaptiveStruggling(i){
+ const row=learning.adaptive[i];return !!row&&adaptiveEvidence(row,row.recent.at(-1)?.[0]).struggling;
+}
+function adaptiveReady(i){
+ const row=learning.adaptive[i];return !!row&&!adaptiveStruggling(i)&&(adaptiveEvidence(row,2).ready||masteredLevel(i)===2&&row.level===2);
+}
+function recordAdaptiveAttempt(i,d,result,q){
+ if(!L[i]||![0,1,2].includes(d)||![0,1,2].includes(result)||!Array.isArray(q)||typeof q[0]!=='string')return;
+ const key=adaptiveKey(q),row=learning.adaptive[i]||(learning.adaptive[i]={level:legacyLessonDifficulty(i),recent:[]});
+ const index=row.recent.findIndex(a=>a[0]===d&&a[2]===key);
+ // Re-solving the very same exercise cannot supply another independent success.
+ if(index>=0){
+  const earlier=row.recent[index];
+  if(result===1||earlier[1]===result)return;
+  row.recent.splice(index,1);
+ }
+ row.recent.push([d,result,key]);if(row.recent.length>ADAPT_WINDOW)row.recent.shift();
+ const e=adaptiveEvidence(row,d);
+ if(result===1&&e.ready)row.level=Math.max(row.level,Math.min(2,d+1));
+ else if(result!==1&&e.struggling)row.level=Math.min(row.level,Math.max(0,d-1));
+}
+function recordStudyAnswer(i,credited,matched=credited,level=null,q=null){
+ recordAdaptiveAttempt(i,level,credited?1:matched?2:0,q);
  const date=ymd(new Date()),day=learning.days[date]||(learning.days[date]={total:0,correct:0}),topic=learning.topics[i]||(learning.topics[i]={total:0,correct:0});
  for(const row of [day,topic]){row.total++;if(credited)row.correct++;else if(matched)row.assisted=(row.assisted||0)+1;else row.wrong=(row.wrong||0)+1;}
  const keys=Object.keys(learning.days).sort();while(keys.length>366)delete learning.days[keys.shift()];saveLearning();
@@ -3228,9 +3300,116 @@ function reviewMethod(i,q){
  }
  return cardMethod(i,q).replace(/монет(?:а|ы)?/g,'монет');
 }
+// Match narrowly defined, independently calculable task forms. A wrong answer
+// is evidence of a possible mistake, not evidence of the learner's reasoning.
+function mistakeNumber(v){
+ if(typeof v!=='number'&&typeof v!=='string')return null;
+ const text=String(v).trim().replace(/−/g,'-').replace(',','.');
+ if(!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text))return null;
+ const n=Number(text);return Number.isFinite(n)&&Math.abs(n)<=1e12?n:null;
+}
+function mistakeEquals(a,b){return a!==null&&b!==null&&Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=Math.max(1e-9,Number.EPSILON*8*Math.max(Math.abs(a),Math.abs(b)));}
+function mistakeModel(i,q){
+ const text=String(q[0]).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/−|–/g,'-').replace(/\s+/g,' ').trim();
+ const expected=mistakeNumber(q[1]),fmt=v=>scFmt(Number(v.toPrecision(12))),num=mistakeNumber;
+ if(expected===null)return null;
+ let m;
+ const model=(family,actual,candidates)=>mistakeEquals(expected,actual)?{family,candidates:candidates.filter(c=>Number.isFinite(c.value)&&!mistakeEquals(c.value,actual))}:null;
+ const candidate=(code,value,tip)=>({code,value,tip});
+ const operation=(a,op,b)=>op==='+'?a+b:op==='-'?a-b:op==='×'||op==='·'?a*b:b!==0?a/b:NaN;
+ const signTip=(v)=>candidate('sign',-v,'Модуль результата совпал, но знак противоположный. Проверь знаки исходных чисел и знак действия.');
+ const N='(?:-?\\d+(?:[.,]\\d+)?)';
+ const simple=new RegExp('^\\(?('+N+')\\)?\\s*([+\\-×·÷:])\\s*\\(?('+N+')\\)?\\s*=\\s*\\?$');
+ // Parentheses must be paired, rather than silently accepting malformed input.
+ if(!/[()]/.test(text.replace(/\(-?\d+(?:[.,]\d+)?\)/g,''))&&(m=text.match(simple))){
+  const a=num(m[1]),b=num(m[3]),op=m[2],v=operation(a,op,b),signed=a<0||b<0;
+  const list=[];
+  if(signed)list.push(signTip(v));
+  if(!signed&&op==='-'&&a>=0&&b>=0)list.push(candidate('operation',a+b,'Ответ совпадает со сложением: '+fmt(a)+' + '+fmt(b)+' = '+fmt(a+b)+'. В задании стоит знак вычитания.'));
+  if(!signed&&op==='+'&&a>=b&&b>=0)list.push(candidate('operation',a-b,'Ответ совпадает с вычитанием: '+fmt(a)+' − '+fmt(b)+' = '+fmt(a-b)+'. Здесь нужно сложить числа.'));
+  if(!signed&&'×·'.includes(op))list.push(candidate('operation',a+b,'Ответ совпадает с суммой множителей: '+fmt(a)+' + '+fmt(b)+' = '+fmt(a+b)+'. Проверь, что требуется умножение.'));
+  if(!signed&&'÷:'.includes(op)&&b>0)list.push(candidate('operation',a*b,'Ответ совпадает с произведением: '+fmt(a)+' × '+fmt(b)+' = '+fmt(a*b)+'. Здесь нужно деление.'));
+  if(/[.,]/.test(m[1]+m[3])&&v!==0){
+   for(const factor of [10,100,1000]){list.push(candidate('decimal',v*factor,'Ответ отличается в '+factor+' раз. Проверь положение десятичной запятой.'),candidate('decimal',v/factor,'Ответ отличается в '+factor+' раз. Проверь положение десятичной запятой.'));}
+  }
+  return model('binary:'+op+':'+(signed?'signed':/[.,]/.test(m[1]+m[3])?'decimal':'natural'),v,list);
+ }
+ // Exactly three unsigned integer operands; compare school priority with
+ // left-to-right or ignoring brackets, using arithmetic rather than eval.
+ if((m=text.match(/^(\d+)\s*([+-])\s*(\d+)\s*([×·÷:])\s*(\d+)\s*=\s*\?$/))){
+  const a=+m[1],b=+m[3],c=+m[5],v=operation(a,m[2],operation(b,m[4],c)),wrong=operation(operation(a,m[2],b),m[4],c);
+  return model('priority:'+m[2]+m[4],v,[candidate('order',wrong,'Ответ совпадает с вычислением слева направо без учёта приоритета. Сначала выполни '+b+' '+m[4]+' '+c+', затем '+(m[2]==='+'?'сложение':'вычитание')+'.')]);
+ }
+ if((m=text.match(/^\((\d+)\s*([+-])\s*(\d+)\)\s*([×·÷:])\s*(\d+)\s*=\s*\?$/))){
+  const a=+m[1],b=+m[3],c=+m[5],v=operation(operation(a,m[2],b),m[4],c),wrong=operation(a,m[2],operation(b,m[4],c));
+  return model('brackets:left:'+m[2]+m[4],v,[candidate('order',wrong,'Такой результат получается, если не учитывать скобки. Первым действием вычисли '+a+' '+m[2]+' '+b+'.')]);
+ }
+ if((m=text.match(/^(\d+)\s*-\s*\((\d+)\s*([+-])\s*(\d+)\)\s*=\s*\?$/))){
+  const a=+m[1],b=+m[2],c=+m[4],v=a-operation(b,m[3],c),wrong=operation(a-b,m[3],c);
+  return model('brackets:right:'+m[3],v,[candidate('order',wrong,'Такой результат получается, если убрать скобки без изменения знаков. Сначала вычисли '+b+' '+m[3]+' '+c+'.')]);
+ }
+ if((m=text.match(/^(?:Найди |Сколько будет )?(\d+)% от (\d+)(?:[.?]| = \?)?$/i))){
+  const p=+m[1],a=+m[2],v=a*p/100;
+  return model('percent:part',v,[candidate('percent',a*p,'Ответ совпадает с умножением на число процентов без деления на 100. '+p+'% = '+fmt(p/100)+'.'),candidate('percent',a-v,'Ответ совпадает с оставшейся частью числа. Здесь нужно найти сами '+p+'%, а не остаток.')]);
+ }
+ if((m=text.match(/^(\d+)\/(\d+)\s+от\s+(\d+)[.?]?$/))||(m=text.match(/^Найди (\d+)\/(\d+) от (\d+)\.$/))){
+  const a=+m[1],b=+m[2],c=+m[3];if(!b)return null;
+  return model('fraction:part',a*c/b,[candidate('fraction',c/b,'Ответ совпадает с одной долей целого. После деления '+c+' на '+b+' нужно взять '+a+' таких долей.'),candidate('fraction',a*c,'Ответ совпадает с умножением без деления на знаменатель. Сначала раздели целое на '+b+'.')]);
+ }
+ if((m=text.match(/^(\d+(?:[.,]\d+)?)\s+(мм|см|дм|м|км|г|кг|ц|т|с|сек|мин|ч)\s*=\s*\?\s+(мм|см|дм|м|км|г|кг|ц|т|с|сек|мин|ч)$/))){
+  const units=[{мм:1,см:10,дм:100,м:1000,км:1000000},{г:1,кг:1000,ц:100000,т:1000000},{с:1,сек:1,мин:60,ч:3600}],u=units.find(o=>Object.prototype.hasOwnProperty.call(o,m[2])&&Object.prototype.hasOwnProperty.call(o,m[3]));
+  if(u){const a=num(m[1]),f=u[m[2]]/u[m[3]],v=a*f;return model('units:'+m[2]+':'+m[3],v,[candidate('units',a/f,'Ответ совпадает с переводом в обратном направлении. '+(f>=1?'1 '+m[2]+' = '+fmt(f)+' '+m[3]:'1 '+m[3]+' = '+fmt(1/f)+' '+m[2])+'. Проверь, какая единица требуется.')]);}
+ }
+ if((m=text.match(/^Длина (\d+) см, ширина (\d+) см\. Найди (площадь|периметр) \(см²?\)\.$/))||(m=text.match(/^Стороны прямоугольника (\d+) и (\d+) см\. Найди (периметр) \(см\)\.$/))){
+  const a=+m[1],b=+m[2],area=m[3]==='площадь',v=area?a*b:2*(a+b);
+  return model('rectangle:'+m[3],v,[candidate('formula',area?2*(a+b):a*b,area?'Ответ совпадает с периметром. Для площади перемножь длину и ширину: S = a × b.':'Ответ совпадает с площадью. Для периметра сложи длины всех четырёх сторон: P = 2 × (a + b).'),...(!area?[candidate('formula',a+b,'Ответ совпадает с суммой двух соседних сторон. У прямоугольника четыре стороны, поэтому сумму нужно удвоить.')]:[])]);
+ }
+ if((m=text.match(/^Углы при A и B равны (\d+)° и (\d+)°\. Найди угол C \(°\)\.$/))){
+  const a=+m[1],b=+m[2];if(a+b>=180)return null;
+  return model('triangle:third',180-a-b,[candidate('formula',a+b,'Ответ совпадает с суммой двух известных углов. Сумма трёх внутренних углов треугольника равна 180°. Вычти эту сумму из 180°.')]);
+ }
+ if((m=text.match(/^(?:(\d+)\s*×?\s*)?x\s*([+-])\s*(\d+)\s*=\s*(-?\d+)\. Найди x\.$/))){
+  const a=+(m[1]||1),b=(m[2]==='-'?-1:1)*+m[3],c=+m[4];
+  if(a>0)return model('linear:shift:'+m[2]+':'+(a===1?'one':'coefficient'),(c-b)/a,[candidate('equation',(c+b)/a,'Ответ совпадает с результатом переноса слагаемого без изменения знака. Выполни обратное действие в обеих частях уравнения.'),...(a>1?[candidate('equation',c-b,'Ответ совпадает с правой частью после первого шага. Чтобы получить x, раздели обе части на коэффициент '+a+'.')]:[])]);
+ }
+ if((m=text.match(/^Центральный угол (\d+)°\. Найди вписанный угол на той же дуге \(°\)\.$/))){
+  const a=+m[1];return model('circle:inscribed',a/2,[candidate('formula',a,'Ответ равен центральному углу. Вписанный угол, опирающийся на ту же дугу, вдвое меньше центрального.')]);
+ }
+ if((m=text.match(/^Вписанный угол (\d+)°\. Найди центральный угол на той же дуге \(°\)\.$/))){
+  const a=+m[1];return model('circle:central',2*a,[candidate('formula',a/2,'Ответ совпадает с половиной вписанного угла. Центральный угол на той же дуге вдвое больше вписанного.')]);
+ }
+ if((m=text.match(/^A\((-?\d+);\s*(-?\d+)\), B\((-?\d+);\s*(-?\d+)\)\. Найди координату ([xy]) середины\.$/))){
+  const a=+(m[5]==='x'?m[1]:m[2]),b=+(m[5]==='x'?m[3]:m[4]);
+  return model('midpoint:'+m[5],(a+b)/2,[candidate('formula',a+b,'Ответ совпадает с суммой соответствующих координат. Координата середины равна их среднему арифметическому: сумму раздели на 2.')]);
+ }
+ if((m=text.match(/^Диагонали ромба (\d+) и (\d+) см\. Найди площадь \(см²\)\.$/))){
+  const a=+m[1],b=+m[2];return model('rhombus:area',a*b/2,[candidate('formula',a*b,'Ответ совпадает с произведением диагоналей без деления на 2. Площадь ромба равна половине произведения диагоналей.')]);
+ }
+ if((m=text.match(/^\s*(\d+)\^(\d+)\s*=\s*\?$/))||(m=text.match(/^(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*=\s*\?$/))){
+  const a=+m[1],n=Number(m[2].replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)));
+  if(n<=12&&a>0)return model('power:natural',a**n,[candidate('power',a*n,'Ответ совпадает с умножением основания на показатель. Степень означает '+n+' одинаковых множителей '+a+'.')]);
+ }
+ if((m=text.match(/^√(\d+)\s*=\s*\?$/))){
+  const a=+m[1],v=Math.sqrt(a);
+  return model('root:square',v,[candidate('sign',-v,'Арифметический квадратный корень неотрицателен. Проверь знак результата.')]);
+ }
+ return null;
+}
+function mistakeGuidance(i,q,answer){
+ const model=mistakeModel(i,q),v=mistakeNumber(answer);
+ if(!model||v===null||mistakeEquals(v,mistakeNumber(q[1])))return null;
+ const matched=model.candidates.filter(c=>mistakeEquals(v,c.value));
+ // More than one matching explanation can be misleading; remain neutral.
+ return matched.length===1?matched[0]:null;
+}
+function mistakeFeedback(i,q,answer){
+ const clue=mistakeGuidance(i,q,answer);
+ return '<div class="mistake-guidance"><b>'+(clue?'Возможная ошибка':'На что обратить внимание')+'</b><div>'+scEsc(clue?clue.tip:'Сравни свои вычисления с разбором ниже.')+'</div></div>';
+}
+
 function reviewVariant(item){
  const {i,q}=item,{level,op,last}=reviewState(item);
- const method=reviewMethod(i,q),levels=level===null?[0,1,2]:[level];
+ const family=mistakeModel(i,q)?.family,method=reviewMethod(i,q),levels=level===null?[0,1,2]:[level];
  const norm=s=>String(s).replace(/\s+/g,' ').trim();
  const original=norm(q[0]),previous=norm(last);
  let best=null,score=-1;
@@ -3239,9 +3418,10 @@ function reviewVariant(item){
    const v=op&&FREE_IDS.includes(i)&&freeOperations(i).includes(op)?freeTask(i,{difficulty:d,op}):d?H[i][d-1]():L[i].g();
    const prompt=norm(v[0]);
    if(prompt===original||prompt===previous||!!v[3]!==!!q[3]||reviewMethod(i,v)!==method)continue;
-   const rank=Number(String(v[1])!==String(q[1]))+2*Number(!item.last||String(v[1])!==String(item.lastAnswer));
+   const sameFamily=!family||mistakeModel(i,v)?.family===family;
+   const rank=Number(String(v[1])!==String(q[1]))+2*Number(!item.last||String(v[1])!==String(item.lastAnswer))+4*Number(sameFamily);
    if(rank>score){best=v;score=rank;}
-   if(rank===3)return v;
+   if(rank===7)return v;
   }
   if(best)return best;
  }
@@ -3276,9 +3456,9 @@ function showAnswerAdvance(button,label,field){
  if(field){const pad=$.querySelector('.number-pad');if(pad)pad.hidden=true;}
 }
 function bindNumberPad(field,isDone,submit,changed=()=>{}){if(!field)return;field.onkeydown=e=>{if(e.key==='Enter')submit();};$.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(isDone())return;const k=b.dataset.key;if(k==='⌫')field.value=field.value.slice(0,-1);else if(k==='−')field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;else if(k===','){if(!/[.,]/.test(field.value))field.value+=',';}else if(field.value.length<24)field.value+=k;changed();});}
-function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);const item=items[n],q=displayQuestion(item.i,reviewVariant(item)),mc=q[3];
+function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);const item=items[n],raw=reviewVariant(item),q=displayQuestion(item.i,raw),mc=q[3];
  const prior=item.credit===1?1:0;let repeat=false;
- let selected=null,done=false,solutionViewed=false;$.innerHTML='<div class="page-context sound-head"><span>Работа над ошибками</span>'+SFX.quick()+'</div><p class="sub">Ошибка '+(n+1)+' из '+items.length+' · '+L[item.i].gr+' класс<br>'+L[item.i].t+'</p><div class="sub" id="review-score">Закрепление · '+prior+' из 2</div><div class="bar"><i id="review-bar" style="width:'+prior*50+'%"></i></div><div class="card review-help-card">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-review-option="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="review-answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml())+'<div id="review-feedback" aria-live="polite"></div><button class="btn" id="review-check">Проверить</button></div><button class="btn alt" id="b">К работе над ошибками</button>';animateQuestion($.querySelector('.review-help-card'));bindTopicHelp(item.i,q,null,()=>{
+ let selected=null,done=false,solutionViewed=false;$.innerHTML='<div class="page-context sound-head"><span>Работа над ошибками</span>'+SFX.quick()+'</div><p class="sub">Ошибка '+(n+1)+' из '+items.length+' · '+L[item.i].gr+' класс<br>'+L[item.i].t+'</p><div class="feedback-review-head"><div class="sub" id="review-score">Закрепление · '+prior+' из 2</div>'+feedbackFlag('Работа над ошибками',item.i,q)+'</div><div class="bar"><i id="review-bar" style="width:'+prior*50+'%"></i></div><div class="card review-help-card">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-review-option="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="review-answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml())+'<div id="review-feedback" aria-live="polite"></div><button class="btn" id="review-check">Проверить</button></div><button class="btn alt" id="b">К работе над ошибками</button>';animateQuestion($.querySelector('.review-help-card'));bindTopicHelp(item.i,q,null,()=>{
   if(done||solutionViewed)return;
   solutionViewed=true;item.credit=0;item.last=q[0];item.lastAnswer=String(q[1]);saveStudy();
   $e('review-score').textContent='Закрепление · 0 из 2';
@@ -3289,14 +3469,14 @@ function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.
  const score=cleared?2:repeat?1:0;
  $e('review-score').textContent='Закрепление · '+score+' из 2';
  $e('review-bar').style.width=(score*50)+'%';
- if(field){field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true);}opts.forEach(b=>{b.disabled=true;if(String(mc[+b.dataset.reviewOption])===String(q[1]))b.classList.add('right');else if(b.classList.contains('sel'))b.classList.add('wrong');});if(good&&!credited)markAssisted(field,opts);else animateAnswer(good,$.querySelector('.review-help-card'),field,opts);$e('review-feedback').innerHTML='<div class="fb '+(credited?'ok':good?'assisted':'no')+'">'+(good?(credited?(cleared?'Верно! Ошибка исправлена.':'Верно! Осталось ещё одно задание.'):'Ответ верный, но решение было открыто. Начни закрепление заново.'):'Правильный ответ: '+q[1])+'<small>'+q[2]+'</small></div>';if(!credited){
+ if(field){field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true);}opts.forEach(b=>{b.disabled=true;if(String(mc[+b.dataset.reviewOption])===String(q[1]))b.classList.add('right');else if(b.classList.contains('sel'))b.classList.add('wrong');});if(good&&!credited)markAssisted(field,opts);else animateAnswer(good,$.querySelector('.review-help-card'),field,opts);$e('review-feedback').innerHTML='<div class="fb '+(credited?'ok':good?'assisted':'no')+'">'+(good?(credited?(cleared?'Верно! Ошибка исправлена.':'Верно! Осталось ещё одно задание.'):'Ответ верный, но решение было открыто. Начни закрепление заново.'):'Правильный ответ: '+q[1]+mistakeFeedback(item.i,q,a))+'<small>'+q[2]+'</small></div>';if(!credited){
   const rule=document.createElement('button');rule.type='button';rule.className='btn alt';rule.id='review-rule';rule.textContent='Повторить правило';
   rule.onclick=()=>$e('topic-help').click();
   const retry=document.createElement('button');retry.type='button';retry.className='btn alt';retry.id='review-retry';retry.textContent='Попробовать ещё раз';
   retry.onclick=()=>reviewQuestion(items,n,correct,back);
   $e('review-feedback').append(rule,retry);
  }
- appendStepReview($e('review-feedback'));recordStudyAnswer(item.i,credited,good);if(tick())$e('review-feedback').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>');$.append(btn);showAnswerAdvance(btn,repeat?'Закрепить':n+1<items.length?'Дальше':'Результат',field);btn.focus({preventScroll:true});};bindNumberPad(field,()=>done,()=>btn.click());}
+ appendStepReview($e('review-feedback'));recordStudyAnswer(item.i,credited,good,raw===item.q?null:reviewState(item).level,raw);if(tick())$e('review-feedback').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>');$.append(btn);showAnswerAdvance(btn,repeat?'Закрепить':n+1<items.length?'Дальше':'Результат',field);btn.focus({preventScroll:true});};bindNumberPad(field,()=>done,()=>btn.click());}
 function reviewBackLabel(back){return back===workHome?'Упражнения':back===workErrors||back===mistakesPage||back.reviewList?'Мои ошибки':back===goHome?'Главная':'Результат тренировки';}
 function reviewFinish(total,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);SFX.play(correct===total?'finish':'tap');$.innerHTML='<div class="page-context">Работа над ошибками</div><h2>Результат повторения</h2><div class="card"><h2 class="mid">'+correct+' из '+total+'</h2><p>Исправлено ошибок: '+correct+'. Осталось ошибок: '+mistakes.length+'.<br>Осталось верных ответов: '+remainingReview(mistakes)+'.</p></div>'+(mistakes.length?'<button class="btn" id="review-more">Продолжить повторение<small class="result-detail">Осталось заданий: '+mistakes.length+'</small></button>':'')+'<button class="btn alt" id="b">К работе над ошибками</button>';motionClass($.querySelector('.card'),'motion-result');if($e('review-more'))$e('review-more').onclick=()=>{const next=mistakes.slice(0,back===goHome?5:10);if(next.length)reviewQuestion(next,0,0,back);else back();};mountPageBack('b',reviewBackLabel(back),back);}
 
@@ -3536,7 +3716,7 @@ function beginMix(settings){
  for(let n=0;n<settings.count;n++){
   if(!pool.length)pool.push(...settings.ids);
   const i=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
-  const d=settings.random?Math.max(0,masteredLevel(i)):settings.difficulty;
+  const d=settings.random?recommendLevel(i):settings.difficulty;
   topics.push({i,d});
  }
  const qs=trainingSeries(topics,({i,d})=>d?H[i][d-1]():L[i].g());
@@ -3646,12 +3826,12 @@ const GUIDE_ITEMS=[
  {id:'help',title:'Подсказки и решения',selector:'#topic-help',tip:'Нажми «?», чтобы прочитать правило или увидеть первый шаг. Балл сохранится. Если открыть полное решение до ответа, задание не засчитается.',body:'Нажми «?» и прочитай правило. Если пока не знаешь, с чего начать, выбери «Показать первый шаг». Вернись к заданию и попробуй решить его самостоятельно. «Показать решение» раскрывает решение именно этой задачи. Если посмотреть его до ответа, даже верный ответ не засчитается в самостоятельный результат.'},
  {id:'terms',title:'Термины в учебнике',selector:'.stagepanel:not([hidden]) .math-term',tip:'Подчёркнутые математические слова можно нажимать — откроется их определение.',body:'В учебнике и некоторых заданиях математические термины подчёркнуты. Нажми на слово, чтобы прочитать его значение, затем закрой окно и продолжи обучение.'},
  {id:'formulas',title:'Справочник формул',selector:'#formula-open',tip:'Найди формулу по названию или классу и посмотри пример.',body:'В разделе «Темы» открой справочник формул. Выбери класс кнопками 1–9 либо «Все», чтобы найти формулы по всем классам. Кнопка «К теме» открывает соответствующий урок.'},
- {id:'interactive-figure',title:'Интерактивный чертёж',selector:'.math-visual-controls input',tip:'Передвигай ползунок и наблюдай, как меняются рисунок и вычисления.',body:'В учебнике некоторые темы содержат интерактивный чертёж. Меняй параметры ползунками и наблюдай результат.'},
+ {id:'interactive-figure',title:'Интерактивный чертёж',selector:'.math-visual-controls [data-model-control]',tip:'Меняй параметры и наблюдай, как меняются рисунок и вычисления.',body:'В учебнике некоторые темы содержат интерактивный чертёж. Меняй параметры ползунками и наблюдай результат.'},
  {id:'glossary',title:'Словарь терминов',selector:'#math-glossary',tip:'Здесь собраны математические термины. Можно найти нужное слово и прочитать определение.',body:'Во вкладке «Темы» нажми «Словарь» вверху справа. Введи название термина в поиск или выбери его из списка.'},
  {id:'levels',title:'Уровни сложности',selector:'.lv',tip:'Начни с лёгкого уровня. Следующий откроется после четырёх самостоятельных верных ответов из пяти.',body:'В каждой теме есть лёгкий, средний и сложный уровни. За 3 самостоятельных верных ответа из 5 получишь одну звезду, за 4 — две, за 5 — три. Чтобы открыть следующий уровень, реши самостоятельно не менее 4 из 5 заданий. Во время тренировки можно переключаться между открытыми уровнями.'},
  {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на флажок, чтобы сохранить эту тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если снять флажок в списке, его можно вернуть до ухода со страницы.'},
  {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. Чтобы исправить ошибку, реши два задания подряд без ошибок и без просмотра полного решения.'},
- {id:'daily-lesson-ex',title:'Урок на сегодня',selector:'#my-lesson',tip:'Выбери класс и начни персональный урок. Здесь видна дневная цель.',body:'Открой «Урок на сегодня» во вкладке «Упражнения» после выбора класса. Здесь виден дневной прогресс всех тренировок. Длина урока подбирается по оставшейся цели, но можно выбрать 5, 10 или 20 заданий. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. После трёх самостоятельных ответов подряд по одной теме задание может стать сложнее. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
+ {id:'daily-lesson-ex',title:'Урок на сегодня',selector:'#my-lesson',tip:'Выбери класс и начни персональный урок. Здесь видна дневная цель.',body:'Открой «Урок на сегодня» во вкладке «Упражнения» после выбора класса. Здесь виден дневной прогресс всех тренировок. Длина урока подбирается по оставшейся цели, но можно выбрать 5, 10 или 20 заданий. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. Начальный уровень учитывает предыдущие ответы по теме. После трёх самостоятельных ответов подряд на разные задания одного уровня сложность может вырасти. Ответы после просмотра решения не повышают сложность. Обычные тренировки сохраняют выбранный уровень. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
  {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Изменить профиль», чтобы изменить имя или дату рождения. Возраст вычисляется автоматически; класс и прогресс при этом не меняются. Нажми «Сменить профиль», чтобы выбрать другого ученика. Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно. Чтобы удалить профиль, нажми значок корзины рядом с ним в списке. Свой профиль можно удалить также в разделе «Мой профиль». После подтверждения его данные удаляются без возможности отмены.'},
  {id:'goal-ex',title:'Ежедневная цель',selector:'#daily-goal-open',tip:'Нажми на шестерёнку, чтобы изменить количество заданий на день.',body:'В разделе «Упражнения» нажми строку «Дневная цель» в карточке «Урок на сегодня» и выбери 5, 10, 20 или 30 заданий. Цель можно менять в любое время. Счётчик учитывает выполненные задания всех тренировок, а прогресс по темам отдельно отражает верные ответы.'},
  {id:'progress',title:'Прогресс и повторение',selector:'#profile-progress',tip:'Здесь видны результаты обучения и темы, которые стоит повторить.',body:'Открой «Прогресс» в профиле. Здесь есть статистика за неделю, результаты по классам и список «Что стоит повторить». Нажми на рекомендованную тему, чтобы открыть её тренировку.'},
@@ -3802,6 +3982,110 @@ function initGuide(){
  document.addEventListener('close',guideSchedule,true);guideSchedule();
 }
 
+// Feedback is opt-in; only the displayed exercise context is attached, never profile data.
+const FEEDBACK_VERSION='2.0.17.0';
+const FEEDBACK_ENDPOINT='https://mantis-math-feedback.jonlofike.workers.dev/feedback';
+const FEEDBACK_SITEKEY='0x4AAAAAAG3p237B4EkrA3OV';
+const FEEDBACK_LABELS={bug:'Сообщить об ошибке',idea:'Предложить улучшение',review:'Оставить отзыв'};
+const FEEDBACK_ICONS={
+ bug:'<path d="M5 21V3m0 1c5-4 9 4 14 0v11c-5 4-9-4-14 0"/>',
+ idea:'<path d="M9 18h6m-5 4h4M8 14a6 6 0 1 1 8 0c-1 .8-1 1.8-1 2h-6c0-.2 0-1.2-1-2z"/>',
+ review:'<path d="m12 3 2.8 5.9 6.5.9-4.7 4.6 1.1 6.5-5.7-3-5.7 3 1.1-6.5-4.7-4.6 6.5-.9z"/>'
+};
+function feedbackIcon(type){return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+FEEDBACK_ICONS[type]+'</svg>';}
+function feedbackFlag(section,i,q=null){
+ return '<button type="button" class="feedback-flag" data-feedback-type="bug" data-feedback-section="'+safeName(section)+'" data-feedback-topic="'+i+'"'+(q?' data-feedback-problem="'+safeName(q[0])+'" data-feedback-options="'+safeName(JSON.stringify(q[3]||[]))+'"':'')+' title="Сообщить об ошибке" aria-label="Сообщить об ошибке" aria-haspopup="dialog">'+feedbackIcon('bug')+'</button>';
+}
+function feedbackSettings(){
+ return '<section class="card feedback-settings"><h2>Обратная связь</h2>'+Object.entries(FEEDBACK_LABELS).map(([type,label])=>'<button type="button" class="feedback-row feedback-'+type+'" data-feedback-type="'+type+'" data-feedback-section="Настройки">'+feedbackIcon(type)+'<span>'+label+'</span><span aria-hidden="true">›</span></button>').join('')+'</section>';
+}
+function feedbackPlain(html,max){
+ const doc=new DOMParser().parseFromString(String(html||''),'text/html');
+ doc.querySelectorAll('script,style').forEach(x=>x.remove());
+ doc.querySelectorAll('br,div,p,tr,td,li,pre,svg').forEach(x=>x.append(' '));
+ return (doc.body.textContent||'').replace(/\s+/g,' ').trim().slice(0,max);
+}
+function feedbackContext(trigger){
+ const data=trigger.dataset, topic=data.feedbackTopic===undefined?null:L[Number(data.feedbackTopic)];
+ const context={version:FEEDBACK_VERSION,section:data.feedbackSection||'Настройки'};
+ if(topic){context.grade=topic.gr;context.topic=feedbackPlain(topic.t,180);}
+ if(data.feedbackProblem){
+  let options=[];try{options=JSON.parse(data.feedbackOptions||'[]');}catch(e){}
+  const question=feedbackPlain(data.feedbackProblem,500);
+  const choices=Array.isArray(options)&&options.length?' · Варианты: '+options.map(x=>feedbackPlain(x,120)).join(' | '):'';
+  context.problem=(question+choices).slice(0,500);
+ }
+ return context;
+}
+let feedbackApiPromise=null;
+function feedbackApi(){
+ if(feedbackApiPromise)return feedbackApiPromise;
+ feedbackApiPromise=new Promise((resolve,reject)=>{
+  if(window.turnstile){resolve(window.turnstile);return;}
+  const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;
+  const fail=()=>{clearTimeout(timer);script.remove();reject(new Error('verification'));};
+  const timer=setTimeout(fail,15000);
+  script.onerror=fail;script.onload=()=>{clearTimeout(timer);if(window.turnstile)resolve(window.turnstile);else fail();};
+  document.head.append(script);
+ }).catch(e=>{feedbackApiPromise=null;throw e;});
+ return feedbackApiPromise;
+}
+function openFeedback(trigger){
+ if(document.getElementById('feedback-dialog'))return;
+ const type=trigger.dataset.feedbackType;if(!Object.prototype.hasOwnProperty.call(FEEDBACK_LABELS,type))return;
+ const context=feedbackContext(trigger),d=studyDialog(FEEDBACK_LABELS[type],trigger,'feedback-dialog');d.id='feedback-dialog';
+ const form=document.createElement('form');
+ form.innerHTML='<p class="feedback-privacy">Сообщение получит разработчик Mantis Math в Telegram. Не указывайте имя, возраст, телефон или другие личные данные.</p>'+
+  '<div class="feedback-context"><b>Будет приложено</b><p id="feedback-context"></p></div>'+
+  (type==='review'?'<fieldset class="feedback-rating"><legend>Оценка приложения</legend>'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="rating" value="'+n+'" required><span>'+n+' ★</span></label>').join('')+'</fieldset>':'')+
+  '<label for="feedback-message"><b>'+({bug:'Что не так?',idea:'Что можно улучшить?',review:'Ваш отзыв'})[type]+'</b></label><textarea id="feedback-message" rows="4" minlength="3" maxlength="1500" required placeholder="Напишите сообщение"></textarea><p class="feedback-counter" id="feedback-counter">0 / 1500</p>'+
+  '<p class="feedback-privacy">Для защиты от спама используется проверка Cloudflare. Отправка доступна при подключении к интернету.</p><button type="button" class="btn alt" id="feedback-verify">Пройти проверку</button><div id="feedback-turnstile"></div>'+
+  '<p id="feedback-status" class="sub" role="status" aria-live="polite"></p><button class="btn" type="submit" id="feedback-send" disabled>Отправить</button>';
+ d.append(form);
+ const el=id=>form.querySelector('#'+id),msg=el('feedback-message'),send=el('feedback-send'),verify=el('feedback-verify'),status=el('feedback-status'),widgetHost=el('feedback-turnstile');
+ el('feedback-context').textContent=[context.version,context.section,context.grade?context.grade+' класс':null,context.topic,context.problem].filter(Boolean).join(' · ');
+ let api=null,widget=null,token='',busy=false,closed=false,sent=false;
+ const update=()=>{send.disabled=busy||sent||!token||msg.value.trim().length<3||!form.checkValidity();};
+ msg.oninput=()=>{el('feedback-counter').textContent=msg.value.length+' / 1500';update();};form.onchange=update;update();
+ function removeWidget(){if(widget!==null&&api){try{api.remove(widget);}catch(e){}widget=null;}token='';}
+ function invalidate(message){token='';status.textContent=message;update();}
+ verify.onclick=async()=>{
+  if(closed||busy)return;verify.disabled=true;verify.hidden=true;status.textContent='Загрузка проверки…';removeWidget();
+  try{
+   api=await feedbackApi();if(closed)return;
+   await new Promise(resolve=>api.ready(resolve));if(closed)return;
+   widget=api.render(widgetHost,{sitekey:FEEDBACK_SITEKEY,action:'mantis_feedback',size:widgetHost.clientWidth<300?'compact':'flexible',theme:document.documentElement.dataset.theme==='dark'?'dark':'auto',
+    callback:t=>{if(!closed&&!sent){token=t;status.textContent='Проверка пройдена.';update();}},
+    'expired-callback':()=>{if(!closed&&!sent){invalidate('Срок проверки истёк. Пройдите её ещё раз.');verify.hidden=false;verify.disabled=false;}},
+    'error-callback':()=>{if(!closed&&!sent){invalidate('Не удалось пройти проверку. Проверьте интернет и повторите.');verify.hidden=false;verify.disabled=false;}},
+    'timeout-callback':()=>{if(!closed&&!sent){invalidate('Проверка заняла слишком много времени. Повторите.');verify.hidden=false;verify.disabled=false;}}
+   });
+  }catch(e){if(!closed){invalidate('Проверка недоступна. Попробуйте ещё раз.');verify.hidden=false;verify.disabled=false;}}
+ };
+ d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+ const close=d.querySelector('.topic-help-close');const originalClose=close.onclick;
+ close.onclick=()=>{if(!busy)originalClose();};
+ d.addEventListener('click',e=>{if(busy&&e.target===d)e.stopImmediatePropagation();},true);
+ d.addEventListener('close',()=>{closed=true;removeWidget();},{once:true});
+ form.onsubmit=async e=>{
+  e.preventDefault();if(busy||sent||!token||msg.value.trim().length<3||!form.checkValidity())return;
+  busy=true;close.disabled=true;verify.disabled=true;msg.readOnly=true;update();status.textContent='Отправляем…';
+  const payload={...context,type,message:msg.value.trim(),token};if(type==='review')payload.rating=Number(form.querySelector('input[name="rating"]:checked').value);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),23000);
+  try{
+   const response=await fetch(FEEDBACK_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'omit',signal:controller.signal});
+   const result=await response.json();if(!response.ok||result.ok!==true)throw new Error(result.error||'delivery');
+   sent=true;removeWidget();form.replaceChildren();
+   const thanks=document.createElement('p');thanks.className='feedback-success';thanks.setAttribute('role','status');thanks.textContent='Спасибо! Сообщение отправлено разработчику.';
+   const done=document.createElement('button');done.type='button';done.className='btn';done.textContent='Готово';done.onclick=()=>d.close();form.append(thanks,done);done.focus();
+  }catch(e){
+   removeWidget();status.textContent='Не удалось подтвердить отправку. Сообщение сохранено в форме; проверьте интернет и повторите проверку. Если сообщение уже дошло, повтор может создать дубликат.';verify.hidden=false;verify.disabled=false;
+  }finally{clearTimeout(timer);busy=false;close.disabled=false;msg.readOnly=false;if(!sent)update();}
+ };
+ showStudyDialog(d);
+}
+document.addEventListener('click',e=>{const trigger=e.target.closest?.('[data-feedback-type]');if(trigger)openFeedback(trigger);});
+
 function settingsGroup(key,tone,title,subtitle,primary,extra=''){
  const heading=primary.match(/<b class="setting-title">([\s\S]*?)<\/b>/);
  const svg=heading?heading[1].match(/<svg[\s\S]*?<\/svg>/)[0]:'';
@@ -3814,7 +4098,7 @@ function settingsTab(){
  settingsGroup('look','setting-look','Оформление и текст','Тема · Размер текста',appearanceSettings(),studySettings())+
  settingsGroup('effects','setting-sound','Звук и эффекты','Громкость · Вибрация · Анимации',SFX.settings(),HAPTIC.settings()+motionSettings())+
  settingsGroup('guide','setting-guide','Руководство и подсказки','Справка · Обучение интерфейсу',guideSettings().replace('<p class="sub">Как пользоваться приложением и его возможностями.</p>',''))+
- settingsGroup('updates','setting-updates','Обновления','Версия приложения',updates)+'</div>';
+ settingsGroup('updates','setting-updates','Обновления','Версия приложения',updates)+feedbackSettings()+'</div>';
  mountPageBack('settings-back','Главная',goHome,'Настройки',true);SFX.bind(); HAPTIC.bind();bindMotionSettings(); bindAppearance();bindStudySettings();bindGuideSettings();
  if(window.mathUpdates) window.mathUpdates.render();
 }
@@ -3892,21 +4176,159 @@ function mvAxes(labels=true){
  if(labels){s+=mvLine(48,96,276,96)+mvLine(160,8,160,184)+mvText(278,89,'x')+mvText(172,15,'y')+mvText(150,111,'0');for(let k=-5;k<=5;k++)if(k)s+=mvText(160+k*20,110,k);for(let k=-4;k<=4;k++)if(k)s+=mvText(149,100-k*20,k);}
  return s;
 }
+// Original dynamic drawings; ranges are deliberately bounded for a small phone.
+const mvPoly=(p,cls='mv-fill')=>'<polygon class="'+cls+'" points="'+p.map(v=>v.join(',')).join(' ')+'"/>';
+const mvAt=(p,t,dx=0,dy=0)=>mvText(p[0]+dx,p[1]+dy,t);
+const mvSeg=(a,b,cls)=>mvLine(...a,...b,cls);
+const mvRad=a=>a*Math.PI/180;
+const mvRound=n=>visualFmt(n);
+const mvRight=(p,size=10)=>'<path class="mv-edge" d="M'+(p[0]+size)+' '+p[1]+'v-'+size+'h-'+size+'"/>';
+Object.assign(visualModels,{
+ polygon:{title:'Стороны и вершины',controls:[['Число сторон',3,8,4,'']],render:([n])=>{
+  const p=Array.from({length:n},(_,j)=>[160+70*Math.sin(j*2*Math.PI/n),97-70*Math.cos(j*2*Math.PI/n)]);
+  return {drawing:mvPoly(p)+p.map((v,j)=>mvDot(...v)+mvAt([160+(v[0]-160)*1.22,97+(v[1]-97)*1.18],j+1,0,4)).join(''),result:n+' сторон · '+n+' вершин'};
+ }},
+ segment:{title:'Точка делит отрезок на две части',controls:[['Первая часть',1,8,3,' см'],['Вторая часть',1,8,4,' см']],render:([a,b])=>{
+  const k=250/(a+b),A=[35,95],B=[35+a*k,95],C=[285,95];
+  return {drawing:mvSeg(A,B,'mv-accent')+mvSeg(B,C)+[A,B,C].map(p=>mvDot(...p)).join('')+mvAt(A,'A',0,-14)+mvAt(B,'B',0,-14)+mvAt(C,'C',0,-14)+mvText((A[0]+B[0])/2,122,a+' см')+mvText((B[0]+C[0])/2,122,b+' см')+mvText(160,57,'AC = '+(a+b)+' см'),result:'AC = AB + BC = '+a+' + '+b+' = '+(a+b)+' см'};
+ }},
+ broken:{title:'Длина ломаной',controls:[['Первое звено',2,8,5,' см'],['Второе звено',2,8,3,' см'],['Третье звено',2,8,4,' см']],render:([a,b,c])=>{
+  const k=Math.min(250/(a+c),105/b),x=160-(a+c)*k/2,y=100+b*k/2,p=[[x,y],[x+a*k,y],[x+a*k,y-b*k],[x+(a+c)*k,y-b*k]];
+  return {drawing:p.slice(1).map((v,j)=>mvSeg(p[j],v,j===1?'mv-accent':'mv-edge')).join('')+p.map(v=>mvDot(...v)).join('')+mvText(x+a*k/2,y+17,a+' см')+mvText(x+a*k-22,y-b*k/2,b+' см')+mvText(x+(a+c/2)*k,y-b*k-10,c+' см'),result:'L = '+a+' + '+b+' + '+c+' = '+(a+b+c)+' см'};
+ }},
+ composite:{title:'Площадь фигуры с вырезом',controls:[['Ширина',4,10,8,' см'],['Высота',4,8,6,' см'],['Ширина выреза',1,3,3,' см'],['Высота выреза',1,3,2,' см']],render:([a,b,c,d])=>{
+  const k=Math.min(220/a,130/b),x=160-a*k/2,y=96-b*k/2,X=x+a*k,Y=y+b*k;
+  return {drawing:mvPoly([[x,y],[X-c*k,y],[X-c*k,y+d*k],[X,y+d*k],[X,Y],[x,Y]])+'<rect class="mv-dashed" x="'+(X-c*k)+'" y="'+y+'" width="'+c*k+'" height="'+d*k+'"/>'+mvText(160,Y+17,a+' см')+mvText(x-21,96,b+' см')+mvText(X-c*k/2,y-7,c+' см')+mvText(X+20,y+d*k/2,d+' см'),result:'S = '+a+' × '+b+' − '+c+' × '+d+' = '+a*b+' − '+c*d+' = '+(a*b-c*d)+' см²'};
+ }},
+ surface:{title:'Развёртка коробки',controls:[['Длина',1,6,4,' см'],['Ширина',1,6,3,' см'],['Высота',1,6,2,' см']],render:([a,b,c])=>{
+  const k=Math.min(282/(2*a+2*b),144/(2*b+c)),x=160-(a+b)*k,y=97-c*k/2;
+  let draw='';for(const [X,Y,W,H,t] of [[x,y,a,c,'ac'],[x+a*k,y,b,c,'bc'],[x+(a+b)*k,y,a,c,'ac'],[x+(2*a+b)*k,y,b,c,'bc'],[x,y-b*k,a,b,'ab'],[x,y+c*k,a,b,'ab']]){
+   draw+='<rect class="mv-fill" x="'+X+'" y="'+Y+'" width="'+W*k+'" height="'+H*k+'"/>'+((W*k>=24&&H*k>=16)?mvText(X+W*k/2,Y+H*k/2+4,t):'');
+  }
+  return {drawing:draw,result:'S = 2 × ('+a*b+' + '+a*c+' + '+b*c+') = '+2*(a*b+a*c+b*c)+' см²'};
+ }},
+ sidesTriangle:{title:'Три стороны треугольника',controls:[['Сторона AB',2,10,5,' см'],['Сторона AC',2,10,5,' см'],['Сторона BC',2,10,6,' см']],render:([a,b,c])=>{
+  const valid=a+b>c&&a+c>b&&b+c>a;
+  if(!valid){const sorted=[a,b,c].sort((m,n)=>m-n);return {drawing:[a,b,c].map((v,j)=>mvLine(40,45+j*48,40+v*22,45+j*48,'mv-accent')+mvText(40+v*22+20,49+j*48,v)).join(''),result:'Треугольник не образуется: '+sorted[0]+' + '+sorted[1]+' ≤ '+sorted[2]};}
+  const u=(a*a+c*c-b*b)/(2*c),h=Math.sqrt(Math.max(0,a*a-u*u)),k=Math.min(242/(Math.max(c,u)-Math.min(0,u)),128/h),left=160-(Math.max(c,u)+Math.min(0,u))*k/2;
+  const B=[left,156],C=[left+c*k,156],A=[left+u*k,156-h*k];
+  const kind=a===b&&b===c?'Равносторонний':a===b||b===c||a===c?'Равнобедренный':'Разносторонний';
+  return {drawing:mvPoly([A,B,C])+mvAt(A,'A',0,-9)+mvAt(B,'B',0,16)+mvAt(C,'C',0,16)+mvText(160,187,'BC = '+c+' см'),result:'AB = '+a+' см; AC = '+b+' см; BC = '+c+' см. '+kind+' · P = '+a+' + '+b+' + '+c+' = '+(a+b+c)+' см'};
+ }},
+ transversal:{title:'Углы при параллельных прямых',controls:[['Угол α',25,155,65,'°']],render:([a])=>{
+  const dx=54/Math.tan(mvRad(a)),A=[160-dx,46],B=[160+dx,154];
+  return {drawing:mvLine(12,46,308,46)+mvLine(12,154,308,154)+mvLine(160-dx*1.18,32.28,160+dx*1.18,159.72,'mv-accent')+mvDot(...A)+mvDot(...B)+mvText(Math.min(280,A[0]+38),66,'α = '+a+'°')+mvText(Math.min(280,B[0]+38),144,'β = '+(180-a)+'°'),result:'Односторонние внутренние углы: '+a+'° + '+(180-a)+'° = 180°'};
+ }},
+ lines:{title:'Угол между прямыми',controls:[['Поворот прямой',0,180,90,'°']],render:([a])=>{
+  const r=mvRad(a);
+  // Use a common radius so the displayed angle is geometrically exact.
+  const u=70*Math.cos(r),v=70*Math.sin(r);
+  if(a===0||a===180)return {drawing:mvLine(25,97,295,97)+mvLine(25,54,295,54,'mv-accent'),result:'Параллельные прямые не пересекаются.'};
+  return {drawing:mvLine(25,97,295,97)+mvLine(160-u,97+v,160+u,97-v,'mv-accent')+mvDot(160,97)+(a===90?mvRight([160,97]):''),result:a===90?'90° — перпендикулярные прямые':'Пересекающиеся прямые · меньший угол '+Math.min(a,180-a)+'°'};
+ }},
+ congruent:{title:'Равные треугольники',controls:[['Катет a',2,6,3,' см'],['Катет b',2,6,4,' см'],['Поворот второго',0,180,90,'°']],render:([a,b,deg])=>{
+  const k=15,p=[[-a*k/2,b*k/2],[a*k/2,b*k/2],[-a*k/2,-b*k/2]],rot=(v,r,x)=>[x+v[0]*Math.cos(r)-v[1]*Math.sin(r),94+v[0]*Math.sin(r)+v[1]*Math.cos(r)],r=mvRad(deg);
+  return {drawing:mvPoly(p.map(v=>rot(v,0,80)))+mvPoly(p.map(v=>rot(v,r,240))),result:'Два катета: '+a+' и '+b+' см. Угол между ними — 90°. Треугольники равны по двум сторонам и углу между ними.'};
+ }},
+ median:{title:'Медиана, высота и биссектриса',controls:[['Положение вершины',60,260,118,''],['Построение: 1 — медиана, 2 — высота, 3 — биссектриса',1,3,1,'']],render:([x,mode])=>{
+  const A=[x,29],B=[34,155],C=[286,155],ab=Math.hypot(x-34,126),ac=Math.hypot(286-x,126),foot=mode===1?160:mode===2?x:34+252*ab/(ab+ac),D=[foot,155];
+  return {drawing:mvPoly([A,B,C])+mvSeg(A,D,'mv-accent')+mvDot(...D)+mvAt(A,'A',0,-9)+mvAt(B,'B',0,17)+mvAt(C,'C',0,17)+mvAt(D,mode===1?'M':mode===2?'H':'D',0,17)+(mode===2?mvRight(D):''),result:mode===1?'BM = MC — медиана делит сторону пополам.':mode===2?'AH ⟂ BC — высота образует прямой угол.':'∠BAD = ∠DAC — биссектриса делит угол пополам.'};
+ }},
+ similarity:{title:'Коэффициент подобия',controls:[['Коэффициент k',1,4,2,'']],render:([k])=>{
+  const s=8,A=[35,154],B=[35+3*s,154],C=[35,154-4*s],D=[150,154],E=[150+3*k*s,154],F=[150,154-4*k*s];
+  return {drawing:mvPoly([A,B,C])+mvPoly([D,E,F])+mvText((A[0]+B[0])/2,173,'3')+mvText((D[0]+E[0])/2,173,3*k)+mvText(A[0]-12,154-2*s,'4')+mvText(D[0]-14,154-2*k*s,4*k),result:'Стороны 3, 4, 5 → '+3*k+', '+4*k+', '+5*k+' · k = '+k+'; площади отличаются в '+k*k+' раз'};
+ }},
+ inscribed:{title:'Центральный и вписанный углы',controls:[['Центральный угол',20,160,100,'°']],render:([a])=>{
+  const r=66,O=[160,95],A=[160-r*Math.sin(mvRad(a/2)),95+r*Math.cos(mvRad(a/2))],B=[160+r*Math.sin(mvRad(a/2)),A[1]],C=[160,29];
+  return {drawing:'<circle class="mv-empty" cx="160" cy="95" r="66"/>'+mvSeg(A,O,'mv-accent')+mvSeg(O,B,'mv-accent')+mvSeg(A,C)+mvSeg(C,B)+[A,B,C,O].map(p=>mvDot(...p)).join('')+mvAt(O,'O',0,-10)+mvAt(A,'A',-10,13)+mvAt(B,'B',10,13)+mvAt(C,'C',0,-9),result:'∠AOB = '+a+'°; ∠ACB = '+a+'° ÷ 2 = '+a/2+'°'};
+ }},
+ regular:{title:'Углы правильного многоугольника',controls:[['Число сторон',3,12,6,'']],render:([n])=>{
+  const p=Array.from({length:n},(_,j)=>[160+70*Math.sin(j*2*Math.PI/n),96-70*Math.cos(j*2*Math.PI/n)]);
+  return {drawing:mvPoly(p)+p.slice(2,-1).map(q=>mvSeg(p[0],q,'mv-accent')).join(''),result:'Сумма = ('+n+' − 2) × 180° = '+(n-2)*180+'°; один угол '+mvRound((n-2)*180/n)+'°'+(((n-2)*180)%n?' (округлён)':'')};
+ }},
+ isosceles:{title:'Углы равнобедренного треугольника',controls:[['Угол при вершине',30,140,60,'°']],render:([a])=>{
+  const h=Math.min(120,115/Math.tan(mvRad(a/2))),w=h*Math.tan(mvRad(a/2)),A=[160,154-h],B=[160-w,154],C=[160+w,154],b=(180-a)/2;
+  return {drawing:mvPoly([A,B,C])+mvSeg(A,[160,154],'mv-dashed')+mvAt(A,a+'°',0,-9)+mvAt(B,b+'°',0,18)+mvAt(C,b+'°',0,18),result:'Углы при основании равны: (180° − '+a+'°) ÷ 2 = '+b+'°'};
+ }},
+ trapezoid:{title:'Средняя линия и площадь трапеции',controls:[['Нижнее основание',4,10,8,' см'],['Верхнее основание',1,3,3,' см'],['Высота',2,6,4,' см']],render:([a,b,h])=>{
+  const k=Math.min(225/a,115/h),A=[160-a*k/2,155],B=[160+a*k/2,155],C=[160+b*k/2,155-h*k],D=[160-b*k/2,155-h*k],M=[(A[0]+D[0])/2,(A[1]+D[1])/2],N=[(B[0]+C[0])/2,M[1]];
+  return {drawing:mvPoly([A,B,C,D])+mvSeg(M,N,'mv-accent')+mvLine(160,155,160,155-h*k,'mv-dashed')+mvText(160,174,a+' см')+mvAt(D,b+' см',(C[0]-D[0])/2,-8)+mvText(185,155-h*k/2+15,'h = '+h),result:'m = ('+a+' + '+b+') ÷ 2 = '+mvRound((a+b)/2)+' см; S = m × '+h+' = '+mvRound((a+b)*h/2)+' см²'};
+ }},
+ rhombus:{title:'Диагонали ромба',controls:[['Диагональ d₁',2,12,8,' см'],['Диагональ d₂',2,10,6,' см']],render:([a,b])=>{
+  const k=Math.min(250/a,142/b),A=[160-a*k/2,96],B=[160,96-b*k/2],C=[160+a*k/2,96],D=[160,96+b*k/2];
+  return {drawing:mvPoly([A,B,C,D])+mvSeg(A,C,'mv-accent')+mvSeg(B,D,'mv-dashed')+mvRight([160,96])+mvAt(A,a+' см',0,17)+mvAt(B,b+' см',0,-8),result:'S = d₁ × d₂ ÷ 2 = '+a+' × '+b+' ÷ 2 = '+mvRound(a*b/2)+' см²'};
+ }},
+ vector:{title:'Координаты и длина вектора',controls:[['Смещение по x',-5,5,3,''],['Смещение по y',-4,4,4,'']],render:([x,y])=>{
+  const A=[160,96],B=[160+x*20,96-y*20],t=Math.atan2(-y,x),arrow=x||y?mvSeg(B,[B[0]-12*Math.cos(t-.5),B[1]-12*Math.sin(t-.5)],'mv-accent')+mvSeg(B,[B[0]-12*Math.cos(t+.5),B[1]-12*Math.sin(t+.5)],'mv-accent'):'';
+  return {drawing:mvAxes()+mvLine(160,96,B[0],96,'mv-dashed')+mvLine(B[0],96,...B,'mv-dashed')+mvSeg(A,B,'mv-accent')+arrow+mvDot(...A)+mvAt(B,'B',8,y===4?17:-9),result:'Вектор ('+x+'; '+y+') · длина √('+x*x+' + '+y*y+') '+(Number.isInteger(Math.hypot(x,y))?'= ':'≈ ')+mvRound(Math.hypot(x,y))};
+ }},
+ trig:{title:'Синус, косинус и тангенс',controls:[['Острый угол α',15,75,30,'°']],render:([a])=>{
+  const b=Math.cos(mvRad(a)),h=Math.sin(mvRad(a)),A=[50,157],B=[50+136*b,157],C=[B[0],157-136*h];
+  return {drawing:mvPoly([A,B,C])+mvAt(A,a+'°',6,17)+mvAt(B,'90°',5,17)+mvAt(C,'C',0,-8)+mvText((A[0]+B[0])/2,181,'cos α')+mvText(B[0]+22,(B[1]+C[1])/2,'sin α'),result:'При гипотенузе 1: sin α ≈ '+mvRound(h)+'; cos α ≈ '+mvRound(b)+'; tg α ≈ '+mvRound(h/b)};
+ }},
+ cosine:{title:'Теорема косинусов',controls:[['Сторона a',2,9,5,' см'],['Сторона b',2,9,4,' см'],['Угол между ними',20,160,60,'°']],render:([a,b,g])=>{
+  const p=b*Math.cos(mvRad(g)),h=b*Math.sin(mvRad(g)),c=Math.sqrt(a*a+b*b-2*a*b*Math.cos(mvRad(g))),k=Math.min(230/(Math.max(a,p)-Math.min(0,p)),124/h),left=160-(Math.max(a,p)+Math.min(0,p))*k/2,A=[left,156],B=[left+a*k,156],C=[left+p*k,156-h*k];
+  return {drawing:mvPoly([A,B,C])+mvAt(A,g+'°',0,17)+mvAt(B,'B',0,17)+mvAt(C,'C',0,-9),result:'c² = '+a*a+' + '+b*b+' − '+2*a*b+' × cos '+g+'°; c ≈ '+mvRound(c)+' см'};
+ }},
+ midpoint:{title:'Середина и длина отрезка',controls:[['x точки B',-5,5,4,''],['y точки B',-4,4,3,'']],render:([x,y])=>{
+  const A=[120,116],B=[160+x*20,96-y*20],M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+  return {drawing:mvAxes()+mvSeg(A,B,'mv-accent')+mvDot(...A)+mvDot(...B)+mvDot(...M)+mvAt(A,'A',-10,15)+mvAt(B,'B',9,y===4?17:-9)+mvAt(M,'M',0,-12),result:'A (−2; −1), B ('+x+'; '+y+'); M ('+mvRound((x-2)/2)+'; '+mvRound((y-1)/2)+'); AB '+(Number.isInteger(Math.hypot(x+2,y+1))?'= ':'≈ ')+mvRound(Math.hypot(x+2,y+1))};
+ }}
+});
+Object.assign(VISUAL_TOPICS,{22:'polygon',62:'segment',105:'rhombus',110:'vector',111:'trig',129:'transversal',130:'congruent',131:'median',135:'similarity',136:'inscribed',141:'regular',142:'polygon',143:'segment',144:'rectangle',145:'broken',146:'rectangle',147:'rectangle',148:'composite',149:'surface',150:'sidesTriangle',151:'broken',152:'centralSym',153:'lines',154:'isosceles',155:'sidesTriangle',156:'trapezoid',157:'rhombus',158:'cosine',159:'midpoint'});
+
+Object.assign(visualModels,{
+ shapes:{title:'Геометрические фигуры',controls:[['Фигура',1,4,1,'',1,['Треугольник','Квадрат','Прямоугольник','Круг']]],render:([n])=>{
+  const pts=n===1?[[160,32],[78,150],[242,150]]:n===2?[[100,35],[220,35],[220,155],[100,155]]:[[50,43],[270,43],[270,149],[50,149]];
+  return {drawing:n===4?'<circle class="mv-fill" cx="160" cy="97" r="68"/>':mvPoly(pts)+pts.map(v=>mvDot(...v)).join(''),result:['','Треугольник: 3 стороны, 3 вершины.','Квадрат: 4 равные стороны, 4 прямых угла.','Прямоугольник: 4 прямых угла. Противоположные стороны равны.','Круг: нет прямолинейных сторон и вершин.'][n]};
+ }},
+ solids:{title:'Объёмные фигуры',controls:[['Фигура',1,4,1,'',1,['Куб','Прямоугольная коробка','Цилиндр','Шар']]],render:([n])=>{
+  const r=35;
+  if(n<3)return {drawing:visualModels.volume.render(n===1?[4,4,4,r]:[6,3,4,r]).drawing,result:n===1?'Куб: 6 квадратных граней, 12 рёбер, 8 вершин.':'Прямоугольный параллелепипед: 6 прямоугольных граней, 12 рёбер, 8 вершин.'};
+  return {drawing:n===3?'<path class="mv-fill" d="M101 49A59 19 0 0 1 219 49V146A59 19 0 0 1 101 146Z"/><ellipse class="mv-edge" cx="160" cy="49" rx="59" ry="19"/><path class="mv-dashed" d="M101 146A59 19 0 0 1 219 146"/>':'<circle class="mv-fill" cx="160" cy="96" r="68"/><ellipse class="mv-dashed" cx="160" cy="96" rx="68" ry="23"/>',result:n===3?'Цилиндр: два круглых основания, нет вершин.':'Шар: нет рёбер и вершин.'};
+ }},
+ perimeter:{title:'Периметр прямоугольника',controls:[['Длина',1,9,6,' см'],['Ширина',1,6,4,' см']],render:([a,b])=>{
+  const k=Math.min(220/a,116/b),x=160-a*k/2,y=94-b*k/2,p=[[x,y],[x+a*k,y],[x+a*k,y+b*k],[x,y+b*k]];
+  return {drawing:mvPoly(p,'mv-accent')+mvText(160,y-9,a+' см')+mvText(160,y+b*k+17,a+' см')+mvText(x-21,98,b+' см')+mvText(x+a*k+21,98,b+' см'),result:'P = '+a+' + '+b+' + '+a+' + '+b+' = '+2*(a+b)+' см'};
+ }},
+ decimalPerimeter:{title:'Периметр многоугольника',controls:[['Сторона a',2,8,4.5,' см',.5],['Сторона b',2,8,3,' см',.5]],render:([a,b])=>{
+  const k=Math.min(200/a,110/b),x=160-a*k/2-12,y=153;
+  // Slanted side is constructed from length b, not height b.
+  const offset=b*k/3,h=Math.sqrt((b*k)**2-offset**2),q=[[x,y],[x+a*k,y],[x+a*k+offset,y-h],[x+offset,y-h]];
+  return {drawing:mvPoly(q)+mvText(x+a*k/2,171,mvRound(a)+' см')+mvText(x+offset+a*k/2,y-h-9,mvRound(a)+' см')+mvText(x+offset/2-22,y-h/2,mvRound(b)+' см')+mvText(x+a*k+offset/2+22,y-h/2,mvRound(b)+' см'),result:'P = '+mvRound(a)+' + '+mvRound(b)+' + '+mvRound(a)+' + '+mvRound(b)+' = '+mvRound(2*(a+b))+' см'};
+ }},
+ parallelogram:{title:'Площадь параллелограмма',controls:[['Основание',3,10,7,' см'],['Высота',2,6,4,' см'],['Сдвиг верхней стороны',0,5,3,' см']],render:([a,h,s])=>{
+  const k=Math.min(240/(a+s),110/h),x=160-(a+s)*k/2,y=154,p=[[x,y],[x+a*k,y],[x+(a+s)*k,y-h*k],[x+s*k,y-h*k]];
+  return {drawing:mvPoly(p)+mvLine(x+s*k,y,x+s*k,y-h*k,'mv-dashed')+mvText(x+a*k/2,174,a+' см')+mvText(x+s*k+23,y-h*k/2,'h = '+h),result:'S = a × h = '+a+' × '+h+' = '+a*h+' см². Сдвиг не меняет площадь.'};
+ }},
+ symBoth:{title:'Осевая и центральная симметрия',controls:[['x',-5,5,3,''],['y',-4,4,2,''],['Вид симметрии',1,2,1,'',1,['Относительно оси y','Относительно начала координат']]],render:([x,y,m])=>{
+  const A=[160+x*20,96-y*20],v=m===1?y:-y,B=[160-x*20,96-v*20];
+  return {drawing:mvAxes()+ (m===1?mvLine(160,14,160,178,'mv-accent'):mvDot(160,96))+mvSeg(A,B,'mv-dashed')+mvDot(...A)+mvDot(...B)+mvAt(A,'A',9,y===4?17:-9)+mvAt(B,'A′',-10,v===4?17:-9),result:'A ('+x+'; '+y+') → A′ ('+(-x)+'; '+v+'). '+(x===0&&(m===1||y===0)?'Точка совпадает со своим отражением.':m===1?'Ось y делит отрезок AA′ пополам под прямым углом, если A не на оси.':'Начало координат — середина отрезка AA′.')};
+ }}
+});
+visualModels.rectangleProperties={title:'Прямоугольник и квадрат',controls:visualModels.perimeter.controls,render:([a,b])=>{
+ const r=visualModels.perimeter.render([a,b]);
+ return {drawing:r.drawing,result:a===b?'Квадрат: все четыре стороны равны, четыре прямых угла.':'Прямоугольник: противоположные стороны равны, четыре прямых угла.'};
+}};
+Object.assign(VISUAL_TOPICS,{22:'shapes',38:'perimeter',63:'solids',144:'rectangleProperties',105:'parallelogram',146:'perimeter',151:'decimalPerimeter',152:'symBoth'});
+visualModels.median.controls[1]=['Построение',1,3,1,'',1,['Медиана','Высота','Биссектриса']];
+
 function interactiveModelHtml(i){
  const type=VISUAL_TOPICS[i],m=visualModels[type];if(!m)return '';
- return '<section class="card math-visual" data-visual="'+type+'"><h3>'+m.title+'</h3><svg class="math-visual-svg" viewBox="0 0 320 194" role="img" aria-label="'+m.title+'"></svg><p class="math-visual-result" aria-live="polite"></p><div class="math-visual-controls">'+m.controls.map(([name,min,max,value,unit],j)=>'<label><span>'+name+'<output>'+value+unit+'</output></span><input type="range" data-model-control="'+j+'" min="'+min+'" max="'+max+'" step="1" value="'+value+'" aria-label="'+name+'"></label>').join('')+'</div><button class="btn alt math-visual-reset" type="button">Сбросить чертёж</button></section>';
+ const initial=m.controls.map(c=>c[3]);if(m.normalize)m.normalize(initial);const first=m.render(initial);
+ return '<section class="card math-visual" data-visual="'+type+'"><h3>'+m.title+'</h3><svg class="math-visual-svg" viewBox="0 0 320 194" role="img" aria-label="'+m.title+'">'+first.drawing+'</svg><p class="math-visual-result" aria-live="polite">'+safeName(first.result)+'</p><div class="math-visual-controls">'+m.controls.map(([name,min,max,value,unit,step=1,choices],j)=>'<label><span>'+name+'<output>'+(choices?'':mvRound(value)+unit)+'</output></span>'+(choices?'<select data-model-control="'+j+'" aria-label="'+name+'">'+choices.map((label,k)=>'<option value="'+(min+k)+'" '+(min+k===value?'selected':'')+'>'+label+'</option>').join('')+'</select>':'<input type="range" data-model-control="'+j+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" aria-label="'+name+'">')+'</label>').join('')+'</div><button class="btn alt math-visual-reset" type="button">Сбросить чертёж</button></section>';
 }
 function bindInteractiveModel(){
  const el=$.querySelector('.math-visual');if(!el)return;
- const type=el.dataset.visual,m=visualModels[type],inputs=[...el.querySelectorAll('input')],outputs=[...el.querySelectorAll('output')];
+ const type=el.dataset.visual,m=visualModels[type],inputs=[...el.querySelectorAll('[data-model-control]')],outputs=[...el.querySelectorAll('output')];
  function draw(){
   const values=inputs.map(input=>+input.value);
   if(m.normalize)m.normalize(values);
   if(type==='fraction')inputs[1].max=values[0];
-  inputs.forEach((input,j)=>{input.value=values[j];outputs[j].textContent=values[j]+m.controls[j][4];});
+  inputs.forEach((input,j)=>{input.value=values[j];outputs[j].textContent=m.controls[j][6]?'':mvRound(values[j])+m.controls[j][4];});
   const {drawing,result}=m.render(values);el.querySelector('svg').innerHTML=drawing;el.querySelector('.math-visual-result').textContent=result;
  }
- for(const input of inputs)input.oninput=draw;
+ for(const input of inputs){input.oninput=draw;if(input.tagName==='SELECT')input.onchange=draw;}
  el.querySelector('.math-visual-reset').onclick=()=>{if(type==='fraction')inputs[1].max=m.controls[0][3];inputs.forEach((input,j)=>input.value=m.controls[j][3]);draw();};draw();
 }
 
@@ -4043,9 +4465,9 @@ function lessonMethodHtml(i){
 function theory(i,back=null,backLabel='Все темы',initialStage=0,sourceTopic=i){
  if(backLabel!=='К карточке'){noteStarted(i);saveResume(i);}nav(1);tab='book';mark();const grade=L[i].gr,prev=pv(i),next=nx(i),samePrev=prev!==undefined,sameNext=next!==undefined;
  const goBack=back||(()=>{tab='book';home();});setRouteBack(goBack);
- const extra=grade<=2,visual=extra&&G1VIS[i],stages=[['Изучи','<div class="card th"><h3 class="lesson-theory-title">Теория и основное правило</h3>'+L[i].th+'</div>'+interactiveModelHtml(i)+lessonMethodHtml(i)+alternativeTextbook(i)]];
+ const extra=grade<=2,visual=extra&&G1VIS[i]&&!(VISUAL_TOPICS[i]&&L[i].sec==='geo'),stages=[['Изучи','<div class="card th"><h3 class="lesson-theory-title">Теория и основное правило</h3>'+L[i].th+'</div>'+interactiveModelHtml(i)+lessonMethodHtml(i)+alternativeTextbook(i)]];
  if(extra){const html=g1lessonExtra(i);if(visual){const split=html.indexOf('<div class="card"><b>Проверь себя');stages[0][1]+=html.slice(0,split);stages.push(['Проверь',html.slice(split)]);}else stages.push(['Проверь',html]);}
- $.innerHTML='<div class="lesson-sticky"><div class="page-context sound-head unified-back-row">'+backButton('lesson-back',backLabel)+'<span>Учебник</span>'+SFX.quick()+'</div></div><div class="dashhead"><h2><small class="topic-grade">'+grade+' класс</small>'+L[i].t+'</h2><button class="iconbtn" id="bookmark-toggle" aria-label="'+bookmarkLabel(i)+'">'+bookmarkIcon(i)+'</button></div>'+(stages.length>1?'<div class="stagebar">'+stages.map((p,j)=>'<button data-stage="'+j+'">'+(j+1)+'. '+p[0]+'</button>').join('')+'</div>':'')+stages.map((p,j)=>'<section class="stagepanel" data-panel="'+j+'" '+(j?'hidden':'')+'>'+p[1]+'</section>').join('')+'<button class="btn" id="lesson-next">Дальше</button><div id="lesson-neighbors" hidden style="display:flex;gap:8px">'+(samePrev?'<button class="btn alt" id="pk">Предыдущая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,prev)+'</small></button>':'')+(sameNext?'<button class="btn alt" id="sk">Следующая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,next)+'</small></button>':'')+'</div> ';
+ $.innerHTML='<div class="lesson-sticky"><div class="page-context sound-head unified-back-row">'+backButton('lesson-back',backLabel)+'<span>Учебник</span>'+SFX.quick()+'</div></div><div class="dashhead"><h2><small class="topic-grade">'+grade+' класс</small>'+L[i].t+'</h2>'+feedbackFlag('Учебник',i)+'<button class="iconbtn" id="bookmark-toggle" aria-label="'+bookmarkLabel(i)+'">'+bookmarkIcon(i)+'</button></div>'+(stages.length>1?'<div class="stagebar">'+stages.map((p,j)=>'<button data-stage="'+j+'">'+(j+1)+'. '+p[0]+'</button>').join('')+'</div>':'')+stages.map((p,j)=>'<section class="stagepanel" data-panel="'+j+'" '+(j?'hidden':'')+'>'+p[1]+'</section>').join('')+'<button class="btn" id="lesson-next">Дальше</button><div id="lesson-neighbors" hidden style="display:flex;gap:8px">'+(samePrev?'<button class="btn alt" id="pk">Предыдущая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,prev)+'</small></button>':'')+(sameNext?'<button class="btn alt" id="sk">Следующая тема<small style="display:block;font-size:12px">'+topicNeighborCaption(i,next)+'</small></button>':'')+'</div> ';
  let stage=0;const buttons=[...$.querySelectorAll('[data-stage]')],panels=[...$.querySelectorAll('[data-panel]')];function show(j){stage=j;panels.forEach((p,k)=>p.hidden=k!==j);buttons.forEach((b,k)=>{b.classList.toggle('on',k===j);b.setAttribute('aria-pressed',String(k===j));});$e('lesson-next').textContent=j===stages.length-1?(backLabel==='К карточке'?'К карточке':'Закрепить'):'Дальше';$e('lesson-neighbors').style.display=j===stages.length-1&&backLabel!=='К карточке'?'flex':'none';}
  buttons.forEach(b=>b.onclick=()=>show(+b.dataset.stage));$e('lesson-next').onclick=()=>{if(stage<stages.length-1){show(stage+1);window.scrollTo(0,0);}else if(i===sourceTopic&&['К карточке','Выбор уровня','Настройки упражнений','Тренировка','Результат тренировки'].includes(backLabel))goBack();else {const y=window.scrollY;levels(i,{label:'Учебник',go:()=>{theory(i,back,backLabel,stage,sourceTopic);restoreScroll(y);}});}};$e('lesson-back').onclick=goBack;$e('bookmark-toggle').onclick=()=>{if(bookmarks.has(i))bookmarks.delete(i);else bookmarks.add(i);saveStudy();$e('bookmark-toggle').innerHTML=bookmarkIcon(i);$e('bookmark-toggle').setAttribute('aria-label',bookmarkLabel(i));};if($e('pk'))$e('pk').onclick=()=>theory(prev,back,backLabel,0,sourceTopic);if($e('sk'))$e('sk').onclick=()=>theory(next,back,backLabel,0,sourceTopic);if(extra)g1bind(i);bindInteractiveModel();addLessonContents();$.querySelectorAll('.stagepanel .card.th, :scope > .dashhead > h2').forEach(highlightMathTerms);bindLongDivisionExamples($);show(Math.min(initialStage,stages.length-1));window.scrollTo(0,0);
 }
@@ -4968,7 +5390,7 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
    warnSaveFailure();
   }
  }
- $.innerHTML='<div class="practice-header">'+backButton('practice-back',lesson?'Упражнения':mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-title"><small>'+L[i].gr+' класс · '+LV[free?free.difficulty:cd]+' уровень</small><b>'+L[i].t+'</b></div>'+SFX.quick()+'</div><div class="practice-progress"><span>'+(n+1)+' из '+qs.length+'</span><div class="practice-segments" aria-label="Прогресс">'+Array.from({length:qs.length},(_,j)=>'<i class="'+(j<=n?'filled':'')+'"></i>').join('')+'</div></div><div class="card practice-card'+(mc?'':' numeric')+'">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="in" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml():'')+'<div id="fb" aria-live="polite"></div><button class="btn practice-check" id="go">Проверить</button>'+(!free?'<div class="practice-level-switches">'+[0,1,2].map(d=>'<button type="button" class="back level-switch'+(d===cd?' current':'')+'" data-switch-level="'+d+'" '+(d===cd?'aria-current="true" disabled':!lopen(i,d)?'disabled aria-label="'+LV[d]+' уровень закрыт"':'')+'>'+(!lopen(i,d)?'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+LV[d]+'</button>').join('')+'</div>':'')+footerBackButton('practice-prev',lesson?'Упражнения':mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-footer"><button class="back" id="section-back">В учебник</button><button class="back" id="b">На главную</button></div>'+(mixed?'':practiceTopicNav(i));
+ $.innerHTML='<div class="practice-header">'+backButton('practice-back',lesson?'Упражнения':mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-title"><small>'+L[i].gr+' класс · '+LV[free?free.difficulty:cd]+' уровень</small><b>'+L[i].t+'</b></div>'+SFX.quick()+'</div><div class="practice-progress"><span>'+(n+1)+' из '+qs.length+'</span><div class="practice-segments" aria-label="Прогресс">'+Array.from({length:qs.length},(_,j)=>'<i class="'+(j<=n?'filled':'')+'"></i>').join('')+'</div>'+feedbackFlag('Упражнения',i,q)+'</div><div class="card practice-card'+(mc?'':' numeric')+'">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-v="'+j+'">'+o+'</button>').join('')+'</div>':'')+'</div>'+(!mc?'<input id="in" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml():'')+'<div id="fb" aria-live="polite"></div><button class="btn practice-check" id="go">Проверить</button>'+(!free?'<div class="practice-level-switches">'+[0,1,2].map(d=>'<button type="button" class="back level-switch'+(d===cd?' current':'')+'" data-switch-level="'+d+'" '+(d===cd?'aria-current="true" disabled':!lopen(i,d)?'disabled aria-label="'+LV[d]+' уровень закрыт"':'')+'>'+(!lopen(i,d)?'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'')+LV[d]+'</button>').join('')+'</div>':'')+footerBackButton('practice-prev',lesson?'Упражнения':mixed&&free.settings.random?'Упражнения':free?'Настройки упражнений':'Выбор уровня')+'<div class="practice-footer"><button class="back" id="section-back">В учебник</button><button class="back" id="b">На главную</button></div>'+(mixed?'':practiceTopicNav(i));
  if(lesson){
   $.querySelector('.practice-progress').insertAdjacentHTML('afterend','<div class="lesson-stage">Урок на сегодня · '+lessonStages[free.topics[n].phase]+'</div>');
   showLessonChange(free.topics[n]);
@@ -4990,15 +5412,15 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
     free.results[n]=credited?1:solutionViewed?2:0;
     adaptLesson(free,qs,n);
    }
-   renderChecked(good,credited,false);
-   recordStudyAnswer(i,credited,good);if(tick())$e('fb').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>');
+   renderChecked(good,credited,false,v);
+   recordStudyAnswer(i,credited,good,level,qs[n]);if(tick())$e('fb').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>');
    checkpoint();$e('go').focus({preventScroll:true});
   }else{n<qs.length-1?ask(i,qs,n+1,ok,free,false,wrong):lesson?finishLesson(i,ok,free,wrong):mixed?finishMix(i,ok,free,wrong):free?finishFree(i,ok,qs.length,free,wrong):finish(i,ok,qs.length,wrong)}
  };
- function renderChecked(good,credited,restoring){
+ function renderChecked(good,credited,restoring,answer){
    opts.forEach(o=>{o.disabled=true;if(String(mc[+o.dataset.v])===String(q[1]))o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong')});
    if(good&&!credited)markAssisted(field,opts);else if(!restoring)animateAnswer(good,$.querySelector('.practice-card'),field,opts);
-   $e('fb').innerHTML=good?'<div class="fb '+(credited?'ok':'assisted')+'">'+(credited?'Верно! 🎉':'Ответ верный. Задание не засчитано, потому что ты открыл решение.')+'<small>'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
+   $e('fb').innerHTML=good?'<div class="fb '+(credited?'ok':'assisted')+'">'+(credited?'Верно! 🎉':'Ответ верный. Задание не засчитано, потому что ты открыл решение.')+'<small>'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+mistakeFeedback(i,q,answer)+'<small>'+q[2]+'</small></div>';
    appendStepReview($e('fb'));
    showAnswerAdvance($e('go'),n<qs.length-1?'Дальше':'Результат',field);
  }
@@ -5008,7 +5430,7 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
  if(done){
   if(field){field.disabled=true;$.querySelectorAll('[data-key]').forEach(b=>b.disabled=true);}
   const result=answerOutcome(mc?sel:Number(field.value.replace(',','.')),q[1],solutionViewed);
-  renderChecked(result.matches,result.credited,true);
+  renderChecked(result.matches,result.credited,true,mc?sel:Number(field.value.replace(',','.')));
  }
  checkpoint();window.scrollTo(0,scrollY);
  if(lesson){
@@ -5897,7 +6319,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.13.4';
+const APP_VERSION = '2.0.17.0';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
