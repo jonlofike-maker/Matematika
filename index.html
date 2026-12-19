@@ -3982,7 +3982,7 @@ function initGuide(){
 }
 
 // Feedback is opt-in; only the displayed exercise context is attached, never profile data.
-const FEEDBACK_VERSION='2.0.17.3';
+const FEEDBACK_VERSION='2.0.17.4';
 const FEEDBACK_ENDPOINT='https://mantis-math-feedback.jonlofike.workers.dev/feedback';
 const FEEDBACK_SITEKEY='0x4AAAAAAG3p237B4EkrA3OV';
 const FEEDBACK_LABELS={bug:'Сообщить об ошибке',idea:'Предложить улучшение',review:'Оставить отзыв'};
@@ -4044,35 +4044,48 @@ function openFeedback(trigger){
  form.innerHTML='<p class="feedback-privacy">Сообщение получит разработчик Mantis Math в Telegram. Не указывайте имя, возраст, телефон или другие личные данные. Вместе с сообщением отправляются версия приложения и текущий раздел, при наличии — тема и задание.</p>'+
   (type==='review'?'<fieldset class="feedback-rating"><legend>Оценка приложения</legend>'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="rating" value="'+n+'" aria-label="'+n+' из 5" required><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/></svg></label>').join('')+'</fieldset>':'')+
   '<label for="feedback-message"><b>'+({bug:'Что не так?',idea:'Что можно улучшить?',review:'Ваш отзыв'})[type]+'</b></label><textarea id="feedback-message" rows="4" minlength="3" maxlength="1500" required placeholder="Напишите сообщение"></textarea><p class="feedback-counter" id="feedback-counter">0 / 1500</p>'+
-  '<p class="feedback-privacy">Для защиты от спама используется проверка Cloudflare. Отправка доступна при подключении к интернету.</p><button type="button" class="btn alt" id="feedback-verify">Пройти проверку</button><div id="feedback-turnstile"></div>'+
+  '<div id="feedback-turnstile"></div>'+
   '<p id="feedback-status" class="sub" role="status" aria-live="polite"></p><button class="btn" type="submit" id="feedback-send" disabled>Отправить</button>';
  d.append(form);
- const el=id=>form.querySelector('#'+id),msg=el('feedback-message'),send=el('feedback-send'),verify=el('feedback-verify'),status=el('feedback-status'),widgetHost=el('feedback-turnstile');
+ const el=id=>form.querySelector('#'+id),msg=el('feedback-message'),send=el('feedback-send'),status=el('feedback-status'),widgetHost=el('feedback-turnstile');
  let api=null,widget=null,token='',busy=false,closed=false,sent=false;
- const update=()=>{send.disabled=busy||sent||!token||msg.value.trim().length<3||!form.checkValidity();};
- msg.oninput=()=>{el('feedback-counter').textContent=msg.value.length+' / 1500';update();};form.onchange=()=>{if(type==='review'){const rating=Number(form.querySelector('input[name="rating"]:checked')?.value||0);form.querySelectorAll('.feedback-rating label').forEach((label,i)=>label.classList.toggle('rated',i<rating));}update();};update();
- function removeWidget(){if(widget!==null&&api){try{api.remove(widget);}catch(e){}widget=null;}token='';}
- function invalidate(message){token='';status.textContent=message;update();}
- verify.onclick=async()=>{
-  if(closed||busy)return;verify.disabled=true;verify.hidden=true;status.textContent='Загрузка проверки…';removeWidget();
+ let checking=false,pending=false,attempt=0,watchdog;
+ const failed='Не удалось пройти проверку. Проверьте интернет и нажмите «Отправить» ещё раз.';
+ function edited(){if(pending){pending=false;status.textContent='';}}
+ const update=()=>{send.disabled=busy||sent||pending||msg.value.trim().length<3||!form.checkValidity();};
+ msg.oninput=()=>{edited();el('feedback-counter').textContent=msg.value.length+' / 1500';update();};form.onchange=()=>{edited();if(type==='review'){const rating=Number(form.querySelector('input[name="rating"]:checked')?.value||0);form.querySelectorAll('.feedback-rating label').forEach((label,i)=>label.classList.toggle('rated',i<rating));}update();};update();
+ function removeWidget(){
+  attempt++;clearTimeout(watchdog);checking=false;token='';
+  if(widget!==null&&api){try{api.remove(widget);}catch(e){}widget=null;}
+ }
+ async function verify(){
+  if(closed||busy||sent||checking)return;
+  removeWidget();checking=true;
+  const id=attempt,active=()=>id===attempt&&!closed&&!busy&&!sent;
+  const fail=()=>{if(active()){clearTimeout(watchdog);attempt++;checking=false;pending=false;token='';status.textContent=failed;update();}return true;};
+  watchdog=setTimeout(fail,90000);
   try{
-   api=await feedbackApi();if(closed)return;
-   widget=api.render(widgetHost,{sitekey:FEEDBACK_SITEKEY,action:'mantis_feedback',size:widgetHost.clientWidth<300?'compact':'flexible',theme:document.documentElement.dataset.theme==='dark'?'dark':'auto',
-    callback:t=>{if(!closed&&!sent){token=t;status.textContent='Проверка пройдена.';update();}},
-    'expired-callback':()=>{if(!closed&&!sent){invalidate('Срок проверки истёк. Пройдите её ещё раз.');verify.hidden=false;verify.disabled=false;}},
-    'error-callback':code=>{if(!closed&&!sent){const detail=/^\d{4,8}$/.test(String(code))?' (код '+code+')':'';invalidate('Не удалось пройти проверку'+detail+'. Проверьте интернет и повторите.');verify.hidden=false;verify.disabled=false;}},
-    'timeout-callback':()=>{if(!closed&&!sent){invalidate('Проверка заняла слишком много времени. Повторите.');verify.hidden=false;verify.disabled=false;}}
+   api=await feedbackApi();if(!active())return;
+   widget=api.render(widgetHost,{sitekey:FEEDBACK_SITEKEY,action:'mantis_feedback',appearance:'interaction-only',retry:'never','refresh-expired':'manual',size:widgetHost.clientWidth<300?'compact':'flexible',theme:document.documentElement.dataset.theme==='dark'?'dark':'auto',
+    callback:t=>{if(!active()||!checking)return;if(!t)return fail();clearTimeout(watchdog);checking=false;token=t;status.textContent='';if(pending){pending=false;deliver();}else update();},
+    'expired-callback':()=>{if(active()){token='';checking=false;clearTimeout(watchdog);if(pending)verify();else update();}},
+    'error-callback':fail,'timeout-callback':fail
    });
-  }catch(e){console.warn('Mantis Math: ошибка запуска Turnstile — '+String(e?.message||'unknown'));if(!closed){invalidate('Проверка недоступна. Попробуйте ещё раз.');verify.hidden=false;verify.disabled=false;}}
- };
+  }catch(e){fail();}
+ }
  d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
  const close=d.querySelector('.topic-help-close');const originalClose=close.onclick;
  close.onclick=()=>{if(!busy)originalClose();};
  d.addEventListener('click',e=>{if(busy&&e.target===d)e.stopImmediatePropagation();},true);
  d.addEventListener('close',()=>{closed=true;removeWidget();},{once:true});
  form.onsubmit=async e=>{
-  e.preventDefault();if(busy||sent||!token||msg.value.trim().length<3||!form.checkValidity())return;
-  busy=true;close.disabled=true;verify.disabled=true;msg.readOnly=true;update();status.textContent='Отправляем…';
+  e.preventDefault();if(closed||busy||sent||pending||msg.value.trim().length<3||!form.checkValidity())return;
+  if(token)return deliver();
+  pending=true;status.textContent='Проверяем…';update();if(!checking)await verify();
+ };
+ async function deliver(){
+  if(closed||busy||sent||!token||msg.value.trim().length<3||!form.checkValidity())return;
+  busy=true;close.disabled=true;msg.readOnly=true;update();status.textContent='Отправляем…';
   const payload={...context,type,message:msg.value.trim(),token};if(type==='review')payload.rating=Number(form.querySelector('input[name="rating"]:checked').value);
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),23000);
   try{
@@ -4082,10 +4095,10 @@ function openFeedback(trigger){
    const thanks=document.createElement('p');thanks.className='feedback-success';thanks.setAttribute('role','status');thanks.textContent='Спасибо! Сообщение отправлено разработчику.';
    const done=document.createElement('button');done.type='button';done.className='btn';done.textContent='Готово';done.onclick=()=>d.close();form.append(thanks,done);done.focus();
   }catch(e){
-   removeWidget();status.textContent='Не удалось подтвердить отправку. Сообщение сохранено в форме; проверьте интернет и повторите проверку. Если сообщение уже дошло, повтор может создать дубликат.';verify.hidden=false;verify.disabled=false;
+   removeWidget();status.textContent=/^verification_/.test(e.message)?failed:'Не удалось подтвердить отправку. Текст сохранён в форме. Если сообщение уже дошло, повтор может создать дубликат.';
   }finally{clearTimeout(timer);busy=false;close.disabled=false;msg.readOnly=false;if(!sent)update();}
  };
- showStudyDialog(d);
+ showStudyDialog(d);verify();
 }
 document.addEventListener('click',e=>{const trigger=e.target.closest?.('[data-feedback-type]');if(trigger)openFeedback(trigger);});
 
@@ -6322,7 +6335,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.17.3';
+const APP_VERSION = '2.0.17.4';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
