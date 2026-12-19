@@ -302,9 +302,9 @@ body[data-area="book"] .lesson-sticky{border:1.5px solid color-mix(in srgb,var(-
 .practice-footer,.practice-level-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.practice-footer .back,.practice-level-switches .back{width:100%;min-width:0;box-sizing:border-box;min-height:48px;padding:10px 8px;font:inherit;font-size:17px;font-weight:600;border:1px solid var(--learning-edge,var(--line));border-radius:12px;background:var(--card);color:var(--ink);text-align:center}.practice-level-switches .back{border-color:var(--area-tint);min-height:56px}.practice-level-switches .back small{display:block;font-size:13px;font-weight:400}.practice-level-switches .back:only-child{grid-column:1/-1}
 
 .practice-level-switches{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.practice-level-switches .back{font-size:14px;padding:8px 3px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:3px;margin:0}.practice-level-switches .back.current{opacity:1;background:color-mix(in srgb,var(--card) 65%,var(--area-accent) 35%);border-color:var(--area-tint)}.practice-level-switches .back:disabled:not(.current){opacity:.45;cursor:default}.practice-prev{display:block;width:100%;min-height:48px;border:1px solid var(--learning-edge,var(--line));border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;margin:12px 0;padding:8px}.practice-prev small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-/* Raised, diagonally hatched buttons on the main dashboard only. */
-body[data-area="main"] #app .home-raised{--home-depth:5px;--home-radius:16px;position:relative;isolation:isolate;display:grid;min-width:0;padding:0 var(--home-depth) var(--home-depth) 0}
-body[data-area="main"] #app .home-raised::before{content:"";position:absolute;inset:var(--home-depth) 0 0 var(--home-depth);z-index:0;pointer-events:none;border:1.5px solid var(--ink);border-radius:var(--home-radius);background:repeating-linear-gradient(45deg,var(--card) 0 4px,var(--ink) 4px 5.5px,var(--card) 5.5px 7px)}
+/* Raised, diagonally hatched buttons on the dashboard and feedback panel. */
+#app .feedback-raised,body[data-area="main"] #app .home-raised{--home-depth:5px;--home-radius:16px;position:relative;isolation:isolate;display:grid;min-width:0;padding:0 var(--home-depth) var(--home-depth) 0}
+#app .feedback-raised::before,body[data-area="main"] #app .home-raised::before{content:"";position:absolute;inset:var(--home-depth) 0 0 var(--home-depth);z-index:0;pointer-events:none;border:1.5px solid var(--ink);border-radius:var(--home-radius);background:repeating-linear-gradient(45deg,var(--card) 0 4px,var(--ink) 4px 5.5px,var(--card) 5.5px 7px)}
 body[data-area="main"] #app .home-raised>button{position:relative;z-index:1;width:100%;height:100%;min-width:0;margin:0;border:1.5px solid var(--ink);border-radius:var(--home-radius);box-shadow:none;transition:transform .12s ease}
 body[data-area="main"] #app .home-raised>button:active{transform:translate(3px,3px);box-shadow:none}
 body[data-area="main"] #app .home-raised.resume-raised{--home-radius:14px;margin-top:12px}
@@ -584,7 +584,7 @@ body[data-area="book"] #app>.lesson-sticky,body[data-area="book"] #app>.grade-ca
 .dashitem{padding:13px;gap:5px;border-radius:14px}
 .dashitem small,.actionrow small{font-size:13px;line-height:1.35}
 .dashitem>svg{width:22px;height:22px}
-body[data-area="main"] #app .home-raised{--home-radius:14px}
+#app .feedback-raised,body[data-area="main"] #app .home-raised{--home-radius:14px}
 body[data-area="main"] #app .home-raised.resume-raised{--home-radius:12px;margin-top:10px}
 .row,.actionrow,.node{padding:10px 12px;gap:10px;margin-bottom:9px;border-radius:15px}
 .node{min-height:54px}
@@ -1054,7 +1054,7 @@ body.noTabs #app:has(.answer-advance){padding-bottom:calc(110px + env(safe-area-
 .school-column{font-family:monospace;white-space:pre;overflow-x:auto;color:var(--ink);margin:8px 0;line-height:1.45}
 </style><style>
 /* Feedback integrates with the existing theme and touch targets. */
-.feedback-settings{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:16px}
+#app .feedback-raised>.feedback-settings{position:relative;z-index:1;min-width:0;margin:0;padding:12px 14px;border:1.5px solid var(--ink);border-radius:var(--home-radius);background:var(--card);box-shadow:none}
 .feedback-settings h2{font-size:17px;margin:0 0 4px}
 .feedback-row{display:grid;grid-template-columns:24px 1fr 16px;align-items:center;gap:9px;width:100%;min-height:49px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;padding:8px 0;cursor:pointer}
 .feedback-row:first-of-type{border-top:0}.feedback-row>span:last-child{color:var(--soft);font-size:22px;text-align:right}.feedback-bug svg{color:var(--bad)}.feedback-idea svg{color:#b79035}.feedback-review svg{color:var(--ok)}
@@ -3828,7 +3828,8 @@ const GUIDE_ITEMS=[
  {id:'interactive-figure',title:'Интерактивный чертёж',selector:'.math-visual-controls [data-model-control]',tip:'Меняй параметры и наблюдай, как меняются рисунок и вычисления.',body:'В учебнике некоторые темы содержат интерактивный чертёж. Меняй параметры ползунками и наблюдай результат.'},
  {id:'glossary',title:'Словарь терминов',selector:'#math-glossary',tip:'Здесь собраны математические термины. Можно найти нужное слово и прочитать определение.',body:'Во вкладке «Темы» нажми «Словарь» вверху справа. Введи название термина в поиск или выбери его из списка.'},
  {id:'levels',title:'Уровни сложности',selector:'.lv',tip:'Начни с лёгкого уровня. Следующий откроется после четырёх самостоятельных верных ответов из пяти.',body:'В каждой теме есть лёгкий, средний и сложный уровни. За 3 самостоятельных верных ответа из 5 получишь одну звезду, за 4 — две, за 5 — три. Чтобы открыть следующий уровень, реши самостоятельно не менее 4 из 5 заданий. Во время тренировки можно переключаться между открытыми уровнями.'},
- {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на флажок, чтобы сохранить эту тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если снять флажок в списке, его можно вернуть до ухода со страницы.'},
+ {id:'feedback-flag',title:'Как сообщить об ошибке',selector:'.feedback-flag',tip:'Заметил ошибку? Нажми на флажок и опиши, что не так. Тема добавится автоматически.',body:'В учебнике, упражнениях и работе над ошибками нажми на флажок. Опиши ошибку и нажми «Отправить». Приложение добавит тему, а если ты решаешь задание — и его текст. Не указывай личные данные.'},
+ {id:'bookmarks',title:'Закладки',selector:'#bookmark-toggle',tip:'Нажми на значок закладки, чтобы сохранить тему для повторения.',body:'Нажми на значок закладки рядом с названием темы. Сохранённые темы находятся в разделе «Закладки» на главной. Если убрать закладку в списке, её можно вернуть до ухода со страницы.'},
  {id:'errors',title:'Работа над ошибками',selector:'#my-errors',tip:'Здесь сохраняются задания, в которых были ошибки. Их можно решить повторно.',body:'На главной открой «Мои ошибки». Можно повторить все задания или выбрать конкретную тему. Чтобы исправить ошибку, реши два задания подряд без ошибок и без просмотра полного решения.'},
  {id:'daily-lesson-ex',title:'Урок на сегодня',selector:'#my-lesson',tip:'Выбери класс и начни персональный урок. Здесь видна дневная цель.',body:'Открой «Урок на сегодня» во вкладке «Упражнения» после выбора класса. Здесь виден дневной прогресс всех тренировок. Длина урока подбирается по оставшейся цели, но можно выбрать 5, 10 или 20 заданий. Перед незнакомой темой прочитай карточку и разберись с примером. Сначала разомнись, затем повтори материал и потренируй основную тему. Начальный уровень учитывает предыдущие ответы по теме. После трёх самостоятельных ответов подряд на разные задания одного уровня сложность может вырасти. Ответы после просмотра решения не повышают сложность. Обычные тренировки сохраняют выбранный уровень. После двух неудачных попыток можно повторить правило и попробовать задание проще. В конце попробуй решить задания самостоятельно. Можно вернуться на главную и продолжить позже в том же классе.'},
  {id:'profiles',title:'Несколько профилей',selector:'#switch-learner',tip:'Добавляй и переключай профили на одном устройстве. У каждого свои результаты и настройки обучения.',body:'В «Мой профиль» нажми «Изменить профиль», чтобы изменить имя или дату рождения. Возраст вычисляется автоматически; класс и прогресс при этом не меняются. Нажми «Сменить профиль», чтобы выбрать другого ученика. Можно создать ещё один профиль или выбрать существующий. Прогресс, закладки, ошибки и обучающие подсказки хранятся отдельно. Чтобы удалить профиль, нажми значок корзины рядом с ним в списке. Свой профиль можно удалить также в разделе «Мой профиль». После подтверждения его данные удаляются без возможности отмены.'},
@@ -3838,7 +3839,7 @@ const GUIDE_ITEMS=[
  {"id": "intro", "selector": "#intro-book", "title": "Разбор темы", "tip": "Открой тему в учебнике, если нужно больше примеров. Стрелка назад вернёт тебя к карточке.", "body": "Открой тему в учебнике, если нужно больше примеров. Стрелка назад вернёт тебя к карточке."},
  {"id": "search", "selector": "#sq", "title": "Поиск по темам", "tip": "Введи часть названия, чтобы найти тему в выбранном классе.", "body": "Введи часть названия, чтобы найти тему в выбранном классе."},
  {"id": "layout", "selector": "#catalog-layout", "title": "Вид тем", "tip": "Нажми на значок, чтобы переключаться между списком и плитками.", "body": "Нажми на значок, чтобы переключаться между списком и плитками."},
- {"id": "saved", "selector": "[data-bopen]", "title": "Сохранённые темы", "tip": "Нажми на название, чтобы открыть тему. Флажок справа убирает её из закладок.", "body": "Нажми на название, чтобы открыть тему. Флажок справа убирает её из закладок."},
+ {"id": "saved", "selector": "[data-bopen]", "title": "Сохранённые темы", "tip": "Нажми на название, чтобы открыть тему. Нажми на значок закладки справа, чтобы убрать тему из списка.", "body": "Нажми на название, чтобы открыть тему. Нажми на значок закладки справа, чтобы убрать тему из списка."},
  {"id": "review", "selector": "#review-all", "title": "Повторение заданий", "tip": "Здесь можно заново решить задания, в которых были ошибки.", "body": "Здесь можно заново решить задания, в которых были ошибки."},
  {"id": "work-errors", "selector": "#work-errors", "title": "Мои ошибки", "tip": "Открывай этот раздел, чтобы ещё раз решить задания с ошибками.", "body": "Открывай этот раздел, чтобы ещё раз решить задания с ошибками."},
  {"id": "random", "selector": "#work-random", "title": "Случайные задачи", "tip": "Попробуй решить вперемешку задачи из разных тем.", "body": "Попробуй решить вперемешку задачи из разных тем."},
@@ -3982,7 +3983,7 @@ function initGuide(){
 }
 
 // Feedback is opt-in; only the displayed exercise context is attached, never profile data.
-const FEEDBACK_VERSION='2.0.17.4';
+const FEEDBACK_VERSION='2.0.17.5';
 const FEEDBACK_ENDPOINT='https://mantis-math-feedback.jonlofike.workers.dev/feedback';
 const FEEDBACK_SITEKEY='0x4AAAAAAG3p237B4EkrA3OV';
 const FEEDBACK_LABELS={bug:'Сообщить об ошибке',idea:'Предложить улучшение',review:'Оставить отзыв'};
@@ -3996,7 +3997,7 @@ function feedbackFlag(section,i,q=null){
  return '<button type="button" class="feedback-flag" data-feedback-type="bug" data-feedback-section="'+safeName(section)+'" data-feedback-topic="'+i+'"'+(q?' data-feedback-problem="'+safeName(q[0])+'" data-feedback-options="'+safeName(JSON.stringify(q[3]||[]))+'"':'')+' title="Сообщить об ошибке" aria-label="Сообщить об ошибке" aria-haspopup="dialog">'+feedbackIcon('bug')+'</button>';
 }
 function feedbackSettings(){
- return '<section class="card feedback-settings"><h2>Обратная связь</h2>'+Object.entries(FEEDBACK_LABELS).map(([type,label])=>'<button type="button" class="feedback-row feedback-'+type+'" data-feedback-type="'+type+'" data-feedback-section="Настройки">'+feedbackIcon(type)+'<span>'+label+'</span><span aria-hidden="true">›</span></button>').join('')+'</section>';
+ return '<div class="feedback-raised"><section class="card feedback-settings"><h2>Обратная связь</h2>'+Object.entries(FEEDBACK_LABELS).map(([type,label])=>'<button type="button" class="feedback-row feedback-'+type+'" data-feedback-type="'+type+'" data-feedback-section="Настройки">'+feedbackIcon(type)+'<span>'+label+'</span><span aria-hidden="true">›</span></button>').join('')+'</section></div>';
 }
 function feedbackPlain(html,max){
  const doc=new DOMParser().parseFromString(String(html||''),'text/html');
@@ -6335,7 +6336,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.17.4';
+const APP_VERSION = '2.0.17.5';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
