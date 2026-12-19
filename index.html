@@ -1020,6 +1020,12 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .daily-goal-dialog .daily-lesson-track{display:block;height:8px;border-radius:8px;background:#42835a38;overflow:hidden;margin-bottom:12px}
 .daily-goal-dialog .daily-lesson-track>span{display:block;height:100%;background:#438653}
 .daily-goal-dialog #goal-close{min-height:44px}
+/* Checked exercises keep the same action visible while explanations remain scrollable. */
+#app .number-pad[hidden]{display:none!important}
+body.noTabs #app .answer-advance{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(492px,calc(100% - 28px));margin:0;min-height:52px;z-index:5;box-shadow:0 0 0 6px var(--learning-bg,var(--paper)),0 5px 16px #0003}
+body.noTabs #app .answer-advance:active{transform:translateX(-50%)}
+body.noTabs #app:has(.answer-advance){padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+
 
 .school-lesson .school-example,.school-example{overflow-wrap:anywhere}
 .school-step,.school-worked-step{margin:10px 0}
@@ -1698,7 +1704,7 @@ function showLessonCard(i,qs,n,ok,mode,wrong,kind,state){
  resume();
 }
 function renderLessonCard(i,qs,n,ok,mode,wrong,intro){
- const step=mode.topics[n],q=qs[n],sample=intro.example;
+ const step=mode.topics[n],q=displayQuestion(i,qs[n]),sample=intro.example?displayQuestion(i,intro.example):null;
  selectGrade(mode.settings.grade);tab='ex';mark();nav(0);
  const title=intro.kind==='new'?'Изучаем новую тему':'Новый способ решения';
  $.innerHTML='<div class="page-context">Урок на сегодня</div><article class="card lesson-intro"><div class="intro-label">'+title+'</div><h2>'+safeName(L[i].t)+'</h2>'+
@@ -1833,7 +1839,7 @@ H[15]=[()=>{const s=rnd(12,18),b=rnd(Math.max(2,s-9),9),u=s-10;return[s+' − '+
  ()=>{const a=rnd(5,9),b=rnd(11-a,9),c=rnd(1,5);return[a+' + '+b+' − '+c+' = ?',a+b-c,'Сначала '+a+' + '+b+' = '+(a+b)+' (через десяток). Затем '+(a+b)+' − '+c+' = '+(a+b-c)+'.']}];
 [[1,[10,11,12,13,14,15]],[2,[0,1,2,3,4]],[3,[5]],[4,[6]],[5,[7,9]],[6,[8]]].forEach(([g,a])=>a.forEach(i=>L[i].gr=g));
 const COURSE_GRADES=[1,2,3,4,5,6,7,8,9];
-const ORD=[10,11,12,13,14,15,0,1,2,3,4,5,6,7,9,8],NAV=()=>COURSE_GRADES.flatMap(g=>[...ORD.filter(i=>L[i].gr==g&&L[i].sec!=='geo'),...ORD.filter(i=>L[i].gr==g&&L[i].sec==='geo')]),nx=i=>{const n=catalogOrder();return n[n.indexOf(i)+1]},pv=i=>{const n=catalogOrder();return n[n.indexOf(i)-1]};
+const ORD=[10,11,12,13,14,15,0,1,2,3,4,5,6,7,9,8],NAV=()=>COURSE_GRADES.flatMap(g=>[...ORD.filter(i=>L[i].gr==g&&L[i].sec!=='geo'),...ORD.filter(i=>L[i].gr==g&&L[i].sec==='geo')]),nx=i=>subjectTopicNeighbor(i,1),pv=i=>subjectTopicNeighbor(i,-1);
 const sh=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=rnd(0,i);[r[i],r[j]]=[r[j],r[i]]}return r};
 const mq=(q,a,wr,s)=>[q,String(a),s,sh([...new Set([String(a),...wr.map(String)])])];
 const COL=['#FFB627','#2E9E6B','#4A7BF7','#E4572E'];
@@ -3263,8 +3269,12 @@ function startReview(i,back=mistakesPage){const items=mistakes.filter(x=>i===und
  if(toList)action.reviewList=true;
  reviewQuestion(items,0,0,action);}
 function numberPadHtml(){return '<div class="number-pad">'+['1','2','3','4','5','6','7','8','9','−','0','⌫',','].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='⌫'?'Удалить':k)+'">'+k+'</button>').join('')+'</div>';}
+function showAnswerAdvance(button,label,field){
+ button.textContent=label;button.classList.add('answer-advance');
+ if(field){const pad=$.querySelector('.number-pad');if(pad)pad.hidden=true;}
+}
 function bindNumberPad(field,isDone,submit,changed=()=>{}){if(!field)return;field.onkeydown=e=>{if(e.key==='Enter')submit();};$.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(isDone())return;const k=b.dataset.key;if(k==='⌫')field.value=field.value.slice(0,-1);else if(k==='−')field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;else if(k===','){if(!/[.,]/.test(field.value))field.value+=',';}else if(field.value.length<24)field.value+=k;changed();});}
-function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);const item=items[n],q=reviewVariant(item),mc=q[3];
+function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);const item=items[n],q=displayQuestion(item.i,reviewVariant(item)),mc=q[3];
  const prior=item.credit===1?1:0;let repeat=false;
  let selected=null,done=false,solutionViewed=false;$.innerHTML='<div class="page-context sound-head"><span>Работа над ошибками</span>'+SFX.quick()+'</div><p class="sub">Ошибка '+(n+1)+' из '+items.length+' · '+L[item.i].gr+' класс<br>'+L[item.i].t+'</p><div class="sub" id="review-score">Закрепление · '+prior+' из 2</div><div class="bar"><i id="review-bar" style="width:'+prior*50+'%"></i></div><div class="card review-help-card">'+topicHelpButton()+'<div class="q">'+q[0]+'</div>'+(mc?'<div class="opts">'+mc.map((o,j)=>'<button class="opt" data-review-option="'+j+'">'+o+'</button>').join('')+'</div>':'<input id="review-answer" class="practice-answer" inputmode="none" autocomplete="off" aria-label="Твой ответ" placeholder="Ответ">'+numberPadHtml())+'<div id="review-feedback" aria-live="polite"></div><button class="btn" id="review-check">Проверить</button></div><button class="btn alt" id="b">К работе над ошибками</button>';animateQuestion($.querySelector('.review-help-card'));bindTopicHelp(item.i,q,null,()=>{
   if(done||solutionViewed)return;
@@ -3284,7 +3294,7 @@ function reviewQuestion(items,n,correct,back=mistakesPage){nav(0);document.body.
   retry.onclick=()=>reviewQuestion(items,n,correct,back);
   $e('review-feedback').append(rule,retry);
  }
- appendStepReview($e('review-feedback'));recordStudyAnswer(item.i,credited,good);if(tick())$e('review-feedback').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>');btn.textContent=repeat?'Закрепить':n+1<items.length?'Дальше':'Результат';};bindNumberPad(field,()=>done,()=>btn.click());}
+ appendStepReview($e('review-feedback'));recordStudyAnswer(item.i,credited,good);if(tick())$e('review-feedback').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена!</div>');$.append(btn);showAnswerAdvance(btn,repeat?'Закрепить':n+1<items.length?'Дальше':'Результат',field);btn.focus({preventScroll:true});};bindNumberPad(field,()=>done,()=>btn.click());}
 function reviewBackLabel(back){return back===workHome?'Упражнения':back===workErrors||back===mistakesPage||back.reviewList?'Мои ошибки':back===goHome?'Главная':'Результат тренировки';}
 function reviewFinish(total,correct,back=mistakesPage){nav(0);document.body.dataset.area='errors';setRouteBack(back);window.scrollTo(0,0);SFX.play(correct===total?'finish':'tap');$.innerHTML='<div class="page-context">Работа над ошибками</div><h2>Результат повторения</h2><div class="card"><h2 class="mid">'+correct+' из '+total+'</h2><p>Исправлено ошибок: '+correct+'. Осталось ошибок: '+mistakes.length+'.<br>Осталось верных ответов: '+remainingReview(mistakes)+'.</p></div>'+(mistakes.length?'<button class="btn" id="review-more">Продолжить повторение<small class="result-detail">Осталось заданий: '+mistakes.length+'</small></button>':'')+'<button class="btn alt" id="b">К работе над ошибками</button>';motionClass($.querySelector('.card'),'motion-result');if($e('review-more'))$e('review-more').onclick=()=>{const next=mistakes.slice(0,back===goHome?5:10);if(next.length)reviewQuestion(next,0,0,back);else back();};mountPageBack('b',reviewBackLabel(back),back);}
 
@@ -3379,8 +3389,8 @@ function catalogProgressHtml(ids){
  return '<small>'+ids.length+' '+topicPlural(ids.length)+' · Пройдено '+done+' из '+total+' уровней</small>';
 }
 function catalogGroupHtml(group,j,expanded){const open=expanded.has(group.name);return '<section class="catalog-group"><button class="catalog-group-toggle" type="button" data-group="'+j+'" aria-expanded="'+open+'" aria-controls="catalog-group-'+j+'"><span class="topic-glyph">'+topicGlyph(group.ids[0])+'</span><span class="catalog-group-title"><b>'+group.name+'</b>'+catalogProgressHtml(group.ids)+'</span><svg class="catalog-group-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div id="catalog-group-'+j+'" class="catalog-group-body topic-items'+(catalogGrid?' tiles':'')+'" '+(open?'':'hidden')+'>'+group.ids.map(catalogTopicRow).join('')+'</div></section>';}
-// Subject accordions affect the textbook only; keep the canonical catalogue and all topic IDs unchanged.
-function catalogSubjects(grade,groups){
+// Subject grouping is shared by the textbook and topic-to-topic navigation.
+function catalogSubjectItems(groups){
  const math=[],geo=[];
  groups.forEach((group,j)=>{
   if(group.name.startsWith('Геометрия')){geo.push({group,j});return;}
@@ -3388,7 +3398,21 @@ function catalogSubjects(grade,groups){
   if(other.length)math.push({group:{name:group.name,ids:other},j});
   if(geometric.length)geo.push({group:{name:group.name,ids:geometric},j});
  });
+ return {math,geo};
+}
+function catalogSubjects(grade,groups){
+ const {math,geo}=catalogSubjectItems(groups);
  return math.length&&geo.length?[{key:'math',name:grade>=7?'Алгебра':'Математика',items:math},{key:'geo',name:'Геометрия',items:geo}]:[];
+}
+function subjectTopicOrder(i){
+ if(!L[i])return [];
+ const groups=catalogSubjectItems(catalogSections(L[i].gr));
+ const subject=groups.geo.some(({group})=>group.ids.includes(i))?'geo':'math';
+ return COURSE_GRADES.flatMap(grade=>catalogSubjectItems(catalogSections(grade))[subject].flatMap(({group})=>group.ids));
+}
+function subjectTopicNeighbor(i,step){
+ const order=subjectTopicOrder(i),position=order.indexOf(i);
+ return position<0?undefined:order[position+step];
 }
 function catalogSubjectHtml(subject,expanded){
  const key='subject:'+subject.key,open=expanded.has(key),ids=subject.items.flatMap(x=>x.group.ids);
@@ -4619,7 +4643,21 @@ function naturalArithmeticSteps(a,op,b,expected,forceWritten=false){
  return null;
 }
 
+// Older sessions contain the original HTML explanation; replace only its presentation.
+function displayQuestion(i,q){
+ if(i!==51||!String(q[2]).includes('primary-parts'))return q;
+ const eq=String(q[0]).replace('?',String(q[1]));
+ const m=eq.match(/^(\d+)\s*([+−-])\s*(\d+)\s*=\s*(\d+)$/);
+ if(!m)return q;
+ const a=+m[1],b=+m[3],c=+m[4],add=m[2]==='+';
+ if((add?a+b:a-b)!==c)return q;
+ const reason=add?'При прибавлении нуля число не изменяется.':b===0?'При вычитании нуля число не изменяется.':'Если из числа вычесть само это число, останется ноль.';
+ const display=q.slice();
+ display[2]=scQuestion(q[0],q[1],[scP('Почему так?',reason),scP('Равенство','<strong>'+scEsc(eq)+'</strong>'),scCheck('Подставим '+q[1]+' вместо вопросительного знака: '+scEsc(eq)+'.')])[2];
+ return display;
+}
 function solutionSteps(i,q){
+ q=displayQuestion(i,q);
  const school=scSteps(q);if(school)return school;
  if(i===20){const word=primaryWordSolution(q);if(word)return word;}
  if(L[i]?.gr===1){const primary=primaryEquationSteps(q);if(primary)return primary;}
@@ -4918,7 +4956,7 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
   if(kind)return showLessonCard(i,qs,n,ok,free,wrong,kind,state);
  }
  noteStarted(i);if(lesson){if(chosenGrade!==free.settings.grade)selectGrade(free.settings.grade);}else if(mixed)storeTopic(i);else saveResume(i,free?'free':'practice',cd,free);const scrollY=preserveScroll?window.scrollY:0;nav(0);document.body.dataset.area='ex';const exitPractice=()=>{if(lesson)return goLessonExercises();clearTraining();if(mixed)return free.settings.random?workHome():mixOptions(free.settings);if(free)freeConfig(i,free);else returnLevels(i);};setRouteBack(exitPractice);
- const q=qs[n],mc=q[3];let sel=state?.sel??null,done=!!state?.done,solutionViewed=!!state?.solutionViewed;
+ const q=displayQuestion(i,qs[n]),mc=q[3];let sel=state?.sel??null,done=!!state?.done,solutionViewed=!!state?.solutionViewed;
  const level=free?free.difficulty:cd;
  function checkpoint(){
   try{
@@ -4952,7 +4990,7 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
    }
    renderChecked(good,credited,false);
    recordStudyAnswer(i,credited,good);if(tick())$e('fb').insertAdjacentHTML('beforeend','<div class="fb ok motion-goal">🔥 Цель на сегодня выполнена! Серия: '+streak()+' '+dayw(streak())+'</div>');
-   checkpoint();$e('go').focus();
+   checkpoint();$e('go').focus({preventScroll:true});
   }else{n<qs.length-1?ask(i,qs,n+1,ok,free,false,wrong):lesson?finishLesson(i,ok,free,wrong):mixed?finishMix(i,ok,free,wrong):free?finishFree(i,ok,qs.length,free,wrong):finish(i,ok,qs.length,wrong)}
  };
  function renderChecked(good,credited,restoring){
@@ -4960,7 +4998,7 @@ function ask(i,qs,n,ok,free=null,preserveScroll=false,wrong=[],state=null){const
    if(good&&!credited)markAssisted(field,opts);else if(!restoring)animateAnswer(good,$.querySelector('.practice-card'),field,opts);
    $e('fb').innerHTML=good?'<div class="fb '+(credited?'ok':'assisted')+'">'+(credited?'Верно! 🎉':'Ответ верный. Задание не засчитано, потому что ты открыл решение.')+'<small>'+q[2]+'</small></div>':'<div class="fb no">Не совсем. Правильный ответ: '+q[1]+'<small>'+q[2]+'</small></div>';
    appendStepReview($e('fb'));
-   $e('go').textContent=n<qs.length-1?'Дальше':'Результат';
+   showAnswerAdvance($e('go'),n<qs.length-1?'Дальше':'Результат',field);
  }
  bindNumberPad(field,()=>done,()=>$e('go').onclick(),checkpoint);
  if(field){field.value=state?.input||'';field.oninput=checkpoint;}
@@ -5857,7 +5895,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.13.1';
+const APP_VERSION = '2.0.13.3';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
