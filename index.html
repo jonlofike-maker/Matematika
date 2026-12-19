@@ -3982,7 +3982,7 @@ function initGuide(){
 }
 
 // Feedback is opt-in; only the displayed exercise context is attached, never profile data.
-const FEEDBACK_VERSION='2.0.17.2';
+const FEEDBACK_VERSION='2.0.17.3';
 const FEEDBACK_ENDPOINT='https://mantis-math-feedback.jonlofike.workers.dev/feedback';
 const FEEDBACK_SITEKEY='0x4AAAAAAG3p237B4EkrA3OV';
 const FEEDBACK_LABELS={bug:'Сообщить об ошибке',idea:'Предложить улучшение',review:'Оставить отзыв'};
@@ -6322,7 +6322,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.17.2';
+const APP_VERSION = '2.0.17.3';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
@@ -6343,10 +6343,10 @@ function requestReleaseInfo(){
   if(!reg||reg.waiting!==worker||releaseWorker!==worker)return;
   const info=e.data;
   if(!info||typeof info.version!=='string'||!/^\d+(\.\d+){2,3}$/.test(info.version)||info.version.length>24||!Array.isArray(info.notes))return;
-  const notes=info.notes.filter(n=>typeof n==='string'&&n.trim()).slice(0,5).map(n=>n.trim().slice(0,180));
+  const notes=info.notes.filter(n=>typeof n==='string'&&n.trim()).slice(0,4).map(n=>n.trim().slice(0,180));
   const heading=['Что нового','Что исправлено','Что нового и исправлено'].includes(info.heading)?info.heading:'';
-  const items=heading&&Array.isArray(info.items)?info.items.filter(n=>typeof n==='string'&&n.trim()).slice(0,5).map(n=>n.trim().slice(0,180)):notes;
-  releaseInfo={version:info.version,heading,notes:items};render();
+  const items=heading&&Array.isArray(info.items)?info.items.filter(n=>typeof n==='string'&&n.trim()).slice(0,4).map(n=>n.trim().slice(0,180)):notes;
+  releaseInfo={version:info.version,heading:items.length?heading:'',notes:items};render();
  };
  try{worker.postMessage('GET_RELEASE_INFO',[channel.port2]);}catch(e){clearTimeout(timer);channel.port1.close();}
 }
@@ -6355,7 +6355,7 @@ function render(){
  if(ready())requestReleaseInfo();
  const info=ready()&&releaseWorker===reg.waiting?releaseInfo:null;
  el('update-title').textContent=info?'Доступна новая версия '+info.version:'Доступна новая версия';
- const heading=el('update-release-heading');heading.textContent=info?.heading||'';heading.hidden=!info?.heading;
+ const heading=el('update-release-heading');heading.textContent=info?.heading||'';heading.hidden=!info?.heading||!info.notes.length;
  const notes=el('update-release-notes');fillReleaseNotes(notes,info?info.notes:[]);notes.hidden=!info||!info.notes.length;
  if(el('update-status')) el('update-status').textContent=ready()?'Доступна новая версия':status;
  const b=el('update-check');if(b){b.textContent=ready()?'Обновить приложение':'Проверить обновления';b.disabled=busy||applying;b.onclick=()=>{if(ready()){dismissed=false;render();}else check(true);};}
