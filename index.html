@@ -844,6 +844,7 @@ dialog.glossary-dialog.glossary-short[open]{display:grid;grid-template-columns:m
 .catalog-subject-toggle{border-color:var(--area-tint);min-height:68px}
 .catalog-subject-body{margin:9px 0 4px;padding-left:8px;border-left:2px solid var(--learning-edge,var(--line))}
 .catalog-subject-body[hidden]{display:none}
+.catalog-subject-body .topic-items.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-subject-body .topic-item{min-width:0;overflow-wrap:anywhere}.geo-worked{display:block;width:100%;max-width:260px;height:auto;margin:8px auto;color:var(--ink)}
 .catalog-subject-body .catalog-group:last-child{margin-bottom:0}
 </style>
 <style>
@@ -2879,6 +2880,140 @@ function extendedCourse(){
  d=>{let n=P([3,4,5,6,8,9,10,12,15,18,20,24,30]);return d===0?Q('Сумма внутренних углов выпуклого '+n+'-угольника (градусы)?',(n-2)*180,'('+n+' − 2) × 180 = '+(n-2)*180+'.'):d===1?Q('Правильный '+n+'-угольник. Один внутренний угол (градусы)?',180-360/n,'Внешний угол 360 ÷ '+n+' = '+360/n+'°. Внутренний: 180 − '+360/n+' = '+(180-360/n)+'°.'):Q('Внешний угол правильного многоугольника '+360/n+'°. Сколько сторон?',n,'360 ÷ '+360/n+' = '+n+'.');},true);
 }
 extendedCourse();
+// Append-only geometry expansion: original examples, calculations and diagrams.
+const GEOMETRY_NEW=[];
+function geoAdd(gr,t,rule,algorithm,gen){
+ const i=L.length;
+ L.push({gr,t,e:'△',sec:'geo',th:'<p>'+rule+'</p>',g:()=>geoMake(i,0)});
+ H[i]=[()=>geoMake(i,1),()=>geoMake(i,2)];ORD.push(i);
+ GEOMETRY_NEW.push({i,rule,algorithm,gen});return i;
+}
+function geoMake(i,d){const p=GEOMETRY_NEW.find(x=>x.i===i),q=p.gen(d,rnd);if(q[3])q[3]=sh(q[3]);q[4]={level:d,method:p.algorithm[d]};return q;}
+const geoSVG=(path,caption)=>'<svg class="geo-worked" viewBox="0 0 260 130" role="img" aria-label="'+caption+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+path+'</svg>';
+const geoText=(x,y,v)=>'<text x="'+x+'" y="'+y+'" fill="currentColor" stroke="none" font-size="14" text-anchor="middle">'+v+'</text>';
+const geoPoly=n=>geoSVG('<polygon points="'+Array.from({length:n},(_,j)=>[130+50*Math.cos(2*Math.PI*j/n-Math.PI/2),65+50*Math.sin(2*Math.PI*j/n-Math.PI/2)].join(',')).join(' ')+'"/>','Многоугольник с '+n+' сторонами');
+const geoRect=(a,b)=>{const na=Number(a),nb=Number(b),known=na>0&&nb>0,scale=known?Math.min(165/na,85/nb):1,w=known?Math.max(14,na*scale):130,h=known?Math.max(14,nb*scale):75,x=130-w/2,y=65-h/2;return geoSVG('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>'+geoText(130,y+h+15,a)+geoText(x-15,70,b),'Прямоугольник: стороны '+a+' и '+b);};
+const geoTri=(a,b,c)=>geoSVG('<path d="M35 105L225 105L130 18Z"/>'+geoText(83,53,a)+geoText(178,53,b)+geoText(130,122,c),'Треугольник, условный чертёж');
+const geoLine=(...parts)=>{let x=20;const dx=220/parts.length;return geoSVG('<path d="M20 65H240"/>'+parts.map((v,j)=>{const start=x;x+=dx;return '<path d="M'+start+' 58v14"/>'+geoText(start+dx/2,52,v);}).join('')+'<path d="M240 58v14"/>','Отрезки по порядку');};
+const geoQ=(question,answer,diagram,calc,check,options=null)=>scQuestion(question,answer,[scP('Чертёж',diagram),scP('Решение',calc),scCheck(check)],options);
+geoAdd(1,'Стороны и вершины многоугольника','У многоугольника есть прямые стороны и вершины — точки, где соседние стороны встречаются. Число сторон равно числу вершин.',['Обведи границу фигуры.','Считай каждую сторону или вершину один раз.','Сравни два количества.'],(d,r)=>{
+ const n=r(3,6),diagram=geoPoly(n),names={3:'треугольника',4:'четырёхугольника',5:'пятиугольника',6:'шестиугольника'};
+ if(d===0)return geoQ('Сколько сторон у '+names[n]+'?',n,diagram,'Считаем стороны: '+Array.from({length:n},(_,j)=>j+1).join(', ')+'.','Вершин столько же: '+n+'.');
+ if(d===1)return geoQ('У многоугольника '+n+' сторон. Сколько у него вершин?',n,diagram,'Каждые две соседние стороны встречаются в вершине. Считаем '+n+' вершин.','Сторон и вершин поровну.');
+ const m=r(3,6);return geoQ('Сколько всего сторон у '+names[n]+' и '+names[m]+'?',n+m,geoPoly(n)+geoPoly(m),n+' + '+m+' = '+(n+m), (n+m)+' − '+m+' = '+n);
+});
+geoAdd(1,'Составной отрезок','Если отрезок разделён на части без промежутков и наложений, его длина равна сумме длин частей.',['Определи длины частей.','Сложи длины или вычти известную часть из целого.','Проверь, что все части составляют целое.'],(d,r)=>{
+ const a=r(2,8),b=r(2,8),c=r(1,4);
+ if(d===0)return geoQ('Части отрезка '+a+' см и '+b+' см. Какова длина всего отрезка (см)?',a+b,geoLine(a,b),a+' + '+b+' = '+(a+b),(a+b)+' − '+a+' = '+b);
+ if(d===1)return geoQ('Отрезок '+(a+b)+' см. Первая часть '+a+' см. Найди вторую (см).',b,geoLine(a,'?'),(a+b)+' − '+a+' = '+b,a+' + '+b+' = '+(a+b));
+ return geoQ('Длины трёх частей: '+a+', '+b+' и '+c+' см. Найди общую длину (см).',a+b+c,geoLine(a,b,c),a+' + '+b+' = '+(a+b)+'; '+(a+b)+' + '+c+' = '+(a+b+c),(a+b+c)+' − '+c+' = '+(a+b));
+});
+geoAdd(2,'Свойства прямоугольника и квадрата','Прямоугольник имеет четыре прямых угла; противоположные стороны равны. У квадрата, кроме того, все четыре стороны равны.',['Найди пары противоположных сторон.','Используй равенство длин.','Проверь, что у квадрата все стороны равны.'],(d,r)=>{
+ const a=r(3,11),b=a+r(1,7);
+ if(d===0)return geoQ('Длина стороны квадрата '+a+' см. Какова длина противоположной стороны (см)?',a,geoRect(a,a),'Все четыре стороны равны '+a+' см.','Противоположные стороны равны.');
+ if(d===1)return geoQ('У прямоугольника соседние стороны '+a+' и '+b+' см. Найди сумму двух длинных сторон (см).',2*b,geoRect(b,a),b+' + '+b+' = '+2*b,2*b+' ÷ 2 = '+b);
+ return geoQ('Три стороны прямоугольника имеют длины '+a+', '+b+', '+a+' см. Найди четвёртую (см).',b,geoRect(b,a),'Две стороны по '+a+' см уже известны. Недостающая противоположна стороне '+b+' см.','Пары: '+a+' и '+a+', '+b+' и '+b+'.');
+});
+geoAdd(2,'Длина ломаной','Ломаная состоит из соединённых отрезков. Её длина — сумма длин всех звеньев.',['Перечисли длины звеньев.','Сложи их или найди неизвестное звено вычитанием.','Проверь сумму.'],(d,r)=>{
+ const a=r(2,9),b=r(2,9),c=r(2,9),e=r(2,9),sum=a+b+c;
+ const diag=geoSVG('<path d="M20 95L75 35L130 85L190 25'+(d===2?'L240 90':'')+'"/>'+geoText(42,55,a)+geoText(102,50,b)+geoText(160,48,d===1?'?':c)+(d===2?geoText(220,45,e):''),'Ломаная из звеньев');
+ if(d===0)return geoQ('Звенья ломаной '+a+', '+b+' и '+c+' см. Найди длину (см).',sum,diag,a+' + '+b+' + '+c+' = '+sum,sum+' − '+c+' = '+(a+b));
+ if(d===1)return geoQ('Длина ломаной '+sum+' см, два звена '+a+' и '+b+' см. Найди третье (см).',c,diag,sum+' − '+a+' − '+b+' = '+c,a+' + '+b+' + '+c+' = '+sum);
+ return geoQ('Четыре звена: '+a+', '+b+', '+c+', '+e+' см. Найди длину (см).',sum+e,diag,a+' + '+b+' + '+c+' = '+sum+'; '+sum+' + '+e+' = '+(sum+e),(sum+e)+' − '+e+' = '+sum);
+});
+geoAdd(3,'Периметр прямоугольника и квадрата','Периметр — длина границы: P = 2(a + b) у прямоугольника, P = 4a у квадрата.',['Определи длины сторон.','Сложи длины всех сторон.','Проверь другой записью формулы.'],(d,r)=>{
+ const a=r(3,15),b=r(2,12),p=2*(a+b);
+ if(d===0)return geoQ('Сторона квадрата '+a+' см. Найди периметр (см).',4*a,geoRect(a,a),'4 × '+a+' = '+4*a,4*a+' ÷ 4 = '+a);
+ if(d===1)return geoQ('Стороны прямоугольника '+a+' и '+b+' см. Найди периметр (см).',p,geoRect(a,b),'2 × ('+a+' + '+b+') = '+p,a+' + '+b+' + '+a+' + '+b+' = '+p);
+ return geoQ('Периметр прямоугольника '+p+' см, одна сторона '+a+' см. Найди другую (см).',b,geoRect(a,'?'),p+' ÷ 2 = '+(a+b)+'; '+(a+b)+' − '+a+' = '+b,'2 × ('+a+' + '+b+') = '+p);
+});
+geoAdd(3,'Площадь прямоугольника и квадрата','Площадь показывает, сколько единичных квадратов занимает фигура. У прямоугольника S = a × b, у квадрата S = a × a.',['Измерь стороны в одинаковых единицах.','Умножь длину на ширину.','Проверь обратным делением.'],(d,r)=>{
+ const a=r(2,12),b=r(2,10),s=a*b;
+ if(d===0)return geoQ('Сторона квадрата '+a+' см. Найди площадь (см²).',a*a,geoRect(a,a),a+' × '+a+' = '+a*a,a*a+' ÷ '+a+' = '+a);
+ if(d===1)return geoQ('Прямоугольник '+a+' на '+b+' см. Найди площадь (см²).',s,geoRect(a,b),a+' × '+b+' = '+s,s+' ÷ '+a+' = '+b);
+ return geoQ('Площадь прямоугольника '+s+' см², длина '+a+' см. Найди ширину (см).',b,geoRect(a,'?'),s+' ÷ '+a+' = '+b,a+' × '+b+' = '+s);
+});
+geoAdd(4,'Площадь составной фигуры','Составную фигуру можно разделить на неперекрывающиеся прямоугольники. Общая площадь равна сумме их площадей. Вырез можно учесть вычитанием.',['Раздели фигуру или дополни до прямоугольника.','Вычисли площади частей.','Проверь, что части не перекрываются.'],(d,r)=>{
+ const a=r(4,12),b=r(3,10),c=r(2,a-1),e=r(2,b-1),s=a*b-c*e;
+ const diagram=geoSVG('<path d="M35 20H225V75H145V110H35Z"/><path d="M145 75H225V110H145" stroke-dasharray="5 4"/>'+geoText(130,14,a)+geoText(20,65,b)+geoText(184,122,c)+geoText(242,94,e),'Прямоугольник с вырезом, условный чертёж');
+ if(d===0)return geoQ('Из прямоугольника '+a+'×'+b+' см вырезали '+c+'×'+e+' см. Найди оставшуюся площадь (см²).',s,diagram,a+' × '+b+' = '+a*b+'; '+c+' × '+e+' = '+c*e+'; '+a*b+' − '+c*e+' = '+s,s+' + '+c*e+' = '+a*b);
+ if(d===1)return geoQ('Два неперекрывающихся прямоугольника '+a+'×'+b+' и '+c+'×'+e+' см составляют фигуру. Найди площадь (см²).',a*b+c*e,geoRect(a,b)+geoRect(c,e),a+' × '+b+' + '+c+' × '+e+' = '+(a*b+c*e),(a*b+c*e)+' − '+c*e+' = '+a*b);
+ return geoQ('После вырезания прямоугольника '+c+'×'+e+' см осталось '+s+' см². Найди исходную площадь (см²).',a*b,diagram,c+' × '+e+' = '+c*e+'; '+s+' + '+c*e+' = '+a*b,a*b+' − '+c*e+' = '+s);
+});
+geoAdd(4,'Площадь поверхности коробки и куба','Поверхность прямоугольного параллелепипеда состоит из трёх пар равных прямоугольников: S = 2(ab + ac + bc). У куба S = 6a².',['Найди площади разных граней.','Учти каждую пару граней.','Проверь число граней: их шесть.'],(d,r)=>{
+ const a=r(2,9),b=r(2,9),c=r(2,8),s=2*(a*b+a*c+b*c);
+ const diag=geoSVG('<path d="M35 45H160V115H35Z M35 45L85 15H210V85L160 115 M160 45L210 15 M160 45V115"/>'+geoText(97,127,a)+geoText(190,108,b)+geoText(23,83,c),'Коробка с тремя измерениями');
+ if(d===0)return geoQ('Ребро куба '+a+' см. Найди площадь всех граней (см²).',6*a*a,geoRect(a,a),'Одна грань: '+a+' × '+a+' = '+a*a+'; шесть граней: 6 × '+a*a+' = '+6*a*a,6*a*a+' ÷ 6 = '+a*a);
+ if(d===1)return geoQ('Коробка '+a+'×'+b+'×'+c+' см. Найди площадь поверхности (см²).',s,diag,'Пары граней: 2 × ('+a*b+' + '+a*c+' + '+b*c+') = '+s,s+' ÷ 2 = '+(a*b+a*c+b*c));
+ return geoQ('Площадь всех граней куба '+6*a*a+' см². Найди ребро (см).',a,geoRect('?','?'),6*a*a+' ÷ 6 = '+a*a+'; '+a+' × '+a+' = '+a*a,'6 × '+a+' × '+a+' = '+6*a*a);
+});
+geoAdd(5,'Виды треугольников по сторонам','Равносторонний треугольник имеет три равные стороны, равнобедренный — хотя бы две, разносторонний — три различные. В заданиях выбирай наиболее точное название.',['Сравни три длины.','Определи число равных сторон.','Проверь, что суммы двух сторон больше третьей.'],(d,r)=>{
+ const a=r(4,15),b=a+r(1,a-2),c=a+1;
+ const choices=['Равносторонний','Равнобедренный','Разносторонний'];
+ const k=r(0,2),sides=k===0?[a,a,a]:k===1?[a,a,b]:[a,c,b===c?b+1:b], [x,y,z]=sides,ans=choices[k];
+ if(d===0)return geoQ('Треугольник со сторонами '+x+', '+y+', '+z+' см. Назови вид.',ans,geoTri(x,y,z),k===0?'Все стороны равны.':k===1?'Две равные стороны по '+a+' см, третья '+b+' см.':'Все три длины различны.','Наибольшая сторона меньше суммы двух других.',choices);
+ if(d===1)return geoQ('У равнобедренного треугольника боковая сторона '+a+' см, основание '+b+' см. Найди периметр (см).',2*a+b,geoTri(a,a,b),a+' + '+a+' + '+b+' = '+(2*a+b),(2*a+b)+' − '+b+' = '+2*a);
+ return geoQ('Периметр равностороннего треугольника '+3*a+' см. Найди сторону (см).',a,geoTri('?','?','?'),3*a+' ÷ 3 = '+a,a+' + '+a+' + '+a+' = '+3*a);
+});
+geoAdd(5,'Периметр многоугольника и десятичные длины','Периметр любого многоугольника — сумма длин сторон. Десятичные числа складывают по разрядам, предварительно приведя длины к одной единице.',['Запиши длины в одинаковых единицах.','Сложи все стороны, не пропуская ни одной.','Для неизвестной стороны вычти сумму известных.'],(d,r)=>{
+ const a=r(15,45),b=r(11,32),c=r(13,37),e=r(12,35),f=x=>scFmt(x/10),sum=a+b+c+e;
+ if(d===0)return geoQ('Стороны четырёхугольника '+[a,b,c,e].map(f).join('; ')+' см. Найди периметр (см).',sum/10,geoPoly(4),[a,b,c,e].map(f).join(' + ')+' = '+f(sum),f(sum)+' − '+f(e)+' = '+f(a+b+c));
+ if(d===1){const n=r(5,8);return geoQ('Правильный '+n+'-угольник имеет сторону '+f(a)+' см. Найди периметр (см).',n*a/10,geoPoly(n),n+' × '+f(a)+' = '+f(n*a),f(n*a)+' ÷ '+n+' = '+f(a));}
+ return geoQ('Периметр четырёхугольника '+f(sum)+' см. Три стороны '+[a,b,c].map(f).join('; ')+' см. Найди четвёртую (см).',e/10,geoPoly(4),f(sum)+' − ('+[a,b,c].map(f).join(' + ')+') = '+f(e),f(a+b+c)+' + '+f(e)+' = '+f(sum));
+});
+geoAdd(6,'Осевая и центральная симметрия','При отражении относительно оси x меняется знак координаты y, относительно оси y — знак x. При центральной симметрии относительно начала координат меняются оба знака.',['Определи ось или центр симметрии.','Измени только нужные координаты.','Повторное отражение возвращает исходную точку.'],(d,r)=>{
+ const x=r(2,12)*(r(0,1)?1:-1),y=r(2,12)*(r(0,1)?1:-1),names=['оси X','оси Y','начала координат'],nx=d===0?x:-x,ny=d===1?y:-y,k=r(0,1);
+ const diag=geoSVG('<path d="M25 65H235M130 10V120" stroke-dasharray="4 3"/>'+geoText(238,59,'X')+geoText(142,15,'Y')+'<circle cx="'+(130+x*4)+'" cy="'+(65-y*4)+'" r="4" fill="currentColor"/><circle cx="'+(130+nx*4)+'" cy="'+(65-ny*4)+'" r="4" fill="currentColor"/>','Исходная и отражённая точки');
+ return geoQ('A('+x+'; '+y+'). Отрази точку относительно '+names[d]+'. Найди координату '+(k?'y':'x')+'.',k?ny:nx,diag,'('+x+'; '+y+') → ('+nx+'; '+ny+'). Искомая координата '+(k?ny:nx)+'.','Повторим отражение: ('+nx+'; '+ny+') → ('+x+'; '+y+').');
+});
+geoAdd(6,'Параллельные и перпендикулярные прямые','Параллельные прямые на плоскости не пересекаются. Перпендикулярные образуют прямой угол. Горизонтальные и вертикальные прямые перпендикулярны друг другу.',['Определи направление каждой прямой.','Сравни их направления или угол пересечения.','Проверь вывод по чертежу.'],(d,r)=>{
+ const a=r(-9,9),b=a+r(1,9),k=r(0,1),opts=['Параллельные','Перпендикулярные'];
+ const diag=geoSVG(k?'<path d="M30 65H230M130 15V115"/><path d="M130 55H140V65"/>':'<path d="M30 40H230M30 90H230"/>',k?'Пересечение под прямым углом':'Две параллельные прямые');
+ if(d===0)return geoQ('Как расположены прямые '+(k?'x = '+a+' и y = '+b:'y = '+a+' и y = '+b)+'?',opts[k],diag,k?'Одна вертикальная, другая горизонтальная.':'Обе горизонтальные, высоты различны.',k?'Угол между ними 90°.' : 'Прямые не пересекаются.',opts);
+ if(d===1){const angle=k?90:r(20,70);return geoQ('Пересекающиеся прямые образуют угол '+angle+'°. Перпендикулярны ли они?',k?'Да':'Нет',k?diag:geoSVG('<path d="M30 65H230M55 105L205 25"/>','Две пересекающиеся прямые'),angle===90?'Угол прямой.':'Угол не равен 90°.',angle+'° '+(k?'=':'≠')+' 90°.', ['Да','Нет']);}
+ return geoQ('Горизонтальные прямые y = '+a+' и y = '+b+'. Найди расстояние между ними.',b-a,geoSVG('<path d="M30 40H230M30 90H230M130 40V90" stroke="currentColor"/>','Расстояние по перпендикуляру'),b+' − ('+a+') = '+(b-a),a+' + '+(b-a)+' = '+b);
+});
+geoAdd(7,'Свойства равнобедренного треугольника','У равнобедренного треугольника равны углы при основании. Сумма трёх внутренних углов равна 180°. Высота к основанию также является медианой и биссектрисой.',['Определи основание и вершину.','Используй равенство углов при основании.','Проверь сумму углов 180°.'],(d,r)=>{
+ const a=r(25,75),v=180-2*a,b=r(3,12)*2;
+ if(d===0)return geoQ('Угол при основании равнобедренного треугольника '+a+'°. Найди второй угол при основании (°).',a,geoTri('равны','равны','основание'),'Углы при основании равны: '+a+'°.',a+' + '+a+' + '+v+' = 180');
+ if(d===1)return geoQ('Углы при основании равнобедренного треугольника по '+a+'°. Найди угол при вершине (°).',v,geoTri('равны','равны','основание'),'180 − 2 × '+a+' = '+v,v+' + 2 × '+a+' = 180');
+ return geoQ('Угол при вершине равнобедренного треугольника '+v+'°. Найди угол при основании (°).',a,geoTri('равны','равны','основание'),'(180 − '+v+') ÷ 2 = '+a,'2 × '+a+' + '+v+' = 180');
+});
+geoAdd(7,'Неравенство треугольника','Три положительные длины образуют треугольник, если сумма двух меньших сторон строго больше самой длинной. Равенство даёт вырожденную фигуру, а не треугольник.',['Найди две меньшие стороны.','Сложи их и сравни с самой длинной.','Убедись, что неравенство строгое.'],(d,r)=>{
+ const a=r(4,12),b=r(a,18),c=d===0?a+b+r(-a+1,3):a+b+r(-2,5),good=c<a+b;
+ if(d<2)return geoQ('Можно ли построить треугольник со сторонами '+a+', '+b+', '+c+' см?',good?'Да':'Нет',geoLine(a,b)+geoLine(c),a+' + '+b+' = '+(a+b)+'; '+(a+b)+(good?' > ':' ≤ ')+c+'.',good?'Сумма двух меньших сторон больше третьей.':'Строгое неравенство не выполнено.',['Да','Нет']);
+ return geoQ('Две стороны треугольника '+a+' и '+b+' см. Найди наибольшую целую длину третьей стороны (см).',a+b-1,geoLine(a,b),'Третья сторона меньше '+(a+b)+', наибольшее целое — '+(a+b-1)+'.',(a+b-1)+' < '+(a+b)+' и '+(a+b-1)+' > '+(b-a)+'.');
+});
+geoAdd(8,'Трапеция: средняя линия и площадь','Средняя линия трапеции параллельна основаниям и равна половине их суммы: m = (a + b)/2. Площадь равна произведению средней линии на высоту: S = mh.',['Определи основания и высоту.','Найди среднюю линию или используй обратную формулу.','Проверь подстановкой в формулу площади.'],(d,r)=>{
+ const a=2*r(3,10),b=a+2*r(1,6),h=r(3,12),m=(a+b)/2,s=m*h;
+ const diag=geoSVG('<path d="M35 105H225L185 25H75Z M55 65H205 M95 25V105" />'+geoText(130,18,a)+geoText(130,122,b)+geoText(85,83,h),'Трапеция, основания и высота');
+ if(d===0)return geoQ('Основания трапеции '+a+' и '+b+' см. Найди среднюю линию (см).',m,diag,'('+a+' + '+b+') ÷ 2 = '+m,'2 × '+m+' = '+(a+b));
+ if(d===1)return geoQ('Основания трапеции '+a+' и '+b+' см, высота '+h+' см. Найди площадь (см²).',s,diag,'('+a+' + '+b+') ÷ 2 = '+m+'; '+m+' × '+h+' = '+s,s+' ÷ '+h+' = '+m);
+ return geoQ('Площадь трапеции '+s+' см², основания '+a+' и '+b+' см. Найди высоту (см).',h,diag,'Средняя линия '+(a+b)+' ÷ 2 = '+m+'; '+s+' ÷ '+m+' = '+h,m+' × '+h+' = '+s);
+});
+geoAdd(8,'Ромб: диагонали и площадь','Диагонали ромба перпендикулярны и делятся пополам. Площадь ромба равна половине произведения диагоналей: S = d₁d₂/2.',['Определи длины диагоналей.','Подставь их в формулу площади.','Проверь обратным вычислением.'],(d,r)=>{
+ const a=2*r(2,15),b=2*r(2,15),s=a*b/2;
+ const diag=geoSVG('<path d="M130 12L225 65L130 118L35 65Z M130 12V118 M35 65H225 M130 55H140V65"/>'+geoText(183,58,a)+geoText(116,36,b),'Ромб с перпендикулярными диагоналями');
+ if(d===0)return geoQ('Диагонали ромба '+a+' и '+b+' см. Найди площадь (см²).',s,diag,a+' × '+b+' ÷ 2 = '+s,s+' × 2 = '+a*b);
+ if(d===1)return geoQ('Площадь ромба '+s+' см², одна диагональ '+a+' см. Найди вторую (см).',b,diag,'2 × '+s+' ÷ '+a+' = '+b,a+' × '+b+' ÷ 2 = '+s);
+ return geoQ('Диагонали ромба разделились точкой пересечения на половины '+a/2+' и '+b/2+' см. Найди площадь (см²).',s,diag,'Диагонали: '+a/2+' × 2 = '+a+'; '+b/2+' × 2 = '+b+'; '+a+' × '+b+' ÷ 2 = '+s,s+' × 2 = '+a*b);
+});
+geoAdd(9,'Теорема косинусов','Если стороны a и b образуют угол γ, противоположная сторона c удовлетворяет c² = a² + b² − 2ab cos γ. При γ = 90° формула превращается в теорему Пифагора.',['Определи две стороны и угол между ними.','Подставь данные в теорему косинусов.','Проверь знак и значение результата.'],(d,r)=>{
+ const a=r(3,15),b=r(3,15),angles=[60,90,120],ang=angles[d],c2=a*a+b*b+(d===0?-a*b:d===1?0:a*b);
+ const cos=d===0?'1/2':d===1?'0':'−1/2';
+ const rad=ang*Math.PI/180,scale=Math.min(135/a,70/(b*Math.sin(rad)),85/b),ax=110,ay=105,bx=ax+a*scale,by=ay,cx=ax+b*scale*Math.cos(rad),cy=ay-b*scale*Math.sin(rad);
+ const diag=geoSVG('<path d="M'+ax+' '+ay+'L'+bx+' '+by+'L'+cx+' '+cy+'Z"/>'+geoText((ax+bx)/2,120,a)+geoText((ax+cx)/2-12,(ay+cy)/2,b)+geoText(ax+15,ay-8,ang+'°'),'Две стороны и угол между ними');
+ return geoQ('Стороны '+a+' и '+b+' см образуют угол '+ang+'°. Найди квадрат третьей стороны (см²).',c2,diag,'cos '+ang+'° = '+cos+'. c² = '+a*a+' + '+b*b+(d===0?' − '+a*b:d===1?' − 0':' + '+a*b)+' = '+c2,'По формуле 2ab cos γ = '+(d===0?a*b:d===1?0:-a*b)+'. Получаем c² = '+c2+'.');
+});
+geoAdd(9,'Расстояние и середина отрезка на координатной плоскости','Середина AB имеет координаты ((x₁+x₂)/2; (y₁+y₂)/2). Расстояние AB равно √((x₂−x₁)²+(y₂−y₁)²).',['Запиши координаты точек.','Для середины вычисли средние, для расстояния — разности.','Проверь полученные координаты или длину.'],(d,r)=>{
+ const x=r(-12,12),y=r(-12,12),k=r(1,6),a=x+6*k,b=y+8*k,mx=x+3*k,my=y+4*k;
+ const diag=geoSVG('<path d="M25 105H235M25 105V10 M55 90L190 25 M55 90H190V25" stroke-dasharray="5 3"/><path d="M55 90L190 25"/><circle cx="55" cy="90" r="3"/><circle cx="190" cy="25" r="3"/>'+geoText(70,115,'A')+geoText(208,22,'B')+geoText(130,50,'M'),'Схема отрезка AB и его середины');
+ const q='A('+x+'; '+y+'), B('+a+'; '+b+'). ';
+ if(d===0)return geoQ(q+'Найди координату x середины.',mx,diag,'('+x+' + '+a+') ÷ 2 = '+mx,mx+' − ('+x+') = '+(a-mx)+' = '+a+' − '+mx);
+ if(d===1)return geoQ(q+'Найди координату y середины.',my,diag,'('+y+' + '+b+') ÷ 2 = '+my,my+' − ('+y+') = '+(b-my)+' = '+b+' − '+my);
+ return geoQ(q+'Найди расстояние AB.',10*k,diag,'Δx = '+a+' − ('+x+') = '+6*k+'; Δy = '+b+' − ('+y+') = '+8*k+'; √('+36*k*k+' + '+64*k*k+') = '+10*k,(10*k)**2+' = '+36*k*k+' + '+64*k*k);
+});
+
 
 /* Bookmarks and error review are stored separately from earned levels. */
 function readStudy(key){try{const a=JSON.parse(profileStorage.getItem(key)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
@@ -3256,7 +3391,7 @@ function catalogSubjects(grade,groups){
 function catalogSubjectHtml(subject,expanded){
  const key='subject:'+subject.key,open=expanded.has(key),ids=subject.items.flatMap(x=>x.group.ids),done=ids.reduce((sum,i)=>sum+pg(i).filter(v=>v>=2).length,0);
  const icon=subject.key==='geo'?'<circle cx="6" cy="6" r="3"/><rect x="13" y="3" width="7" height="7" rx="1"/><path d="m12 13 5 8H7z"/>':'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 15h8"/>';
- const body=subject.key==='geo'?'<div class="topic-items'+(catalogGrid?' tiles':'')+'">'+ids.map(catalogTopicRow).join('')+'</div>':subject.items.map(({group,j})=>catalogGroupHtml(group,j,expanded)).join('');
+ const body=(subject.key==='geo'||catalogGrid)?'<div class="topic-items'+(catalogGrid?' tiles':'')+'">'+ids.map(catalogTopicRow).join('')+'</div>':subject.items.map(({group,j})=>catalogGroupHtml(group,j,expanded)).join('');
  return '<section class="catalog-subject"><button class="catalog-group-toggle catalog-subject-toggle" type="button" data-subject="'+subject.key+'" aria-expanded="'+open+'" aria-controls="catalog-subject-'+subject.key+'"><span class="topic-glyph"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg></span><span class="catalog-group-title"><b>'+subject.name+'</b><small>'+ids.length+' '+topicPlural(ids.length)+' · '+done+'/'+(ids.length*3)+' уровней</small></span><svg class="catalog-group-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div id="catalog-subject-'+subject.key+'" class="catalog-subject-body" '+(open?'':'hidden')+'>'+body+'</div></section>';
 }
 function catalogListHtml(training,grade,groups,expanded){
@@ -5396,6 +5531,7 @@ scDiversify(125,(d,r)=>{
  return scQuestion(d===0?'Диаметр '+dia+' см. Найди радиус (см).':d===1?'Диаметр окружности '+dia+' см. В формуле C = kπ найди k.':'Диаметр круга '+dia+' см. В формуле S = kπ найди k.',ans,[scP('Радиус',dia+' ÷ 2 = '+a),scP('Формула',d===0?'r = d ÷ 2':d===1?'C = 2πr; коэффициент 2 × '+a+' = '+dia:'S = πr²; коэффициент '+a+' × '+a+' = '+ans),scCheck('2 × '+a+' = '+dia)]);
 });
 
+for(const p of GEOMETRY_NEW){const example=p.gen(1,(a,b)=>Math.floor((a+b)/2));SCHOOL_LESSONS.set(p.i,{...p,example,keepGenerator:false});LESSON_METHODS[p.i]=[p.algorithm,p.rule];}
 loadLearner();loadResumeMap();loadTraining();const savedAtStartup=savedProfiles();const pickAtStartup=!directProfileOpen&&(savedAtStartup.length>1||(!learner&&savedAtStartup.length>0));if(pickAtStartup)profileChooser(false);else{if(directProfileOpen&&learner)tab='profile';home();}
 var startup=document.getElementById('startup-fallback');if(startup)startup.remove();
 if(!pickAtStartup&&!directProfileOpen)showStartupResume();
@@ -5403,7 +5539,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.10.2';
+const APP_VERSION = '2.0.11.0';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
