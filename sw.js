@@ -1,6 +1,7 @@
 // Release version must match APP_VERSION in index.html.
-const VERSION = '2.0.17.1';
-const RELEASE_NOTES = ['Исправлен запуск проверки Cloudflare при отправке обратной связи.','Добавлены краткие описания новых версий в окно обновления.'];
+const VERSION = '2.0.17.2';
+const RELEASE_HEADING = 'Что исправлено';
+const RELEASE_NOTES = ['Оценка приложения — пять звёзд без цифр и кружков.','Упрощены формы обратной связи.','Окно обновления выделено, добавлена кнопка «Понятно».'];
 const PREFIX = 'math-' + self.registration.scope + '-';
 const CACHE = PREFIX + VERSION;
 const ROOT = new URL(self.registration.scope);
@@ -18,7 +19,7 @@ self.addEventListener('install', e => {
   })());
 });
 self.addEventListener('message',e=>{
-  if(e.data==='GET_RELEASE_INFO'&&e.ports&&e.ports[0]){e.ports[0].postMessage({version:VERSION,notes:RELEASE_NOTES});return;}
+  if(e.data==='GET_RELEASE_INFO'&&e.ports&&e.ports[0]){e.ports[0].postMessage({version:VERSION,notes:[RELEASE_HEADING+': '+RELEASE_NOTES[0],...RELEASE_NOTES.slice(1)],heading:RELEASE_HEADING,items:RELEASE_NOTES});return;}
   if(e.data==='SKIP_WAITING')e.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate',e=>{
