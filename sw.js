@@ -1,5 +1,5 @@
 // Release version must match APP_VERSION in index.html.
-const VERSION = '2.0.17.4';
+const VERSION = '2.0.17.5';
 // Release notes are opt-in for substantial, user-facing improvements only.
  // Leave both fields empty for routine maintenance, styling and internal changes.
  // For a significant release choose «Что нового» / «Что исправлено» / «Что нового и исправлено»
