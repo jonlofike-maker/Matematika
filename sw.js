@@ -1,7 +1,16 @@
 // Release version must match APP_VERSION in index.html.
-const VERSION = '2.0.17.2';
-const RELEASE_HEADING = 'Что исправлено';
-const RELEASE_NOTES = ['Оценка приложения — пять звёзд без цифр и кружков.','Упрощены формы обратной связи.','Окно обновления выделено, добавлена кнопка «Понятно».'];
+const VERSION = '2.0.17.3';
+// Release notes are opt-in for substantial, user-facing improvements only.
+ // Leave both fields empty for routine maintenance, styling and internal changes.
+ // For a significant release choose «Что нового» / «Что исправлено» / «Что нового и исправлено»
+ // and provide a maximum of four short, useful items.
+const RELEASE_HEADING = '';
+const RELEASE_NOTES = [];
+function releaseInfo(){
+  const items=RELEASE_NOTES.filter(n=>typeof n==='string'&&n.trim()).slice(0,4).map(n=>n.trim().slice(0,180));
+  const heading=items.length&&['Что нового','Что исправлено','Что нового и исправлено'].includes(RELEASE_HEADING)?RELEASE_HEADING:'';
+  return {version:VERSION,heading,items,notes:heading?[heading+': '+items[0],...items.slice(1)]:items};
+}
 const PREFIX = 'math-' + self.registration.scope + '-';
 const CACHE = PREFIX + VERSION;
 const ROOT = new URL(self.registration.scope);
@@ -19,7 +28,7 @@ self.addEventListener('install', e => {
   })());
 });
 self.addEventListener('message',e=>{
-  if(e.data==='GET_RELEASE_INFO'&&e.ports&&e.ports[0]){e.ports[0].postMessage({version:VERSION,notes:[RELEASE_HEADING+': '+RELEASE_NOTES[0],...RELEASE_NOTES.slice(1)],heading:RELEASE_HEADING,items:RELEASE_NOTES});return;}
+  if(e.data==='GET_RELEASE_INFO'&&e.ports&&e.ports[0]){e.ports[0].postMessage(releaseInfo());return;}
   if(e.data==='SKIP_WAITING')e.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate',e=>{
