@@ -185,7 +185,7 @@ body[data-area="ex"] .btn:not(.alt){background:#38834B;color:#fff;border:1px sol
 .practice-progress{display:flex;gap:12px;align-items:center;margin:14px 0 20px;font-size:14px;font-weight:600}.practice-segments{display:flex;flex:1;gap:3px}.practice-segments i{flex:1;height:9px;background:var(--line);border-radius:5px}.practice-segments i.filled{background:#38834B}
 .practice-card{padding:22px 16px;min-height:180px;display:flex;flex-direction:column;justify-content:center}.practice-card .q{text-align:center;font-size:clamp(18.7px,5.137vw,25.3px);overflow-wrap:anywhere;margin:8px 0 20px}.practice-card.numeric .q{margin:0}.practice-card.numeric{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
 .practice-card .opts{gap:12px}.practice-card .opt{border:1px solid var(--learning-edge);min-height:56px;box-shadow:0 2px 4px #0000000b;font-size:24px}.practice-card .opt.sel{background:var(--okbg);color:var(--ok);border-color:#69AA78}
-.practice-answer{font-size:28px;text-align:center;border:1px solid var(--learning-edge);min-height:54px;margin:4px 0 12px}.number-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.number-pad button{border:1px solid var(--learning-edge);background:var(--card);color:var(--ink);border-radius:13px;min-height:49px;font:inherit;font-size:24px;box-shadow:0 2px 4px #0000000b;cursor:pointer}.number-pad button:last-child{grid-column:1/-1;min-height:38px;font-size:18px}.number-pad button:disabled{opacity:.45}.practice-check{min-height:52px;margin-top:18px}.practice-footer{display:flex;justify-content:space-between;gap:12px;margin:12px 0}
+.practice-answer{font-size:28px;text-align:center;border:1px solid var(--learning-edge);min-height:54px;margin:4px 0 12px}.number-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.number-pad button{border:1px solid var(--learning-edge);background:var(--card);color:var(--ink);border-radius:13px;min-height:49px;font:inherit;font-size:24px;box-shadow:0 2px 4px #0000000b;cursor:pointer}.number-pad button:disabled{opacity:.45}.practice-check{min-height:52px;margin-top:18px}.practice-footer{display:flex;justify-content:space-between;gap:12px;margin:12px 0}
 
 /* Compact catalog cards and four equally spaced navigation destinations. */
 #tabs button{font-size:11px;padding:7px 1px 9px;gap:3px}
@@ -208,7 +208,7 @@ body[data-area="book"] #app,body[data-area="ex"] #app{padding-inline:14px}
 /* Compact exercise keypad; keep all numeric controls accessible. */
 .number-pad{gap:5px;width:100%;max-width:340px;margin:0 auto}
 .number-pad button{min-height:44px;padding:5px 8px;font-size:20px;border-radius:10px;line-height:1.1}
-.number-pad button:last-child{min-height:34px;font-size:16px;padding:4px 8px}
+
 .practice-answer{min-height:44px;font-size:24px;margin:4px 0 8px;padding:8px}
 .practice-check{margin-top:12px}
 .practice-footer .back{min-height:48px;padding:10px 14px;font-size:17px;font-weight:600;border:1px solid var(--learning-edge,var(--line));border-radius:12px;background:var(--card);color:var(--ink)}
@@ -617,7 +617,9 @@ body[data-area="diagnostic"] .practice-card{padding:18px 11px;gap:13px}
 .practice-answer{font-size:22px;min-height:44px;padding:7px;margin-bottom:7px}
 .number-pad{gap:4px}
 .number-pad button{font-size:18px;min-height:44px;border-radius:9px;padding:4px 7px}
-.number-pad button:last-child{font-size:15px;min-height:34px}
+/* A distinct, touch-sized decimal tile instead of a full-width strip. */
+.number-pad button[data-key=","]{grid-column:2;justify-self:center;width:52px;height:52px;min-height:52px;padding:0;font-size:30px;font-weight:600;line-height:1}
+
 .practice-check{min-height:45px;margin-top:10px}
 .practice-footer,.practice-level-switches{margin:10px 0;gap:8px}
 .practice-level-switches{gap:5px}
@@ -3268,7 +3270,7 @@ function startReview(i,back=mistakesPage){const items=mistakes.filter(x=>i===und
  const action=toList?returnToAt(back):back;
  if(toList)action.reviewList=true;
  reviewQuestion(items,0,0,action);}
-function numberPadHtml(){return '<div class="number-pad">'+['1','2','3','4','5','6','7','8','9','−','0','⌫',','].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='⌫'?'Удалить':k)+'">'+k+'</button>').join('')+'</div>';}
+function numberPadHtml(){return '<div class="number-pad">'+['1','2','3','4','5','6','7','8','9','−','0','⌫',','].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='⌫'?'Удалить':k===','?'Десятичная запятая':k)+'">'+k+'</button>').join('')+'</div>';}
 function showAnswerAdvance(button,label,field){
  button.textContent=label;button.classList.add('answer-advance');
  if(field){const pad=$.querySelector('.number-pad');if(pad)pad.hidden=true;}
@@ -3368,7 +3370,7 @@ function showStartupResume(){
 function selectGrade(g){chosenGrade=Number(g);try{profileStorage.setItem('math-grade',String(g));}catch(e){}}
 function gradePicker(){return '<div class="grade-strip" id="grade-pick"><div class="grade-strip-label">Класс</div><div class="grade-strip-scroll" role="group" aria-label="Выбрать класс">'+COURSE_GRADES.map(g=>'<button type="button" data-grade="'+g+'" aria-label="'+g+' класс" aria-pressed="'+(g===chosenGrade)+'" class="grade-number'+(g===chosenGrade?' chosen':'')+'">'+g+'</button>').join('')+'</div></div>';}
 let gradeStripOffset=0;
-function bindGrade(fn){const el=$e('grade-pick'),strip=el.querySelector('.grade-strip-scroll');strip.scrollLeft=gradeStripOffset;strip.addEventListener('scroll',()=>{if(strip.isConnected)gradeStripOffset=strip.scrollLeft;},{passive:true});strip.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>{const g=Number(b.dataset.grade);if(g!==chosenGrade){gradeStripOffset=strip.scrollLeft;selectGrade(g);fn();}});}
+function bindGrade(fn){const el=$e('grade-pick'),strip=el.querySelector('.grade-strip-scroll');strip.scrollLeft=gradeStripOffset;strip.addEventListener('scroll',()=>{if(strip.isConnected)gradeStripOffset=strip.scrollLeft;},{passive:true});strip.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>{const g=Number(b.dataset.grade);if(g!==chosenGrade){const y=window.scrollY;gradeStripOffset=strip.scrollLeft;selectGrade(g);fn();restoreScroll(y);}});}
 
 function tile(id,k,title,desc){return '<button class="dashitem" id="'+id+'">'+UIIC[k]+'<b>'+title+'</b><small>'+desc+'</small></button>';}
 function action(id,k,title,desc){return '<button class="actionrow" id="'+id+'">'+UIIC[k]+'<span><b>'+title+'</b><small>'+desc+'</small></span><span style="flex:none" class="chev">›</span></button>';}
@@ -3431,7 +3433,7 @@ function bindCatalogSubjects(expanded){
 function bindCatalogGroups(groups,expanded){$.querySelectorAll('[data-group]').forEach(button=>{button.onclick=()=>{const j=Number(button.dataset.group),group=groups[j],body=$e('catalog-group-'+j),open=!expanded.has(group.name);if(open)expanded.add(group.name);else expanded.delete(group.name);button.setAttribute('aria-expanded',String(open));body.hidden=!open;};});}
 let catalogGrid=true;try{catalogGrid=profileStorage.getItem('math-catalog-layout')!=='list'}catch(e){}
 function topicGlyph(i){const t=L[i].t.toLowerCase();let p='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 15h8"/>';if(/состав|десятк|разряд/.test(t))p='<rect x="9" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="15" y="13" width="6" height="6" rx="1"/><path d="M12 9v2H6v2m6-2h6v2"/>';else if(/сравнен|больше|меньше/.test(t))p='<path d="m8 6 8 6-8 6M3 21h18"/>';else if(/сложен|прибав/.test(t))p='<path d="M12 4v16M4 12h16"/>';else if(/вычит|разност/.test(t))p='<path d="M4 12h16"/>';else if(/умнож/.test(t))p='<path d="m6 6 12 12M18 6 6 18"/>';else if(/делен|дроб/.test(t))p='<path d="M4 12h16"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>';else if(/прям|отрез|измер/.test(t))p='<path d="M3 12h18m-4-4 4 4-4 4M6 9v6m5-6v6"/>';else if(/поряд|счёт|счет/.test(t))p='<path d="M9 5h12M9 12h12M9 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/>';else if(L[i].sec==='geo')p='<circle cx="6" cy="6" r="3"/><rect x="13" y="3" width="7" height="7" rx="1"/><path d="m12 13 5 8H7z"/>';return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
-function catalog(training=false){const groups=catalogSections(chosenGrade),expanded=catalogOpenSet(training),open=i=>{const origin=catalogOrigin(training);if(training)levels(i,origin);else theory(i,origin.go,origin.label);};$.innerHTML='<div class="catalog-head grade-catalog"><div class="dashhead'+(training?'':' book-tools')+'"><h1>'+(training?'Тренировка':'Темы')+'</h1>'+(!training?'<button type="button" class="glossary-entry" id="math-glossary" aria-label="Словарь терминов" aria-haspopup="dialog">'+UIIC.book+'<span>Словарь</span></button>':'')+'</div>'+gradePicker()+'<div class="catalog-tools"><input id="sq" class="search" type="search" placeholder="Найти тему" autocomplete="off"><button class="iconbtn" id="catalog-layout" aria-label="'+(catalogGrid?'Показать списком':'Показать плитками')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+(catalogGrid?'<path d="M4 5h16M4 12h16M4 19h16"/>':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')+'</svg></button></div></div>'+(!training?'<button type="button" id="formula-open"><span aria-hidden="true">ƒx</span> Справочник формул</button>':'')+'<div id="res"></div><div class="navtopic" id="lists">'+catalogListHtml(training,chosenGrade,groups,expanded)+'</div>';bindGrade(()=>{catalog(training);window.scrollTo(0,0);});$e('catalog-layout').onclick=()=>{const y=window.scrollY,query=$e('sq').value;catalogGrid=!catalogGrid;try{profileStorage.setItem('math-catalog-layout',catalogGrid?'tiles':'list')}catch(e){}catalog(training);if(query){$e('sq').value=query;$e('sq').oninput();}restoreScroll(y);};mountPageBack('catalog-back','Главная',goHome);if($e('math-glossary'))$e('math-glossary').onclick=()=>openMathGlossary($e('math-glossary'));if($e('formula-open'))$e('formula-open').onclick=()=>openFormulaReference(catalogOrigin(false).go);bindCatalogGroups(groups,expanded);if(!training)bindCatalogSubjects(expanded);$.querySelectorAll('#lists .topic-item').forEach(b=>b.onclick=()=>open(+b.dataset.r));bindSearch(open);if(training)workDashboard(groups);}
+function catalog(training=false){const groups=catalogSections(chosenGrade),expanded=catalogOpenSet(training),open=i=>{const origin=catalogOrigin(training);if(training)levels(i,origin);else theory(i,origin.go,origin.label);};$.innerHTML='<div class="catalog-head grade-catalog"><div class="dashhead'+(training?'':' book-tools')+'"><h1>'+(training?'Тренировка':'Темы')+'</h1>'+(!training?'<button type="button" class="glossary-entry" id="math-glossary" aria-label="Словарь терминов" aria-haspopup="dialog">'+UIIC.book+'<span>Словарь</span></button>':'')+'</div>'+gradePicker()+'<div class="catalog-tools"><input id="sq" class="search" type="search" placeholder="Найти тему" autocomplete="off"><button class="iconbtn" id="catalog-layout" aria-label="'+(catalogGrid?'Показать списком':'Показать плитками')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+(catalogGrid?'<path d="M4 5h16M4 12h16M4 19h16"/>':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')+'</svg></button></div></div>'+(!training?'<button type="button" id="formula-open"><span aria-hidden="true">ƒx</span> Справочник формул</button>':'')+'<div id="res"></div><div class="navtopic" id="lists">'+catalogListHtml(training,chosenGrade,groups,expanded)+'</div>';bindGrade(()=>catalog(training));$e('catalog-layout').onclick=()=>{const y=window.scrollY,query=$e('sq').value;catalogGrid=!catalogGrid;try{profileStorage.setItem('math-catalog-layout',catalogGrid?'tiles':'list')}catch(e){}catalog(training);if(query){$e('sq').value=query;$e('sq').oninput();}restoreScroll(y);};mountPageBack('catalog-back','Главная',goHome);if($e('math-glossary'))$e('math-glossary').onclick=()=>openMathGlossary($e('math-glossary'));if($e('formula-open'))$e('formula-open').onclick=()=>openFormulaReference(catalogOrigin(false).go);bindCatalogGroups(groups,expanded);if(!training)bindCatalogSubjects(expanded);$.querySelectorAll('#lists .topic-item').forEach(b=>b.onclick=()=>open(+b.dataset.r));bindSearch(open);if(training)workDashboard(groups);}
 function bookTab(){catalog(false)}
 
 let returnToDashboard=null;
@@ -3489,14 +3491,14 @@ function bindTrainingControls(prefix,descriptions){
  return ()=>({difficulty,count:+slider.value});
 }
 function mixOptions(c={}){
- nav(1);tab='ex';mark();setRouteBack(workHome);window.scrollTo(0,0);
+ nav(1);tab='ex';mark();setRouteBack(workHome);
  const groups=catalogSections(chosenGrade);
  $.innerHTML='<h1>Своя тренировка</h1><form class="work-options"><div class="card">'+gradePicker()+trainingControls('mix',c)+'<p class="sub">Ответы попадут в статистику. Для прохождения уровней выбери тренировку по теме.</p></div><div class="card"><b>Выбери темы</b>'+
  groups.map((g,j)=>'<details '+(!j||g.ids.some(i=>c.ids?.includes(i))?'open':'')+'><summary>'+g.name+'</summary>'+g.ids.map(i=>'<label><input type="checkbox" value="'+i+'" '+(c.ids?.includes(i)?'checked':'')+'>'+L[i].t+'</label>').join('')+'</details>').join('')+'</div><button class="btn" id="mix-go" disabled>Начать</button></form>';
  mountPageBack('mix-back','Упражнения',workHome);
  const form=$.querySelector('form'),ids=()=>Array.from(form.querySelectorAll('input:checked'),x=>+x.value);
  const options=bindTrainingControls('mix');
- bindGrade(()=>mixOptions(options()));
+ bindGrade(()=>mixOptions({...options(),scrollY:window.scrollY}));
  if(c.openGroups)form.querySelectorAll('details').forEach((el,j)=>el.open=c.openGroups.includes(j));
  restoreScroll(c.scrollY||0);
  form.onchange=()=>{$e('mix-go').disabled=!ids().length};form.onchange();
@@ -5895,7 +5897,7 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.13.3';
+const APP_VERSION = '2.0.13.4';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
