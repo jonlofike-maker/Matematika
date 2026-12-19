@@ -114,7 +114,7 @@ details.sub>summary span{font-size:14px;color:var(--soft)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 #update-banner{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 24px));z-index:1000;background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:12px;color:var(--ink)}
-#update-banner[hidden]{display:none} #update-banner .btn{margin:8px 0 0} #update-banner p{margin:4px 0;font-size:14px}
+#update-banner[hidden]{display:none} #update-banner{max-height:calc(100vh - 24px);overflow:auto} #update-release-notes{margin:8px 0;padding-left:22px;font-size:14px;line-height:1.45} #update-release-notes li{margin:3px 0;overflow-wrap:anywhere} #update-release-notes[hidden]{display:none} #update-banner .btn{margin:8px 0 0} #update-banner p{margin:4px 0;font-size:14px}
 .dashhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;display:grid;place-items:center;cursor:pointer}.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.dashitem{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;font:inherit;cursor:pointer}.dashitem small,.actionrow small{color:var(--soft);font-size:14px}.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}.hero .sub{margin-bottom:8px}.gradepick{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;max-width:100%}.actionrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0;font:inherit;cursor:pointer}.actionrow>span{flex:1}.actionrow small{display:block;margin-top:4px}.stagebar{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:4px;margin:14px 0}.stagebar button{flex:1;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;padding:10px 3px;cursor:pointer}.stagebar button.on{background:var(--card);font-weight:600}.stagepanel[hidden]{display:none}.card,.row{border-width:1px;border-color:var(--line)}.btn,.node,.opt{box-shadow:none}#tabs button span{display:grid;place-items:center}.back{display:block;margin-bottom:8px}.navtopic .row{margin-bottom:8px}.navtopic .ic{background:transparent;color:var(--soft)}
 .appearance-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.appearance-choice.selected{background:var(--gold);color:#1B2B4B;border-color:var(--gold);font-weight:600}.appearance-check{min-width:20px;text-align:center}
 .appearance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.appearance-grid .appearance-choice{position:relative;justify-content:center;min-height:66px;padding:12px}.appearance-grid .appearance-check{position:absolute;right:5px;top:4px;font-size:12px;min-width:12px}
@@ -1082,7 +1082,7 @@ body.noTabs #app:has(.answer-advance){padding-bottom:calc(110px + env(safe-area-
  setTimeout(fail,8000);
 })();
 </script>
-<div id="update-banner" hidden role="status"><b>Доступна новая версия</b><p>Обновление сохранит учебный прогресс. Лучше завершить текущее упражнение.</p><button class="btn" id="update-now">Обновить приложение</button><button class="btn alt" id="update-later">Позже</button></div>
+<div id="update-banner" hidden role="status"><b id="update-title">Доступна новая версия</b><ul id="update-release-notes" hidden></ul><p>Обновление сохранит учебный прогресс. Лучше завершить текущее упражнение.</p><button class="btn" id="update-now">Обновить приложение</button><button class="btn alt" id="update-later">Позже</button></div>
 <div id="app"></div>
 <nav id="tabs"><button data-t="main"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></svg></span>Главная</button><button data-t="book"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg></span>Темы</button><button data-t="profile" aria-label="Мой профиль"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2z"/></svg></span>Профиль</button><button data-t="ex"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4z"/></svg></span>Упражнения</button><button data-t="settings"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M9 3h6l.6 3 2 .9 2.6-1.5 2 3.5-2.4 2 .1 2.2 2.3 2-2 3.5-2.6-1.5-2 .9-.6 3h-6l-.6-3-2-.9-2.6 1.5-2-3.5 2.4-2-.1-2.2-2.3-2 2-3.5 2.6 1.5 2-.9z"/></svg></span>Настройки</button></nav>
 <script src="config.js"></script>
@@ -3983,7 +3983,7 @@ function initGuide(){
 }
 
 // Feedback is opt-in; only the displayed exercise context is attached, never profile data.
-const FEEDBACK_VERSION='2.0.17.0';
+const FEEDBACK_VERSION='2.0.17.1';
 const FEEDBACK_ENDPOINT='https://mantis-math-feedback.jonlofike.workers.dev/feedback';
 const FEEDBACK_SITEKEY='0x4AAAAAAG3p237B4EkrA3OV';
 const FEEDBACK_LABELS={bug:'Сообщить об ошибке',idea:'Предложить улучшение',review:'Оставить отзыв'};
@@ -4021,11 +4021,18 @@ let feedbackApiPromise=null;
 function feedbackApi(){
  if(feedbackApiPromise)return feedbackApiPromise;
  feedbackApiPromise=new Promise((resolve,reject)=>{
-  if(window.turnstile){resolve(window.turnstile);return;}
-  const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;
-  const fail=()=>{clearTimeout(timer);script.remove();reject(new Error('verification'));};
-  const timer=setTimeout(fail,15000);
-  script.onerror=fail;script.onload=()=>{clearTimeout(timer);if(window.turnstile)resolve(window.turnstile);else fail();};
+  // Async scripts must use the documented onload callback, not turnstile.ready().
+  if(window.turnstile&&typeof window.turnstile.render==='function'){resolve(window.turnstile);return;}
+  const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mantisFeedbackTurnstileLoaded';script.async=true;
+  let settled=false;
+  const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);script.remove();reject(new Error('verification script unavailable'));};
+  const timer=setTimeout(fail,25000);
+  window.mantisFeedbackTurnstileLoaded=()=>{
+   if(settled)return;
+   if(!window.turnstile||typeof window.turnstile.render!=='function'){fail();return;}
+   settled=true;clearTimeout(timer);resolve(window.turnstile);
+  };
+  script.onerror=fail;
   document.head.append(script);
  }).catch(e=>{feedbackApiPromise=null;throw e;});
  return feedbackApiPromise;
@@ -4053,14 +4060,13 @@ function openFeedback(trigger){
   if(closed||busy)return;verify.disabled=true;verify.hidden=true;status.textContent='Загрузка проверки…';removeWidget();
   try{
    api=await feedbackApi();if(closed)return;
-   await new Promise(resolve=>api.ready(resolve));if(closed)return;
    widget=api.render(widgetHost,{sitekey:FEEDBACK_SITEKEY,action:'mantis_feedback',size:widgetHost.clientWidth<300?'compact':'flexible',theme:document.documentElement.dataset.theme==='dark'?'dark':'auto',
     callback:t=>{if(!closed&&!sent){token=t;status.textContent='Проверка пройдена.';update();}},
     'expired-callback':()=>{if(!closed&&!sent){invalidate('Срок проверки истёк. Пройдите её ещё раз.');verify.hidden=false;verify.disabled=false;}},
-    'error-callback':()=>{if(!closed&&!sent){invalidate('Не удалось пройти проверку. Проверьте интернет и повторите.');verify.hidden=false;verify.disabled=false;}},
+    'error-callback':code=>{if(!closed&&!sent){const detail=/^\d{4,8}$/.test(String(code))?' (код '+code+')':'';invalidate('Не удалось пройти проверку'+detail+'. Проверьте интернет и повторите.');verify.hidden=false;verify.disabled=false;}},
     'timeout-callback':()=>{if(!closed&&!sent){invalidate('Проверка заняла слишком много времени. Повторите.');verify.hidden=false;verify.disabled=false;}}
    });
-  }catch(e){if(!closed){invalidate('Проверка недоступна. Попробуйте ещё раз.');verify.hidden=false;verify.disabled=false;}}
+  }catch(e){console.warn('Mantis Math: ошибка запуска Turnstile — '+String(e?.message||'unknown'));if(!closed){invalidate('Проверка недоступна. Попробуйте ещё раз.');verify.hidden=false;verify.disabled=false;}}
  };
  d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
  const close=d.querySelector('.topic-help-close');const originalClose=close.onclick;
@@ -6319,19 +6325,45 @@ initGuide();
 </script>
 <script>
 (()=>{
-const APP_VERSION = '2.0.17.0';
+const APP_VERSION = '2.0.17.1';
 let reg=null, busy=false, applying=false, dismissed=false, status='Проверка при запуске…', lastCheck=0;
 const el=id=>document.getElementById(id);
 const ready=()=>Boolean(reg && reg.waiting && navigator.serviceWorker.controller);
+let releaseWorker=null,releaseInfo=null;
+function fillReleaseNotes(list,notes){
+ if(!list)return;
+ list.textContent='';
+ for(const note of notes){const item=document.createElement('li');item.textContent=note;list.append(item);}
+}
+function requestReleaseInfo(){
+ if(!ready()||releaseWorker===reg.waiting)return;
+ const worker=reg.waiting;releaseWorker=worker;releaseInfo=null;
+ if(typeof MessageChannel!=='function')return;
+ const channel=new MessageChannel();
+ const timer=setTimeout(()=>channel.port1.close(),3500);
+ channel.port1.onmessage=e=>{
+  clearTimeout(timer);channel.port1.close();
+  if(!reg||reg.waiting!==worker||releaseWorker!==worker)return;
+  const info=e.data;
+  if(!info||typeof info.version!=='string'||!/^\d+(\.\d+){2,3}$/.test(info.version)||info.version.length>24||!Array.isArray(info.notes))return;
+  const notes=info.notes.filter(n=>typeof n==='string'&&n.trim()).slice(0,5).map(n=>n.trim().slice(0,180));
+  releaseInfo={version:info.version,notes};render();
+ };
+ try{worker.postMessage('GET_RELEASE_INFO',[channel.port2]);}catch(e){clearTimeout(timer);channel.port1.close();}
+}
 function render(){
  if(el('app-version')) el('app-version').textContent=APP_VERSION;
+ if(ready())requestReleaseInfo();
+ const info=ready()&&releaseWorker===reg.waiting?releaseInfo:null;
+ el('update-title').textContent=info?'Доступна версия '+info.version:'Доступна новая версия';
+ const notes=el('update-release-notes');fillReleaseNotes(notes,info?info.notes:[]);notes.hidden=!info||!info.notes.length;
  if(el('update-status')) el('update-status').textContent=ready()?'Доступна новая версия':status;
  const b=el('update-check');if(b){b.textContent=ready()?'Обновить приложение':'Проверить обновления';b.disabled=busy||applying;b.onclick=()=>ready()?apply():check(true);}
  el('update-banner').hidden=!ready()||dismissed;
 }
 function apply(){if(!ready()||applying)return;applying=true;el('update-now').disabled=true;reg.waiting.postMessage('SKIP_WAITING');render();setTimeout(()=>{if(applying){applying=false;el('update-now').disabled=false;status='Не удалось завершить обновление. Попробуй снова.';render();}},15000);}
 async function check(manual=false){
- if(busy)return;if(manual)dismissed=false;
+ if(busy)return;if(manual){dismissed=false;if(!releaseInfo)releaseWorker=null;}
  if(!('serviceWorker' in navigator)){status='Обновления доступны в браузере через HTTPS.';render();return;}
  busy=true;status='Проверяем обновления…';render();
  try{if(!reg){reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'){status='Новая версия готова';render();}else if(w.state==='redundant'){status='Не удалось загрузить обновление';render();}});});}
